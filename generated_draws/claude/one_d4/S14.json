@@ -1,0 +1,82 @@
+{
+  "spec": "S14",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nFill valve FV-114 keeps tank T-114 between 40% and 60%. The level transmitter reports raw counts 0 to 1023 for 0 to 100%. Open the valve when the level falls below 40%. Close it when the level rises above 60%. Between 40% and 60%, keep the valve in its previous state.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named LevelHysteresis with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:32:36+00:00",
+  "latency_s": 8.44,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 8.44
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 607,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 971,
+    "output_tokens_details": {
+      "thinking_tokens": 266
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;            (* scaled level 0.0 - 100.0 % *)\n  raw_valid : BOOL;            (* raw value within 0..1023 *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN   : INT  := 0;\n  RAW_MAX   : INT  := 1023;\n  LEVEL_LOW : REAL := 40.0;    (* open below this level  *)\n  LEVEL_HIGH: REAL := 60.0;    (* close above this level *)\nEND_VAR\n\n  (* Check that the transmitter signal is within its valid span *)\n  raw_valid := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n  IF raw_valid THEN\n    (* Linear scaling: 0..1023 counts -> 0..100 % *)\n    level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n                 / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n    (* Two-point hysteresis control *)\n    IF level_pct < LEVEL_LOW THEN\n      fill_valve := TRUE;        (* level too low -> open fill valve  *)\n    ELSIF level_pct > LEVEL_HIGH THEN\n      fill_valve := FALSE;       (* level too high -> close fill valve *)\n    END_IF;\n    (* 40 % <= level <= 60 %: keep previous valve state *)\n  ELSE\n    (* Invalid transmitter signal (e.g. broken wire / overrange):\n       fail safe by closing the fill valve to prevent overfilling *)\n    fill_valve := FALSE;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3dWPTpPtoYMBt1BA2s",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS1AkKEAgUGAI4AUIIdGhpbmtpbmcSDD7ZiaXCRk1iNbIXThoMrzZOEIerzmmFNXCMIjCc897pmaHnxdDVRcXNrE71woLDliXH2DCZczs3ioqGNfVQHsNXaaqbC09Kc7FJlpsq8QhQCpwR+ISFBByQYquNNZ7g3Ps3FQ6L13sWJxv/Ka5LsXXJ9e4saOpa2pTx9lRBDss0GvZAMxofthL2Df7URkBn6+tnIIfFUxEApODtYyMCIQAswT2g2XMy0GyiNoQ2+14zN1mFKILs/o+E4up5Sm6XSci9OcK5MDSsutQ5VoeCsRuo6JKcwxbiqYZvcH+uAG9zScsfVmHEVDML3at9XhWpinPnwuyPJpOYwuDvALLPfWVRjXQGDRtTQnQHrKOdNGa2kK4c+bD6J0E1F1UrRqZJw2rr37uaRYer4H1h09S/z5qMPORUNXBS28/HSgRWaLWOwXVbGj69/lSyPYwkEtQGIUBCXRnLOpjDusuXtHC8zScZvFlf+jVZRP0LjpV54OLB/5cR2JgjR3DnF8dfLqVU+XdV7uyA54zZ0JdED/987aDjWSB8X7CvGJ/N9Wpgx3Xy3J1otG93X+xA8Vmx7DxSlgak3TZGnrjpaR8axvnh6e8k+fP2CcdmJum2vpKGcTQIZNR6k9onryZXR/R+PKLWmHxM/juKa3mg1FDxjqOV5N1WGwMoVWAi2GxlLD0RVh2H9wIN4yxQKO5l3JqSCUX5NGv+pfqv3gb1W4WhKodmocYDCseNuUUby8o8dR8G0SJtTvYOCWp5b89mW26xxa9qUHxltMctXUT+mJLduvZX0++5LnLXCbLeTRylZQ1DzAa/UN4p1AJQqp1wlLaKJW0gagKk7vBe/bAaYstYlhK5ffAy3NFgO/nFwEPB3OWZlKlFDi56rX3togzI3e/uEuS5sP5zXAY8+lkSV21cE6qUWabomkv7o79Dp73VTmNhnkKRZRhbCWCCpCgEburMO2L1xwpKxJX/QflR6Ritw1awqeBHVnPTT2Ml8+9bxWB6gOSpBFmyoJAI8x98KAjx6dpMFfT9WoJiSkrEPD5JbC3pArcTOxmdDB8zcUXf5vR5lj2sX/8f0w2dS2JBhfEbyVkPAfVHWqCICC6TX4tbAU9Y7E0U+grBfimL8aSUENw0tc2v+3TMDn0PZ+qehr33q7HDl7qEpz8LRRBfgtTSd4WIHPIleQfrFHg2E4wj0zqp6l/og+BFWyy/XwH4nSh3GLJaTAoXRSWgnROLfAAon+0LleGYgIkYEgCosMbGeM+c7uF7XrG3QiqmlkODi8JjZHZQo/rTDVNR182cIQGgQ8nCBXKLl/owXn8CDnDAQtF3JKbx+xmp6EqVw/c/H1d4Ny5cbmKNMQ2z2fnn/YCIyEeNfyLi2olDCTAO7Cdk0llDoQp30xijkWFJv2izJpJ31tBJVev980llM8a14T7MjJ9ozaqd7K0Br52xS1fPZIXhgviVZLNwYs7CBXjc4rDLYOUe934i9xfs08Y2tCCUkjMndo+oVnx9gMfCgizIchn+HpTnkg8zT8ir8RaMuUJ30B4gcGHp1STlhWAQQx9Hvt0c58Ik09dhneEk+0MJWUv5pvToqKg0HaDiy7eKBx7hEpRTQhlDM/UxKgXUbzNOrR9vHTgYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;            (* scaled level 0.0 - 100.0 % *)\n  raw_valid : BOOL;            (* raw value within 0..1023 *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN   : INT  := 0;\n  RAW_MAX   : INT  := 1023;\n  LEVEL_LOW : REAL := 40.0;    (* open below this level  *)\n  LEVEL_HIGH: REAL := 60.0;    (* close above this level *)\nEND_VAR\n\n  (* Check that the transmitter signal is within its valid span *)\n  raw_valid := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n  IF raw_valid THEN\n    (* Linear scaling: 0..1023 counts -> 0..100 % *)\n    level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n                 / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n    (* Two-point hysteresis control *)\n    IF level_pct < LEVEL_LOW THEN\n      fill_valve := TRUE;        (* level too low -> open fill valve  *)\n    ELSIF level_pct > LEVEL_HIGH THEN\n      fill_valve := FALSE;       (* level too high -> close fill valve *)\n    END_IF;\n    (* 40 % <= level <= 60 %: keep previous valve state *)\n  ELSE\n    (* Invalid transmitter signal (e.g. broken wire / overrange):\n       fail safe by closing the fill valve to prevent overfilling *)\n    fill_valve := FALSE;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 607,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 971,
+      "output_tokens_details": {
+        "thinking_tokens": 266
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

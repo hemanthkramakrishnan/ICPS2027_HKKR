@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="AlarmLatchAck_S10_human_ref" Id="{ffa7d4a2-fcbf-5113-bbb3-8a7494d71d22}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK AlarmLatchAck_S10_human_ref
+VAR_INPUT
+  hp_switch : BOOL;
+  ack_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+  hp_alarm : BOOL;
+END_VAR
+VAR
+  ack_trig : R_TRIG;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ack_trig(CLK := ack_pb);
+IF hp_switch THEN
+  hp_alarm := TRUE;
+ELSIF ack_trig.Q THEN
+  hp_alarm := FALSE;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FlowTotalizer_S03_deepseek_one" Id="{11638e02-62dd-5943-a7c2-87a69a915ab8}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FlowTotalizer_S03_deepseek_one
+VAR_INPUT
+  flow_raw : INT;  (* raw counts 0-1023 units per scan *)
+  reset : BOOL;
+END_VAR
+VAR_OUTPUT
+  batch_done : BOOL;
+END_VAR
+VAR
+  total : DINT := 0;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF reset THEN
+  total := 0;
+  batch_done := FALSE;
+ELSE
+  total := total + INT_TO_DINT(flow_raw);
+  IF total >= 50000 THEN
+    batch_done := TRUE;
+  END_IF;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

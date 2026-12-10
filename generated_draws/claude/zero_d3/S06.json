@@ -1,0 +1,82 @@
+{
+  "spec": "S06",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 3,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Two level transmitters, LT-A and LT-B, measure the same tank, each reporting raw counts 0 to 1023 for 0 to 100%. Use the average of the two as the tank level. Raise the high alarm when the average level is at or above 90%. Raise the disagreement alarm when the two readings differ by more than 5% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named RedundantLevel with exactly this interface:\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:23:35+00:00",
+  "latency_s": 7.34,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 7.34
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 376,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 889,
+    "output_tokens_details": {
+      "thinking_tokens": 202
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  a_pct    : REAL;   (* LT-A level, % of full scale *)\n  b_pct    : REAL;   (* LT-B level, % of full scale *)\n  avg_pct  : REAL;   (* averaged tank level, % *)\n  diff_pct : REAL;   (* absolute difference between transmitters, % FS *)\nEND_VAR\nVAR CONSTANT\n  RAW_MAX      : REAL := 1023.0;  (* raw count at 100 % *)\n  HIGH_LIMIT   : REAL := 90.0;    (* high alarm threshold, % *)\n  DISAGREE_LIM : REAL := 5.0;     (* max allowed difference, % of full scale *)\nEND_VAR\n\n(* Scale raw counts to percent of full scale (0..1023 -> 0..100 %) *)\na_pct := INT_TO_REAL(a_raw) * 100.0 / RAW_MAX;\nb_pct := INT_TO_REAL(b_raw) * 100.0 / RAW_MAX;\n\n(* Tank level is the average of the two transmitters *)\navg_pct := (a_pct + b_pct) / 2.0;\n\n(* High alarm: average level at or above 90 % *)\nhigh_alarm := (avg_pct >= HIGH_LIMIT);\n\n(* Disagreement alarm: readings differ by more than 5 % of full scale *)\ndiff_pct := ABS(a_pct - b_pct);\ndisagree_alarm := (diff_pct > DISAGREE_LIM);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2whbHp26WEu8dJ156g",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSnggKEAgUGAI4AUIIdGhpbmtpbmcSDE9J87K1r5fqH5VWPRoM5h4H174lJWLr06GfIjAH3rH0s0Q0CWdJXSAdF5RuLh12v2HzRGA9iyT+mXmBoLecZGCiyVhGU2Dvo5SMjJwquwcIOv/Rtx6027Y0Pi4Wz7iJj14n6Zfj538dL2zsVC1h3NBOK/Tm7DGIpWb26P2eKZ3tG2VtMx87sxrz299wj4ku4r5kWzPNB0rTmcXplvZLSKA2AEbDHapTYD9opLsqrZbhfVrUpKs+WL5qJBPZbc+hUVMgXl3BifqOCZkWzh7VXqcxFscF3Gjh+oaxwRFq99s786ZvKwfQjYFRuhOGFhhfwomV3QYQHzOU8K/9QzWHLDLfBouviT8Iji0NhRl14TuZ5YOInsCOlxb5vJza8Q+xgZDUYqVLCgGeAlCIBxQ1LTO49mepHIRH4vLLgXhTL9pnmbXpaJ+kvsllHG3AOyl3/w12YmgJPBFNJfQpNSho8mPtukmyP790JRFJWchlP+UxIuyfpEg8gwQr3ndj7O8BnCj6PXuZq2wTkylTV7UhX8wQ0YavEyEz7RwxE8OX+vFRx9FVHYQ8AtR4C/HP1iR27rkFK1tazf+Ggbh5iEe0QCBDuCM4oIF1BwL3k1Rr3ir9XVKj56iWjG91qerPcd5vJvsZvPUPZcwnzR+Xmv4WPwkHOZvQSZYtldqWoNaJPB5cRw/bUSj2DrIZNDw4QLdHEauMUWVG+wG5VvkhneO6tXDwf5YnrnaqxMF2yy46NvsmxcEBOGv8p4V6dVhZZ93AAzaRb+BxMYp2NEzEjjl3w+MUfKpjNWf81H3tdT52aFmmL3/EBL1FcIh5yaZOWgvvjf0nzbYXgbps5F/XfCTUJMn9WK1efiw/uVw5LIXuA7al9LQSBi7yzwmGqnUb/rPZJBBjcIC8wUw2fJcqPr55HtCUy65J5bKNyO2JtRz3lsJPzR0cf6ssxTiusoAAuUM/0BYYQF0bh1y/DSRz/xyZ2Df1B3hvrFEqa15BHIsPOlIOr3Dh5N0YEuCkNA5NIRAsaYIDv7Z7plHGePSMzVW9qbbNthL4jXAgTmB7ENeaIz9qGUMUYpdXXTBHoIIy1Wa42UgUtTp508Ah03Vcfu+sn4v48uuPHKo/ztqtz9jFilrTdVNbW4B4apfD3nXYJovk7cpa8VUuTgJ0+basNqjfrvuVbxm3HNzZm13d2+y9sKvvH5kI9FPO8FF6oT7PunAq8S9P1x0IjUhdbGMM8smpEDSD0iTUxM1HLz76rEN46oClCrjnM/4Q5EVNR368crZMBdQf5fEdtH9UCDDjLXBmhzxPCpW7J9nMPozzk0Ky/bZ3hF1Jq7asvaPQ4izmPrKFYoQomAfy0kzyz0cPBOoeOUhluxho489EjYKuGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  a_pct    : REAL;   (* LT-A level, % of full scale *)\n  b_pct    : REAL;   (* LT-B level, % of full scale *)\n  avg_pct  : REAL;   (* averaged tank level, % *)\n  diff_pct : REAL;   (* absolute difference between transmitters, % FS *)\nEND_VAR\nVAR CONSTANT\n  RAW_MAX      : REAL := 1023.0;  (* raw count at 100 % *)\n  HIGH_LIMIT   : REAL := 90.0;    (* high alarm threshold, % *)\n  DISAGREE_LIM : REAL := 5.0;     (* max allowed difference, % of full scale *)\nEND_VAR\n\n(* Scale raw counts to percent of full scale (0..1023 -> 0..100 %) *)\na_pct := INT_TO_REAL(a_raw) * 100.0 / RAW_MAX;\nb_pct := INT_TO_REAL(b_raw) * 100.0 / RAW_MAX;\n\n(* Tank level is the average of the two transmitters *)\navg_pct := (a_pct + b_pct) / 2.0;\n\n(* High alarm: average level at or above 90 % *)\nhigh_alarm := (avg_pct >= HIGH_LIMIT);\n\n(* Disagreement alarm: readings differ by more than 5 % of full scale *)\ndiff_pct := ABS(a_pct - b_pct);\ndisagree_alarm := (diff_pct > DISAGREE_LIM);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 376,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 889,
+      "output_tokens_details": {
+        "thinking_tokens": 202
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "spec": "S15",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nSmooth the tank level reading by averaging the last four raw samples, each 0 to 1023 for 0 to 100%. Raise the high alarm when the averaged level is at or above 75% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AveragedAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:35:52+00:00",
+  "latency_s": 9.99,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 567,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 999,
+    "output_tokens_details": {
+      "thinking_tokens": 323
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  samples     : ARRAY[0..3] OF INT;   (* ring buffer of last four samples *)\n  idx         : INT := 0;              (* next write position *)\n  initialized : BOOL := FALSE;\n  sample      : INT;                   (* clamped current sample *)\n  sum         : DINT;                  (* sum of the four samples *)\n  i           : INT;\nEND_VAR\n\n  (* Clamp raw input to valid span 0..1023 *)\n  sample := level_raw;\n  IF sample < 0 THEN\n    sample := 0;\n  ELSIF sample > 1023 THEN\n    sample := 1023;\n  END_IF;\n\n  (* On first call, prefill buffer so the average is valid immediately *)\n  IF NOT initialized THEN\n    FOR i := 0 TO 3 DO\n      samples[i] := sample;\n    END_FOR;\n    idx := 0;\n    initialized := TRUE;\n  END_IF;\n\n  (* Store newest sample, overwriting the oldest *)\n  samples[idx] := sample;\n  idx := idx + 1;\n  IF idx > 3 THEN\n    idx := 0;\n  END_IF;\n\n  (* Sum of the last four samples *)\n  sum := 0;\n  FOR i := 0 TO 3 DO\n    sum := sum + INT_TO_DINT(samples[i]);\n  END_FOR;\n\n  (* Average% = (sum / 4) / 1023 * 100 >= 75\n     <=> sum * 100 >= 75 * 4 * 1023 = 306900  (exact integer comparison) *)\n  high_alarm := (sum * 100) >= 306900;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2rCnwMJmaaBYFzHDuQ4",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS8wkKEAgSGAI4AUIIdGhpbmtpbmcSDFX5cKqMfD3lX86ikRoMCzZhGF5hOUw9RuB6IjBLnVAky0kbxjxDSicubcCNdBO8KxprxIBPxKfTE1dhzLxnyR8AIHYoa712FJEYizkqkAkAuueKXJpBCGOcE6sI5NxcpdJVx79Qajj/X6gjsBKOUH+lXK1FToryZCgWs/o/kDjIXSo3yrv5CCidN+OYpt4A2RnlidhljTnLO1sSu4pEfi6kkoHZb0jLPVz+nRzlzxdDOjLRYkWyH2xtu+JGfiW/8Osav9Xeq3KnI9iTSgkAZatPNv9jDDutrfSO4xVxh7p9fRrd15L/RPmqzn8SHbfzuy+9YDAcsRlcFVNM2i4o1kE8jagK8NIeXwd432r5/hnr3SQkpHGrlFEwX5IXKiCCHL5tkVVMC1K0mInSYCPO+dImWZmPZu9rhSWErEhfM4S3faRQHF4/vUlnuZ/SBIrQWDUHWBeTzOHAFNQZbbjgytVuUv4/15TP26Xkq8ou5H+DJgbBADFlAXLZPon8L9E3MDd0mpi9HpFn/qp3Gs+VN2mexGALPBJOXUTRhwtPrWV4GuGqZHbzBWUfdUgeQzRqJyP5i4Ze6idauZ/NArp8kunR+PZZhQD3Mkh39oCI48sWLi/fut1uljWwM0o72O3EVLsYEICMbTey5QUDcUJ5U2jJ8+35joxlGQu5/OeV1vind1QMtYO6k3QTLKu2w/sLy0af+6ZUgnTGyqWWkwQJIgDBjfRGo13oHTTvBItq0VvSdCJ4JAlYr96bgKhvFpamWhrE51NwIGy66/3T2Qc5fTWWv7e3Le+et+qiiMBZlcA+WqM8+g5pBR4gw15el8S+R9dcnR6eTrhPGIc5nTNj2o8Xj28zWDNocIrDn1LnQ7dMg4kDBVAIVDQCMI15Dc88VyFP0pdqNs14MNn83NcBlc2Sib1r/jlwqduNbGJbCApYWLDE2odFJqniMqmFPHD49Mbem/AWirGNI0XzjYn6g5XY+w6rwTzWxePfkNsG/QtbpIvrnbYfD6+/Ud2scdHYqXLWXAwY1fsNdt8nHUdQ4I07/CR7cOJ25ayd1Jpdzq0jBPZOj9B76IkJGpJi+aZJuaoUbFTKSS8uTNMkrW6TXBWybcMO7ApXrv4P2eI4tMoUTopNIjREJG1WzSs9ugdWEzIc5G7pktyBQyk9I09Oa6+esUfqI1/kbXvxMaQMAIFfMFkXrycm+ka7yVCICDAGpqSQsdxG507qFmN23aigjdrxK+n/41KA4SmEZY+E8AV51joX7UODVBT/xpVgnJ7hQe4uGvNCusMqMsBYSnKCxQTdOItSDMUSykE66OgsSkQZaG6r79P8657jpP2U5imt4o9CFyXl3SfaMFjYG+/cndkt5djutxTGSm8vNlxQ/yR3F/qx0r9oKJ870BEmvm1+8DVxkhIkfhZlcHUD8IOouhzdL5xYloE+quZGI1FWfxRISy7ltXP2fuPVkQqwzMAhsaWbCC7Y5vSnt6WlTp3UF514xJDt30zWnS2/WQJ2xGyy5YIGMKbbKvpSZ7WqwS7tcE34DNG3JCqWmOq+Bz93CwXpUvAhxL2cPa3aN432Lrf6PMfPTkPjNwyrsZ7vP2FsiOpYX5q28DxRqF0HPZnjBHSxBp7asrYsotNHqW6JkR+SkCJ+nI2rdG7IJZqqOYd+GAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  samples     : ARRAY[0..3] OF INT;   (* ring buffer of last four samples *)\n  idx         : INT := 0;              (* next write position *)\n  initialized : BOOL := FALSE;\n  sample      : INT;                   (* clamped current sample *)\n  sum         : DINT;                  (* sum of the four samples *)\n  i           : INT;\nEND_VAR\n\n  (* Clamp raw input to valid span 0..1023 *)\n  sample := level_raw;\n  IF sample < 0 THEN\n    sample := 0;\n  ELSIF sample > 1023 THEN\n    sample := 1023;\n  END_IF;\n\n  (* On first call, prefill buffer so the average is valid immediately *)\n  IF NOT initialized THEN\n    FOR i := 0 TO 3 DO\n      samples[i] := sample;\n    END_FOR;\n    idx := 0;\n    initialized := TRUE;\n  END_IF;\n\n  (* Store newest sample, overwriting the oldest *)\n  samples[idx] := sample;\n  idx := idx + 1;\n  IF idx > 3 THEN\n    idx := 0;\n  END_IF;\n\n  (* Sum of the last four samples *)\n  sum := 0;\n  FOR i := 0 TO 3 DO\n    sum := sum + INT_TO_DINT(samples[i]);\n  END_FOR;\n\n  (* Average% = (sum / 4) / 1023 * 100 >= 75\n     <=> sum * 100 >= 75 * 4 * 1023 = 306900  (exact integer comparison) *)\n  high_alarm := (sum * 100) >= 306900;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 567,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 999,
+      "output_tokens_details": {
+        "thinking_tokens": 323
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

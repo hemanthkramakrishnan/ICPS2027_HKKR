@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="P_S12_qwen_zero" Id="{744ea23d-c246-5930-9768-309e75782bc9}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM P_S12_qwen_zero
+VAR CONSTANT
+  L : DINT := 1;   (* scans per sequence *)
+  M : DINT := 16;   (* scans in total = 16 sequences x 1 *)
+END_VAR
+VAR
+  fb : ARRAY[0..15] OF ConveyorInterlock_S12_qwen_zero;   (* fresh instance per sequence *)
+  k : DINT := 0;
+  i : DINT;
+  bDone : BOOL;
+  aIn_run_cmd : ARRAY[0..15] OF BOOL := [FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE];
+  aIn_guard_closed : ARRAY[0..15] OF BOOL := [FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE];
+  aIn_estop_active : ARRAY[0..15] OF BOOL := [FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE];
+  aIn_downstream_full : ARRAY[0..15] OF BOOL := [FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE];
+  aOut_conv_run : ARRAY[0..15] OF BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bDone THEN
+  i := k / L;
+  fb[i](run_cmd := aIn_run_cmd[k], guard_closed := aIn_guard_closed[k], estop_active := aIn_estop_active[k], downstream_full := aIn_downstream_full[k]);
+  aOut_conv_run[k] := fb[i].conv_run;
+  k := k + 1;
+  bDone := k >= M;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

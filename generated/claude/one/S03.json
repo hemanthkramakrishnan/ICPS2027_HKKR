@@ -1,0 +1,73 @@
+{
+  "spec": "S03",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nA flowmeter on the fill line reports the volume added during each scan as a raw count from 0 to 1023 units. Accumulate the total volume added since the last reset. When the total reaches 50,000 units, turn batch_done on. The reset input clears the total and turns batch_done off.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named FlowTotalizer with exactly this interface:\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:32:33+00:00",
+  "latency_s": 7.73,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 599,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 824,
+    "output_tokens_details": {
+      "thinking_tokens": 177
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK FlowTotalizer\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nVAR CONSTANT\n  BATCH_TARGET : DINT := 50000;\n  RAW_MIN      : INT  := 0;\n  RAW_MAX      : INT  := 1023;\nEND_VAR\nVAR\n  total     : DINT := 0;   (* DINT: 50,000 exceeds INT range *)\n  flow_inc  : DINT;        (* validated per-scan increment *)\nEND_VAR\n\n  IF reset THEN\n    (* Reset has priority: clear the total and the done flag *)\n    total      := 0;\n    batch_done := FALSE;\n  ELSE\n    (* Clamp the raw value to the valid sensor range so that noise\n       or a faulty value cannot corrupt the total *)\n    IF flow_raw < RAW_MIN THEN\n      flow_inc := INT_TO_DINT(RAW_MIN);\n    ELSIF flow_raw > RAW_MAX THEN\n      flow_inc := INT_TO_DINT(RAW_MAX);\n    ELSE\n      flow_inc := INT_TO_DINT(flow_raw);\n    END_IF;\n\n    (* Accumulate only while the batch is not yet complete.\n       This also prevents the total from growing without bound\n       (and eventually overflowing) if reset is never applied *)\n    IF NOT batch_done THEN\n      total := total + flow_inc;\n      IF total >= BATCH_TARGET THEN\n        batch_done := TRUE;   (* latched until reset *)\n      END_IF;\n    END_IF;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2qxJ3eKiMqEjE629xXL",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS8AcKEAgSGAI4AUIIdGhpbmtpbmcSDEBJc16/Nt4L1V0yWhoMGGyVsJ8ilMZbsLB3IjC8KNY6MBNpIb6cqXHNlT+aPC0+RIQxbcETj+EEesOQhezS5Gep63HZBo9FEk0Qpp8qjQc931/JzPAvFFevAHuMpsqjXL4sFsM6bBqprb1qGFXV9hAK0gkzK9XuU4jZ3OuL1imUhJzuUv5ukfeaWYiW1R/jG5lH/T7yajHfAQ4+Pde60qS2RegTzX6iULsQelKSgONWPFtjH2mcl3+qjgWek9y0kAVTmB/9c8eEMFAMN81GrZjF9xcrD3zne8OmrA1hEw38NuLLLC22wi5jLsQ6O9TUSdinCE5a3y0r1KzFGUM3Pt2k+UzqHKaVmfe0RPnMroT5sf0iKoePEkjW5AjMgPXbcQ99DSiH/t6z3d7ktWfMStT2DuN0pHwUHPoaNN76o4aioZMNftKuAn5QVOmg1sDl9Cgx3laLjmMkY4kM08Pbu/wIk9GwbAsHMzPqDBPhFvhXwbXWnZOrm2XF6m6IMU33zoPoRzbuZle25GbFLbgwU4229oB92z/iC0pP8md2ZjiwkSO5xmKUrJDCRJNYymrdmaN4NcuzCDJWkEGm2jOJdQ8kdMR/UusYd2pbI5AhhTrVGfSx5142SE13S5TPll9e/AjbgicSifwm9izT2vDWvHii7QrNjbvlV6FwZrSK7qTTFTZPTnPmbBmqhYNgCfZTVLpthc40AWWoWVgntY3EM50PFSygCltDJlLQv1ZogBK9iIvK4AWw/e5JWD2Fo8LVFN1fLb0+zhzA6ADEZ3luf9Xq3RFR1XIgaokvymACTzfslz+CC6pZRvr5LhyZ/L7koAm+0RkBC1zll59gSzxl0OECFCEkrINy22cT9rfCH0fj8rchaeuR8Ruo1qk0ZEoOQqZc8e8NsYGa96SpG6GE8CQF0UoF2bxHFs3srIxQ0qHb5pfkkD1E2nlo2l5HnIR38bkvOnBVTGHhWXS+k5fe1LDethifoNOHjVi8fBrYExk4DtVa+JBLZH5wL8b/81lWxDs2rvNTAEksQjje8fKRsM43/bPYyVIyOycVq4QjK6a9ToJ56fzl4/GFpBK16pLiDvioX6YKsPED31uCkfU13CPVKUNlywQtzQSL3A9N5fkxnRiDULNaiOeY4CMTvAyRj9fK56k8Ox2iYkw03BgqmTMJIhrUfyKDgWyUy9eHRwPr0XMyL/7oLYisDCtyy1Z/3GFUBEmk3QrRsArV+AtSAhlONSOEsblPfyKjZV4dP2J45pJ+ZoZYM4P9xh7d5fyfxv0fLCFIXMqJ5FSkYQXvRWlZJ1VZ+4PUwayZYyEYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK FlowTotalizer\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nVAR CONSTANT\n  BATCH_TARGET : DINT := 50000;\n  RAW_MIN      : INT  := 0;\n  RAW_MAX      : INT  := 1023;\nEND_VAR\nVAR\n  total     : DINT := 0;   (* DINT: 50,000 exceeds INT range *)\n  flow_inc  : DINT;        (* validated per-scan increment *)\nEND_VAR\n\n  IF reset THEN\n    (* Reset has priority: clear the total and the done flag *)\n    total      := 0;\n    batch_done := FALSE;\n  ELSE\n    (* Clamp the raw value to the valid sensor range so that noise\n       or a faulty value cannot corrupt the total *)\n    IF flow_raw < RAW_MIN THEN\n      flow_inc := INT_TO_DINT(RAW_MIN);\n    ELSIF flow_raw > RAW_MAX THEN\n      flow_inc := INT_TO_DINT(RAW_MAX);\n    ELSE\n      flow_inc := INT_TO_DINT(flow_raw);\n    END_IF;\n\n    (* Accumulate only while the batch is not yet complete.\n       This also prevents the total from growing without bound\n       (and eventually overflowing) if reset is never applied *)\n    IF NOT batch_done THEN\n      total := total + flow_inc;\n      IF total >= BATCH_TARGET THEN\n        batch_done := TRUE;   (* latched until reset *)\n      END_IF;\n    END_IF;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 599,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 824,
+      "output_tokens_details": {
+        "thinking_tokens": 177
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

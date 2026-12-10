@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="MAIN_ref" Id="{d2891c35-44f6-5e49-8b3a-8345a9106070}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN_ref
+VAR
+  bBusy : BOOL;
+  bAllDone : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* Runs the tests one after another. Each line stands alone: to drop a program that does not
+   compile, delete its line here and exclude its two POUs from the build. *)
+bBusy := FALSE;
+IF NOT bBusy AND NOT P_S01_human_ref.bDone THEN P_S01_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S02_human_ref.bDone THEN P_S02_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S03_human_ref.bDone THEN P_S03_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S04_human_ref.bDone THEN P_S04_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_human_ref.bDone THEN P_S05_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S06_human_ref.bDone THEN P_S06_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_human_ref.bDone THEN P_S07_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S08_human_ref.bDone THEN P_S08_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S09_human_ref.bDone THEN P_S09_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S10_human_ref.bDone THEN P_S10_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_human_ref.bDone THEN P_S11_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S12_human_ref.bDone THEN P_S12_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S13_human_ref.bDone THEN P_S13_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S14_human_ref.bDone THEN P_S14_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S15_human_ref.bDone THEN P_S15_human_ref(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S01_human_v1.bDone THEN P_S01_human_v1(); bBusy := TRUE; END_IF
+bAllDone := NOT bBusy;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

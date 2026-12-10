@@ -1,0 +1,82 @@
+{
+  "spec": "S14",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Fill valve FV-114 keeps tank T-114 between 40% and 60%. The level transmitter reports raw counts 0 to 1023 for 0 to 100%. Open the valve when the level falls below 40%. Close it when the level rises above 60%. Between 40% and 60%, keep the valve in its previous state.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named LevelHysteresis with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:32:28+00:00",
+  "latency_s": 9.57,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 9.57
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 324,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1024,
+    "output_tokens_details": {
+      "thinking_tokens": 401
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;                 (* scaled level, 0.0 - 100.0 % *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  LOW_LIMIT  : REAL := 40.0;        (* open valve below this level *)\n  HIGH_LIMIT : REAL := 60.0;        (* close valve above this level *)\nEND_VAR\n\n(* Out-of-range raw value = transmitter fault (wire break, overrange).\n   Fail safe: close the fill valve so the tank cannot be overfilled. *)\nIF (level_raw < RAW_MIN) OR (level_raw > RAW_MAX) THEN\n  fill_valve := FALSE;\nELSE\n  (* Scale in REAL: raw * 100 would overflow a 16-bit INT *)\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n  (* Hysteresis: between 40 % and 60 % the output keeps its previous\n     state, because FB outputs are retained between calls *)\n  IF level_pct < LOW_LIMIT THEN\n    fill_valve := TRUE;\n  ELSIF level_pct > HIGH_LIMIT THEN\n    fill_valve := FALSE;\n  END_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3coHS7iHB7ChXZYZox",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSwgwKEAgUGAI4AUIIdGhpbmtpbmcSDMNjegZmbu8w7sQXDhoMKu51aQiuFe2qRI9wIjAqclYp2WJt3Ffb5CfwXSUKWz2LhR1waJCmKTvLK7nH3tQtAiOU3qLWiM5XzzGbfmAq3wtcGIML7o7MhXNSsf9+Ym952eOBS3u89l+Qg5XN5zcRuxrnmbmuepl+pBmkxI9/g+e/z/tOpew1nPB8F0xb4+Ytk1HNfHeiZ6/2XZNtZR43b5LkDdPEsng28aAUN/hY2qwMLViFlDk6UNyrXR00zXROUoZxCz70LeKZHkVco8ZlOKyuiiQuj4d4nIsKNqCOug3AFvPpNE1IhQySKUyusE56680X9QoUucnuaogv79sSgEw/38Daqx9IolnTyPkz2juDXsbJuYlJmPGyFmeFCwlobPSS5LLfef2TpcwcpyB0gJke756mPmFeJst+tsriDasLb/hNfeezMEWNkUrw225f0ktHi71xfJUMEU858P27Y9Mw/ZW8YH9AP8BPmuHN7VyfjSkpwDdZ0ypHhOE2k5tm5beU50Fx1N2sDi0zpa7v78QL0n8QW45eV8a3OcEtkytKLlUnZXVWzhBxzRqcJf6qvL/fMsRH8CL9lMmPt0yLfpXSsVgcXw6LoqVqn15B7KcIVqfhJXkd4G2GEZDWlM2Y+WWZ/1WrbO8P5d7nf3VdsIvs2wK3ut/fUsVV7JnZ8Ob0jZj0l8UE6/KR9ZV1fj1ixS3Vf0esLitM+vakfBm2N17SzDHtmmyrcfhMcoc3DL6kulA/Wo7gdPooX+moXxelEf+B0zp4sDeokMgFm22pJ1Rq7MwpmwHymz5Fvp8o475i5pNlRKimur4VO5/9zkJYxLB5tl5ixM+cw++CS8ol5RCYhTayoQAhtnlp2teupaIpWiPp0KHA6yu8MnFjaJYtaEsrueM7BC0zYHsJXZHlZA3wd5B2WleRdshQV86CcXeul5Svxwd9DDe/TEU+3w8LueLSwABUcv9jHX3DvbOW14zV6j2W9cwVNeZITQoHL9pTb6NWlFH4jm7tB3JQvA22iDRmyXC0sLdMpwEIiYIme40JSK22BDmsW9J+POo0PUc8CwcRVaL8U/iArdiqy1c0SsMrjuNqJtrktlvvwePlywKza/fWXXD6WQZDKoh9U06JGkxMy4JPJXNOPpMgiwne8v8Vb6xA9UwWV2oSpiIj7+XN0q9w+gJCiE6CKi2w1aczxRvllXS7EgiQE5MbSg0/F0Bg2i0pGX2WHySLggdHLUml6zZ0DQCC8SlNY5FsCUCkF9Qgbk+KAeX0rEkSAp3ep+wBuQbDsMUodBabXoLAyUeoIZDXnZdQeY/5SvF3eyavs6RA8KO1WB8+RF2w5gXVciREzoXTSC53yHJwpGiPao7r4UjgOhzGtIs9VMMeW2mJokUgVXDRygzHsnM/l01p0+Y8tqFrwbreg4yINrHsbB7Q5JRZ1cCYYMbo8iHKKfNiMxps60hprcDdX3XiKxvtEx197tVjknmMpljxwPt6+c7Dq5pBX83nf4y1v8dffQZ60W/D+7pubUkmJkMkWeyIaAIXsn/K+LpTpyUPOxQPEdg1v8uQnQqkNtzHs8JUJy+vnbnWHkfwtP9hpqB64zxeadsT5Dcii6dhVCLGPYC3H6dJD+mKxvig7GBPWvSVDYFs683xq3JVfBL87L9btouK4OwuttSX2MluG3pXnBOdBufRvAEWbn12iF8RKxaVRYch5JkUX3/mySy47l0WUdPtbrx94KyBYwq9z0EwW8RX4UNyvN8MvCNVyBqSgIwD9sfMlsM7MCk9p/eb6w0zC99zH8V5RANq7xgxrXdp4A/pt/HhyZvgWbs+4qaGwOxR/2lk0eMv4qzrNdaKLHhjXqPIMBN97NO+aFb4GjNpM4EBfJJ4HrUyiS+9K4RCcLFI4dWtPMo649CgkKPlX9kUvh1ncDCfKFaeSyAoeqqvJT7Aq6yIGz2+lji0MtQhpEUy3Ff085hggHW6wu/9v3gS0WQ8d8/4XT1JvxKuWJmOWo298G8a+FO9JBbjwrp41UqmasHX3QRo7unOzCL3cogNdQFV/Hs6kuRZPA10lnWE0gVLCxak5gLvIGdD/BSKQ3lMWgHSAUmnJLTcgdf64lk5L0oYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;                 (* scaled level, 0.0 - 100.0 % *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  LOW_LIMIT  : REAL := 40.0;        (* open valve below this level *)\n  HIGH_LIMIT : REAL := 60.0;        (* close valve above this level *)\nEND_VAR\n\n(* Out-of-range raw value = transmitter fault (wire break, overrange).\n   Fail safe: close the fill valve so the tank cannot be overfilled. *)\nIF (level_raw < RAW_MIN) OR (level_raw > RAW_MAX) THEN\n  fill_valve := FALSE;\nELSE\n  (* Scale in REAL: raw * 100 would overflow a 16-bit INT *)\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n  (* Hysteresis: between 40 % and 60 % the output keeps its previous\n     state, because FB outputs are retained between calls *)\n  IF level_pct < LOW_LIMIT THEN\n    fill_valve := TRUE;\n  ELSIF level_pct > HIGH_LIMIT THEN\n    fill_valve := FALSE;\n  END_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 324,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1024,
+      "output_tokens_details": {
+        "thinking_tokens": 401
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

@@ -1,0 +1,369 @@
+{
+ "batch": "b3",
+ "cycle_ms": 100,
+ "programs": [
+  {
+   "program": "gpt/rag/S02",
+   "id": "S02_gpt_rag",
+   "prg": "P_S02_gpt_rag",
+   "fb": "PumpDryRun_S02_gpt_rag",
+   "spec": "S02",
+   "M": 2048,
+   "L": 1,
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "minutes": 3.4
+  },
+  {
+   "program": "deepseek/one/S03",
+   "id": "S03_deepseek_one",
+   "prg": "P_S03_deepseek_one",
+   "fb": "FlowTotalizer_S03_deepseek_one",
+   "spec": "S03",
+   "M": 1050,
+   "L": 50,
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "minutes": 1.8
+  },
+  {
+   "program": "gpt/one/S03",
+   "id": "S03_gpt_one",
+   "prg": "P_S03_gpt_one",
+   "fb": "FlowTotalizer_S03_gpt_one",
+   "spec": "S03",
+   "M": 1000,
+   "L": 50,
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "minutes": 1.7
+  },
+  {
+   "program": "claude/zero/S04",
+   "id": "S04_claude_zero",
+   "prg": "P_S04_claude_zero",
+   "fb": "OverTempTrip_S04_claude_zero",
+   "spec": "S04",
+   "M": 1025,
+   "L": 1,
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "minutes": 1.7
+  },
+  {
+   "program": "deepseek/one/S06",
+   "id": "S06_deepseek_one",
+   "prg": "P_S06_deepseek_one",
+   "fb": "RedundantLevel_S06_deepseek_one",
+   "spec": "S06",
+   "M": 1625,
+   "L": 1,
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "claude/zero/S07",
+   "id": "S07_claude_zero",
+   "prg": "P_S07_claude_zero",
+   "fb": "BlendRatio_S07_claude_zero",
+   "spec": "S07",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "deepseek/rag/S07",
+   "id": "S07_deepseek_rag",
+   "prg": "P_S07_deepseek_rag",
+   "fb": "BlendRatio_S07_deepseek_rag",
+   "spec": "S07",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "gpt/rag/S07",
+   "id": "S07_gpt_rag",
+   "prg": "P_S07_gpt_rag",
+   "fb": "BlendRatio_S07_gpt_rag",
+   "spec": "S07",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "qwen/zero/S07",
+   "id": "S07_qwen_zero",
+   "prg": "P_S07_qwen_zero",
+   "fb": "BlendRatio_S07_qwen_zero",
+   "spec": "S07",
+   "M": 1625,
+   "L": 1,
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "claude/one/S09",
+   "id": "S09_claude_one",
+   "prg": "P_S09_claude_one",
+   "fb": "PumpStartDelay_S09_claude_one",
+   "spec": "S09",
+   "M": 1200,
+   "L": 60,
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.0
+  },
+  {
+   "program": "deepseek/one/S10",
+   "id": "S10_deepseek_one",
+   "prg": "P_S10_deepseek_one",
+   "fb": "AlarmLatchAck_S10_deepseek_one",
+   "spec": "S10",
+   "M": 160,
+   "L": 8,
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.3
+  },
+  {
+   "program": "claude/zero/S11",
+   "id": "S11_claude_zero",
+   "prg": "P_S11_claude_zero",
+   "fb": "FillResume_S11_claude_zero",
+   "spec": "S11",
+   "M": 184,
+   "L": 8,
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.3
+  },
+  {
+   "program": "claude/one/S14",
+   "id": "S14_claude_one",
+   "prg": "P_S14_claude_one",
+   "fb": "LevelHysteresis_S14_claude_one",
+   "spec": "S14",
+   "M": 126,
+   "L": 6,
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.2
+  },
+  {
+   "program": "claude/zero/S14",
+   "id": "S14_claude_zero",
+   "prg": "P_S14_claude_zero",
+   "fb": "LevelHysteresis_S14_claude_zero",
+   "spec": "S14",
+   "M": 126,
+   "L": 6,
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.2
+  }
+ ],
+ "main": "MAIN_b3",
+ "bench": false,
+ "total_minutes": 25.1
+}

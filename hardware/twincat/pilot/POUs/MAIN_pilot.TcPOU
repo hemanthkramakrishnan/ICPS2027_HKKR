@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="MAIN_pilot" Id="{e2528830-ce9b-5f8b-a00a-cb20f6d4be9d}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN_pilot
+VAR
+  iStep : INT := 0;
+  bAllDone : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[P_Bench();   (* bench questions: cheap, runs every cycle *)
+
+CASE iStep OF
+  0: P_S01_gpt_zero();
+     IF P_S01_gpt_zero.bDone THEN iStep := 1; END_IF
+  1: P_S08_deepseek_one();
+     IF P_S08_deepseek_one.bDone THEN iStep := 2; END_IF
+ELSE
+  bAllDone := TRUE;
+END_CASE]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

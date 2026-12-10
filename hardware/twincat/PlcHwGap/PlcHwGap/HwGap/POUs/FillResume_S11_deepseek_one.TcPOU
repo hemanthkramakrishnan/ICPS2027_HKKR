@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FillResume_S11_deepseek_one" Id="{e95fd2d2-b409-59df-895e-67492b36f735}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FillResume_S11_deepseek_one
+VAR_INPUT
+  fill_req : BOOL;
+  sensor_fault : BOOL;
+  resume_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+  fill_valve : BOOL;
+END_VAR
+VAR
+  pending_resume : BOOL := FALSE;
+  resume_pb_prev : BOOL := FALSE;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[  IF NOT fill_req THEN
+    fill_valve := FALSE;
+    pending_resume := FALSE;
+  ELSE
+    IF sensor_fault THEN
+      fill_valve := FALSE;
+      pending_resume := TRUE;
+    ELSE
+      IF pending_resume THEN
+        IF resume_pb AND NOT resume_pb_prev THEN
+          pending_resume := FALSE;
+          fill_valve := TRUE;
+        ELSE
+          fill_valve := FALSE;
+        END_IF;
+      ELSE
+        fill_valve := TRUE;
+      END_IF;
+    END_IF;
+  END_IF;
+
+  resume_pb_prev := resume_pb;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

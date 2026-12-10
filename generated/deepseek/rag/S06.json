@@ -1,0 +1,73 @@
+{
+  "spec": "S06",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK BAR_GRAPH\nVAR_INPUT\n\tX : REAL;\n\trst : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\ttrigger_Low : REAL;\n\ttrigger_High : REAL;\n\tAlarm_low : BOOL;\n\tAlarm_high : BOOL;\n\tlog_scale : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tLOW, Q1, Q2, Q3, Q4, Q5, Q6, HIGH : BOOL;\n\tAlarm : BOOL;\n\tStatus : BYTE;\nEND_VAR\nVAR\n\tinit : BOOL;\n\tT1, T2, T3, T4, T5 : REAL;\nEND_VAR\nVAR_TEMP\n\ttemp : REAL;\nEND_VAR\n\n(*\n\tversion 1.2\t6 jan 2008\n\tprogrammer \thugo\n\ttested BY\thans\n\nbar graph is a muti window comparator which displays an analog input signal on 8 digital outputs.\nonly one output is active a any given time depending on the value of the input signal.\nthe output can be of linear or logarithmic scale.\n\n*)\nIF NOT init THEN\n\tinit := TRUE;\n\tIF log_scale THEN\n\t\ttemp := EXP(LN(Trigger_high / Trigger_low) * 0.166666666666666666666);\n\t\tT1 := trigger_low * temp;\n\t\tT2 := T1 * temp;\n\t\tT3 := T2 * temp;\n\t\tT4 := T3 * temp;\n\t\tT5 := T4 * temp;\n\tELSE\n\t\ttemp := (trigger_high - trigger_low) * 0.142857142;\n\t\tT1 := trigger_low + temp;\n\t\tT2 := T1 + temp;\n\t\tT3 := T2 + temp;\n\t\tT4 := T3 + temp;\n\t\tT5 := T4 + temp;\n\tEND_IF;\nEND_IF;\n\n(* clear outputs before checking *)\nQ1 := FALSE;\nQ2 := FALSE;\nQ3 := FALSE;\nQ4 := FALSE;\nQ5 := FALSE;\nQ6 := FALSE;\nstatus := 110;\n\n(* low, high and alarm can only be cleared with rst depending on alarm_low and alarm_high *)\nIF NOT alarm_low THEN low := FALSE; END_IF;\nIF NOT alarm_high THEN high := FALSE; END_IF;\nIF rst THEN\n\talarm := FALSE;\n\tlow := FALSE;\n\thigh := FALSE;\nEND_IF;\n\n(* check and set outputs *)\nIF X < trigger_low THEN\n\tLow := TRUE;\n\tstatus := 111;\n\tIF alarm_low THEN\n\t\talarm := TRUE;\n\t\tstatus := 1;\n\tEND_IF;\nELSIF X < T1 THEN\n\tQ1 := TRUE;\nELSIF x < t2 THEN\n\tQ2 := TRUE;\nELSIF x < t3 THEN\n\tQ3 := TRUE;\nELSIF x < T4 THEN\n\tQ4 := TRUE;\nELSIF x < T5 THEN\n\tq5 := TRUE;\nELSIF x < trigger_high THEN\n\tq6 := TRUE;\nELSE\n\thigh := TRUE;\n\tstatus := 112;\n\tIF alarm_high THEN\n\t\talarm := TRUE;\n\t\tstatus := 2;\n\tEND_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK SEL2_OF_3\nVAR_INPUT\n\tIN1 : REAL;\n\tIN2 : REAL;\n\tIN3 : REAL;\n\tD : REAL;\nEND_VAR\nVAR_OUTPUT\n\tY : REAL;\n\tW : INT;\n\tE : BOOL;\nEND_VAR\nVAR\n\tD12: BOOL;\n\tD23: BOOL;\n\tD31: BOOL;\nEND_VAR\n\n(*\n\tversion 1.1\t10. mar. 2009\n\tprogrammer \toscat\n\ttested BY\t\toscat\n\nSEL2_OF_3 checks if 3 input Signals are within a distance D from each other and calculates the average of the 3 inputs do not offset more than D from each other.\nIf 1 input is more than D greater or smaller than any other input it will be ignored and the average will be calcualted from the remaining 2 Inputs.\nIn the case the Output is only calculated from 2 Inputs a Warning Output W will display the Number of the discarded Input. if none of the 3 Inputs are within the allowed Delata D from each other, \nan Error Output E is set True and the last valid Output will remain active until at least 2 Inputs are within a valid Range from each other.\n\n*)\n\nD12 := ABS(IN1-IN2) <= D;\nD23 := ABS(IN2-IN3) <= D;\nD31 := ABS(IN3-IN1) <= D;\n\nIF (D12 AND D23) OR (D12 AND D31) OR (D23 AND D31) THEN\n\t(* all 3 inputs are valid *)\n\tY := (IN1 + IN2 + IN3) * 0.333333333333;\n\tE := FALSE;\n\tW := 0;\nELSIF D12 THEN\n\t(* only inut 1 and 2 are valid *)\n\tY := (In1 + IN2) * 0.5;\n\tE := FALSE;\n\tW := 3;\nELSIF D23 THEN\n\t(* only inut 2 and 3 are valid *)\n\tY := (In2 + IN3) * 0.5;\n\tE := FALSE;\n\tW := 1;\nELSIF D31 THEN\n\t(* only inut 3 and 1 are valid *)\n\tY := (In3 + IN1) * 0.5;\n\tE := FALSE;\n\tW := 2;\nELSE\n\t(* no calculation possible *)\n\tE := TRUE;\n\tW := 4;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nTwo level transmitters, LT-A and LT-B, measure the same tank, each reporting raw counts 0 to 1023 for 0 to 100%. Use the average of the two as the tank level. Raise the high alarm when the average level is at or above 90%. Raise the disagreement alarm when the two readings differ by more than 5% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named RedundantLevel with exactly this interface:\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:28:26+00:00",
+  "latency_s": 18.16,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 18.16
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 1619,
+    "completion_tokens": 1165,
+    "total_tokens": 2784,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 953
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1619
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    avg_level : REAL;\n    diff_pct  : REAL;\nEND_VAR\n\navg_level := ((INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0) / 1023.0 * 100.0;\ndiff_pct := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) / 1023.0 * 100.0;\n\nhigh_alarm := avg_level >= 90.0;\ndisagree_alarm := diff_pct > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "6d79d153-b5fe-413c-9a35-872e89a1e8c2",
+    "object": "chat.completion",
+    "created": 1792024088,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    avg_level : REAL;\n    diff_pct  : REAL;\nEND_VAR\n\navg_level := ((INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0) / 1023.0 * 100.0;\ndiff_pct := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) / 1023.0 * 100.0;\n\nhigh_alarm := avg_level >= 90.0;\ndisagree_alarm := diff_pct > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer only complete function block in IEC 61131-3 ST. Need implement RedundantLevel. Inputs a_raw, b_raw INT raw counts 0-1023 for 0-100%. Use average as tank level. High alarm when average level >=90%. Disagreement alarm when readings differ by more than 5% of full scale. Called every 100 ms. No need init. Need exactly interface as specified? \"VAR_INPUT a_raw : INT; b_raw : INT; END_VAR VAR_OUTPUT high_alarm : BOOL; disagree_alarm : BOOL; END_VAR\". Need compute average level in percent. Raw counts 0-1023 linear. 5% full scale = 5% of 1023? \"readings differ by more than 5% of full scale.\" Full scale raw counts? Since raw counts full scale 0-1023 could be 1023 counts for 0-100%, so 5% of full scale = 0.05 * 1023 = 51.15 counts. But \"level\" perhaps use percent: difference in percent >5.0. Equivalent. Use REAL for precision. Need be careful: inputs are INT, raw count linear. Average level percent = ((a_raw + b_raw)/2.0) / 1023.0 * 100.0. Or average counts / 1023 * 100. High_alarm if average level >= 90.0. Disagreement if ABS(a_raw - b_raw) > 51.15? 5% full scale: 0.05 * 1023 = 51.15. Could also compare percent difference >5.0: ABS(a_raw-b_raw)/1023*100 > 5.0. Same.\n\nNeed include only code block, no extra. Should be complete FUNCTION_BLOCK. IEC ST syntax. Possible use VAR local. Need not hysteresis. Could define constants? No VAR CONSTANT. We can local vars.\n\nNeed handle raw counts maybe out of range? Not specified. We can straightforward. Ensure division by 1023.0.\n\nPotential issue: If a_raw and b_raw sums exceed INT? In ST if we do (a_raw + b_raw) maybe INT addition result INT but range up to 2046 okay within INT. We'll convert to REAL: (INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0 / 1023.0 * 100.0. High alarm boolean.\n\nDisagreement: (INT_TO_REAL(ABS(a_raw - b_raw)) / 1023.0 * 100.0) > 5.0. Need ABS of INT? ABS is overloaded. ST has ABS on INT returns INT. Could use REAL: ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) > 51.15.\n\nNeed simply:\n\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;\n  b_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  avg_level : REAL;\n  diff_pct : REAL;\nEND_VAR\n\navg_level := ((INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0) / 1023.0 * 100.0;\ndiff_pct := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) / 1023.0 * 100.0;\n\nhigh_alarm := avg_level >= 90.0;\ndisagree_alarm := diff_pct > 5.0;\n\nReturn block.\n\nNeed ensure only one code block. But think about if raw counts 0-1023, 90% is 920.7 counts. Average counts >= 920.7. Compare in percent.\n\nPotential edge: At exactly 90% (avg raw = 920.7? integer average maybe if counts 920 and 922? average 921 -> 90.03). High_alarm true. At exactly differ 5%? They say \"more than 5%\", so >5.0 not >=.\n\nNeed maybe use \"5.0\" percentage and \"90.0\". Good.\n\nOne nuance: \"Use the average of the two as the tank level.\" We might provide output? Not required. Only high_alarm and disagree_alarm. Could include level but not requested, exactly interface no. Good.\n\nNeed return only code. Done."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1619,
+      "completion_tokens": 1165,
+      "total_tokens": 2784,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 953
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1619
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

@@ -1,0 +1,16 @@
+variable,value
+q1_div_store,100
+q1_dint_store,100000
+q1_compare,1
+q2_inc,-32768
+q2_mul_store,-31072
+q2_conv,4464
+size_int,2
+q3a_armed,0
+q3a_ran,0
+q3a_result,0
+q3a_after,0
+q3b_armed,0
+q3b_ran,0
+q3b_result,0
+q3b_after,0

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="PumpDryRun_S02_gpt_rag" Id="{749419d2-8c10-592d-aa37-2c841695c1e0}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PumpDryRun_S02_gpt_rag
+VAR_INPUT
+    run_cmd : BOOL;
+    level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+    pump_run : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* 10% corresponds to 102.3 counts; 103 is the first count above 10%. *)
+pump_run := run_cmd AND (level_raw >= 103);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

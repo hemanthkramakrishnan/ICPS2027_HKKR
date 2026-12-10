@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="MAIN_b2" Id="{7226b4ca-3bbf-5297-855c-446a324974ba}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN_b2
+VAR
+  bBusy : BOOL;
+  bAllDone : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* Runs the tests one after another. Each line stands alone: to drop a program that does not
+   compile, delete its line here and exclude its two POUs from the build. *)
+bBusy := FALSE;
+IF NOT bBusy AND NOT P_S02_claude_one.bDone THEN P_S02_claude_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S03_claude_zero.bDone THEN P_S03_claude_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S03_qwen_rag.bDone THEN P_S03_qwen_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S04_claude_rag.bDone THEN P_S04_claude_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_claude_rag.bDone THEN P_S05_claude_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_gpt_one.bDone THEN P_S05_gpt_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_qwen_one.bDone THEN P_S05_qwen_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_deepseek_one.bDone THEN P_S07_deepseek_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S09_gpt_rag.bDone THEN P_S09_gpt_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S09_qwen_rag.bDone THEN P_S09_qwen_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_claude_one.bDone THEN P_S11_claude_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_gpt_one.bDone THEN P_S11_gpt_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_qwen_one.bDone THEN P_S11_qwen_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_qwen_zero.bDone THEN P_S11_qwen_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S14_gpt_zero.bDone THEN P_S14_gpt_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S15_claude_rag.bDone THEN P_S15_claude_rag(); bBusy := TRUE; END_IF
+bAllDone := NOT bBusy;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,64 @@
+{
+  "spec": "S01",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nTank T-101 has a level transmitter on an analog input that reports raw counts from 0 (empty) to 1023 (full), linear. Convert the reading to percent of full scale. Turn the high-level alarm on whenever the level is at or above 80% of full scale; otherwise it is off.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named TankHighAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:36:17+00:00",
+  "latency_s": 17.46,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 432,
+    "completion_tokens": 2172,
+    "total_tokens": 2604,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2051
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 432
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n\n  level_pct := (INT_TO_REAL(level_raw) / 1023.0) * 100.0;\n  high_alarm := level_pct >= 80.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "3ba698f2-aba2-4659-9a79-c78ceff6daac",
+    "object": "chat.completion",
+    "created": 1792013760,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n\n  level_pct := (INT_TO_REAL(level_raw) / 1023.0) * 100.0;\n  high_alarm := level_pct >= 80.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer IEC 61131-3 ST function block TankHighAlarm. Input level_raw INT 0-1023 linear. Output high_alarm BOOL true if level >=80% full scale. Need convert to percent. Need be careful integer division, range. 80% of 1023 = 818.4. Since raw counts 0 to 1023 full, percent = level_raw / 1023 * 100. Alarm at >=80%, so compare level_raw >= 819? But need \"at or above 80% of full scale\". If percent >=80.0. For linear raw counts, threshold raw = 0.8*1023 = 818.4. Since level_raw integer, condition raw >= 819 yields level >= 818.4, which corresponds to percent >=80.000? Actually if raw=818, percent=79.96 <80. raw=819, =80.06. So high_alarm := level_raw >= 819; But answer maybe should compute percent as REAL and compare >= 80.0. Interface only output high_alarm. We can declare local REAL level_pct. But no VAR? \"exactly this interface: VAR_INPUT ... VAR_OUTPUT ...\" likely means only those, can have VAR for temp? They said exactly this interface maybe no additional VAR? Usually function block can have VAR. Need implement convert reading to percent. Could do high_alarm := (level_raw * 100) >= (80 * 1023); But integer: level_raw*100 may exceed INT range? level_raw max 1023*100=102300 fits INT. 80*1023=81840. Condition level_raw*100 >= 81840. Equivalent raw >= 818.4. Integer formula high_alarm := (level_raw * 100) >= 81840. Or use REAL: high_alarm := (INT_TO_REAL(level_raw) / 1023.0 * 100.0) >= 80.0; That's clearer and matches \"convert reading to percent\". But assignment might expect using percent variable, output bool. There is no output percent. We can add local VAR level_pct : REAL; but interface exactly? They say with exactly this interface VAR_INPUT ... VAR_OUTPUT ... The block is called once per scan cycle. Return only complete FUNCTION_BLOCK. Could include VAR for internal? The prompt says exactly this interface: shows only VAR_INPUT and VAR_OUTPUT. \"exactly this interface\" might prohibit adding VAR section? But for local variables, it's part of FB not interface? Usually \"interface\" refers to inputs/outputs, not internal. But adding VAR internal maybe accepted. However to be safe, implement no VAR? We can compute directly in ST without local variable. Need ensure expression valid. We can use REAL literal. In ST: high_alarm := (INT_TO_REAL(level_raw) / 1023.0) * 100.0 >= 80.0; That's an expression no local. But maybe conversion function INT_TO_REAL available. In IEC 61131-3, type conversion functions include INT_TO_REAL. Alternatively DINT_TO_REAL? level_raw INT. Use INT_TO_REAL.\n\nNeed consider if analog input 0-1023 full, percent = (raw/1023)*100. 80% of 1023 = 818.4. Since raw integer, at 819 high. Could perhaps \"at or above 80% of full scale\" means raw >= 80% of 1023 but maybe threshold 80% of 1024? Some use 0-1023 counts, full scale often 1023. But some may interpret full scale = 1024 counts? User says 0 empty to 1023 full, linear. So full scale = 1023. 80% = 818.4. threshold raw >= 819 (rounded up). If use formula high_alarm := level_raw >= 819; Might be correct and simpler. But the task says \"Convert the reading to percent of full scale. Turn the high-level alarm on whenever the level is at or above 80% of full scale; otherwise it is off.\" So likely expected to compare percent >= 80.0. If we hardcode 819, it's correct for this exact span but loses conversion. A robust implementation: compute percent as REAL and compare. We can write:\n\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n\nlevel_pct := (INT_TO_REAL(level_raw) / 1023.0) * 100.0;\nhigh_alarm := level_pct >= 80.0;\n\nBut \"exactly this interface\" maybe they want only those input/output, internal VAR allowed. Let's think about strictness. They provided example with VAR runOn: TOF; included. That's internal. So okay to include local VAR. But example interface included motor_run/fan_run outputs, start/stop input, VAR runOn. Here \"exactly this interface: VAR_INPUT... VAR_OUTPUT...\" maybe they'd allow local VAR? The phrase \"exactly this interface\" likely refers to named inputs/outputs, not internal vars. We can include internal if needed, but we might avoid to be minimal. But if no local VAR, we can compute directly. Let's produce with no local? A single line in body: high_alarm := (INT_TO_REAL(level_raw) / 1023.0 * 100.0) >= 80.0; That's valid. But question \"Convert the reading to percent of full scale\" maybe wants to show conversion. Expression is fine. Could be no VAR. Need return only complete FB in code block. Ensure code block with iecst. Let's think about edge cases: level_raw out of range? Not specified, assume 0-1023. If raw negative? no. We can clamp? Not required. If raw >1023 maybe % >100, still high. If raw <0, percent negative, no alarm. Not harmful.\n\nPotential issue: INT_TO_REAL in some systems may not exist for INT; sometimes INT_TO_REAL is standard. Some PLCs use INT_TO_REAL. Alternative use DINT_TO_REAL after INT_TO_DINT? IEC standard defines *_TO_REAL for any numeric. So INT_TO_REAL fine.\n\nCould also avoid REAL by using: high_alarm := level_raw >= 819; But maybe a grader expects threshold computing? Let's parse question: \"Tank T-101 has a level transmitter on an analog input that reports raw counts from 0 (empty) to 1023 (full), linear. Convert the reading to percent of full scale. Turn the high-level alarm on whenever the level is at or above 80% of full scale; otherwise it is off. Implement this ... FUNCTION_BLOCK named TankHighAlarm with exactly this interface...\" It doesn't ask for output percent; just high_alarm. The phrase \"Convert the reading to percent\" may be instruction, but output only bool. So internal conversion to REAL is expected. I can include internal variable level_pct. However output interface exactly only high_alarm. If I include VAR level_pct, it's not part of interface? It is internal. Maybe \"exactly this interface\" might include all VAR sections? In IEC, VAR is internal, not interface. But to be safe, could write:\n\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n\n  level_pct := INT_TO_REAL(level_raw) / 1023.0 * 100.0;\n  high_alarm := level_pct >= 80.0;\nEND_FUNCTION_BLOCK\n\nThis mirrors example, has local var. Need no semicolon after END_FUNCTION_BLOCK? Example no semicolon. Good.\n\nBut let's double-check IEC 61131-3 declaration syntax. It is:\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n...\nEND_FUNCTION_BLOCK\n\nCode: level_pct := INT_TO_REAL(level_raw) / 1023.0 * 100.0;\nhigh_alarm := level_pct >= 80.0;\n\nIs division precedence same as multiplication, left to right? In ST, *, / have same precedence, left to right. So (raw / 1023.0) * 100.0. good.\n\nAlternative: level_pct := (INT_TO_REAL(level_raw) * 100.0) / 1023.0; Maybe more accurate? real multiplication first avoids nothing. Both real. Good.\n\nPotential issue: using REAL constants 1023.0 and 100.0 valid. 80.0 valid.\n\nCould also define constant FULL_SCALE : REAL := 1023.0; ALARM_SETPOINT : REAL := 80.0; but no need.\n\nNow, answer should only include complete function block in a single ```iecst code block. We'll output exactly. Need no extra explanation. Ensure no markdown outside? The instruction: \"Return only the complete FUNCTION_BLOCK in a single ```iecst code block.\" So final with code block only."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 432,
+      "completion_tokens": 2172,
+      "total_tokens": 2604,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2051
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 432
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

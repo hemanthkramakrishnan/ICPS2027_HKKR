@@ -1,0 +1,81 @@
+{
+  "spec": "S13",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "one",
+  "draw": 2,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nPress P-113 is operated by two buttons, left_pb and right_pb. The press may start only if both buttons are pressed within 0.5 seconds of each other. If either button is released, the press stops immediately. To start again, both buttons must first be released.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named TwoHandControl with exactly this interface:\nVAR_INPUT\n  left_pb : BOOL;\n  right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  press_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:04:53+00:00",
+  "latency_s": 22.92,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 22.92
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 314,
+    "completion_tokens": 1047,
+    "total_tokens": 1361,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 602,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK TwoHandControl\nVAR_INPUT\n  left_pb : BOOL;\n  right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  press_run : BOOL;\nEND_VAR\nVAR\n  (* 0: locked, 1: ready, 2: left first, 3: right first, 4: running *)\n  state : INT := 0;\n  startWindow : TON;\nEND_VAR\n\nstartWindow(\n  IN := ((state = 1) OR (state = 2) OR (state = 3))\n        AND (left_pb OR right_pb),\n  PT := T#500ms\n);\n\nIF NOT left_pb AND NOT right_pb THEN\n  (* Both buttons must be released before arming. *)\n  state := 1;\nELSE\n  CASE state OF\n    0:\n      (* Remain locked until both buttons are released. *)\n      state := 0;\n\n    1:\n      IF left_pb AND right_pb THEN\n        state := 4;\n      ELSIF left_pb THEN\n        state := 2;\n      ELSIF right_pb THEN\n        state := 3;\n      END_IF;\n\n    2:\n      IF NOT left_pb THEN\n        state := 0;\n      ELSIF right_pb THEN\n        (* Accept the second button through the 500 ms scan. *)\n        state := 4;\n      ELSIF startWindow.Q THEN\n        state := 0;\n      END_IF;\n\n    3:\n      IF NOT right_pb THEN\n        state := 0;\n      ELSIF left_pb THEN\n        (* Accept the second button through the 500 ms scan. *)\n        state := 4;\n      ELSIF startWindow.Q THEN\n        state := 0;\n      END_IF;\n\n    4:\n      IF NOT left_pb OR NOT right_pb THEN\n        state := 0;\n      END_IF;\n\n    ELSE\n      state := 0;\n  END_CASE;\nEND_IF;\n\npress_run := (state = 4) AND left_pb AND right_pb;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EoAi08Kw4ubEideH9SdPkL8BOHViA",
+    "object": "chat.completion",
+    "created": 1795626272,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK TwoHandControl\nVAR_INPUT\n  left_pb : BOOL;\n  right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  press_run : BOOL;\nEND_VAR\nVAR\n  (* 0: locked, 1: ready, 2: left first, 3: right first, 4: running *)\n  state : INT := 0;\n  startWindow : TON;\nEND_VAR\n\nstartWindow(\n  IN := ((state = 1) OR (state = 2) OR (state = 3))\n        AND (left_pb OR right_pb),\n  PT := T#500ms\n);\n\nIF NOT left_pb AND NOT right_pb THEN\n  (* Both buttons must be released before arming. *)\n  state := 1;\nELSE\n  CASE state OF\n    0:\n      (* Remain locked until both buttons are released. *)\n      state := 0;\n\n    1:\n      IF left_pb AND right_pb THEN\n        state := 4;\n      ELSIF left_pb THEN\n        state := 2;\n      ELSIF right_pb THEN\n        state := 3;\n      END_IF;\n\n    2:\n      IF NOT left_pb THEN\n        state := 0;\n      ELSIF right_pb THEN\n        (* Accept the second button through the 500 ms scan. *)\n        state := 4;\n      ELSIF startWindow.Q THEN\n        state := 0;\n      END_IF;\n\n    3:\n      IF NOT right_pb THEN\n        state := 0;\n      ELSIF left_pb THEN\n        (* Accept the second button through the 500 ms scan. *)\n        state := 4;\n      ELSIF startWindow.Q THEN\n        state := 0;\n      END_IF;\n\n    4:\n      IF NOT left_pb OR NOT right_pb THEN\n        state := 0;\n      END_IF;\n\n    ELSE\n      state := 0;\n  END_CASE;\nEND_IF;\n\npress_run := (state = 4) AND left_pb AND right_pb;\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 314,
+      "completion_tokens": 1047,
+      "total_tokens": 1361,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 602,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

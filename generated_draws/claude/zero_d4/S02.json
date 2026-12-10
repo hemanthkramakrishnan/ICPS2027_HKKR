@@ -1,0 +1,82 @@
+{
+  "spec": "S02",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Pump P-102 draws from tank T-102. The level transmitter reports raw counts 0 to 1023 for 0 to 100% level. The pump may run only while the operator run command is on and the tank level is above 10%. If the level falls to 10% or below, the pump must stop.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpDryRun with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:27:55+00:00",
+  "latency_s": 10.4,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 10.4
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 319,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1117,
+    "output_tokens_details": {
+      "thinking_tokens": 332
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpDryRun\n(* Pump P-102 dry-run protection for tank T-102.\n   The block is called once per scan (100 ms).\n   level_raw spans 0..1023 counts, which maps linearly to 0..100 % level.\n   The pump may run only when run_cmd is TRUE and the level is strictly above 10 %.\n   At a level of 10 % or below the pump stops.\n   A raw value outside 0..1023 is treated as a transmitter fault.\n   On a fault the pump stops (fail-safe). *)\nVAR_INPUT\n  run_cmd   : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  raw_min      : INT := 0;       (* raw count at 0 % level *)\n  raw_max      : INT := 1023;    (* raw count at 100 % level *)\n  low_limit_pct: DINT := 10;     (* dry-run trip limit in % *)\n  level_ok     : BOOL;           (* level strictly above the limit *)\n  sensor_fault : BOOL;           (* raw value out of range *)\n  level_pct_x  : DINT;           (* level in % times the span, kept as an integer for an exact compare *)\nEND_VAR\n\n(* Validate the transmitter signal *)\nsensor_fault := (level_raw < raw_min) OR (level_raw > raw_max);\n\nIF sensor_fault THEN\n  level_ok := FALSE;\nELSE\n  (* Required condition: level % = (raw - min) * 100 / (max - min) > 10.\n     Multiply both sides by the span so the compare uses integers only.\n     This avoids REAL rounding right at the 10 % boundary. *)\n  level_pct_x := INT_TO_DINT(level_raw - raw_min) * 100;\n  level_ok := level_pct_x > (low_limit_pct * INT_TO_DINT(raw_max - raw_min));\nEND_IF;\n\n(* Run permissive: operator command AND level above 10 % AND a healthy sensor *)\npump_run := run_cmd AND level_ok AND NOT sensor_fault;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3GfXJmPPsWNGwP9n4r",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS3QoKEAgUGAI4AUIIdGhpbmtpbmcSDOTfz0CtdOAxsRIX6RoMn7SObYBXuQFf3QXQIjDwoW62U3wV8AUuAgvD3XM9DWSFO4MD0Ixin394PvX7uc/kfj3DvGzdD0S4JWzYfT4q+glcdVWqPYpvy62JNixXJHv07eCKCvUGDyJruR76T7/eOdrry5whaP1jkImmKXuh5y5NnkI419hDB4Aru5MJ1CHfFteuUDkv+KWZZC+RlSthFMZoEEtj2Xf/5L4xVHrC8K3eIRFrXGTWzZ2FfG6kxrDsV1bmNDV+qlkQkX+c1g14+DwulVy/41IVdgtP9KhAsjkHNpGgZDdRlNBT0p4z1g0FM30vk+sYmucJ/p6ekELlq56ZnnXXH+z7hp+3swwUsFZINGyzl5TInZoLAR81D3xrupvk4toMh9AQQ7IGMHDFKDHErccA3s1kFKCEguBUksTmm5fNYq04m856678Hm60diuFAe+QAdqealhHNwHc1hRVnwjkYLXcy6D9MBpHm5hz30WWVQMAwOIYRMDFCEyEALZM0Fb58FqT5Iqg08/Gg1rCNU5Cjcv1uskv6cOgK8jXSq/sDg0hkHQ82W7tyFumH4bRAc5n/smL+orTsY5vibmCSm+MKdwrnNph8fZ3llgJ0lQ4BkTNnkPkN12RrGSKQcNWjsbLNdRWaQwFQi2M1dt59mB24q23Y+Wv/aTgnhwr+p56dnPgpH8TjlhW+LFouBC0Za0sVTrjuAOMactkEww2Vu0tE/rAhqjqhCPIIQUiLjTb7ZWMM8pWKMJXtSNm+znBdB2h+Tz9tXEw8W7Uh3HL6dOS7PzEoRiqVC59FnX3FJc+W4WjxHAt9UUdjZ9G7X8zOgkGfvYjCIplPeT4hu3l67fNdJo8oOx9EXPRioaUGcfo+JAN9frvc4tpDylfaPwb6FNk8zW4FVYkl+0MdDPfE11v4THGBtW6Bq44J787IsIwaL+tUivJhTxgJg4HERLYnwF0sk3wYqLn3REpxTVkGTjrtM/lHVYAVCWSZkan3PffynebkjxbifLlFgd8TbCbEZg9GBlVv/wxf5NCaJ+l8mjmnzo52mINMPBaqcyqm0MHHDr9Q0lfOhICY+N5XOYLQ35X7bHNWmpDyHeu1ZS/b+cWcwAq52Tw3r0tNzxj4EqiYQ/hOYxtSMILcuaHkeWKiCP1INz5Maoinlb3LgCC3tU+TPs7WZkOAiuvDTE17ez8U/A44wS6+4Vt+QS8vqnr3uLdG7iW1QtU1kIywGoojILQCDxYw2d/EmDAhnZIj0i/wNJiy4MVihI85rPwRkxKD2n2nauDM8wyJ6g1zje8KG1BcV89Fy57SSUmyMvQaUonR/JS76FGsu/7yz6mqlxzihMS8ae/ZytuGAn4giB0dDnr940F+bMT42AKZKieldTRFn5mQFrdfGCXkUKRRzy1+XqnZtBrrl5+C3lp4WPTH7+RESduqlGyFeEL5YaY8n+gDn95vkpgsnxfmsVPpXp+mbEooMpDs/RoPFB3T6G4+GNzHO5qcqSQk3QnEq9YpjjBySsdoGgSejfrQx3oIOOIK9i5a3PUUz3/Zv4RswTE4jxo7MQFGYkcOGl36h0D/bHkTETVcr+fJnvqtik42ZHL1qH6CuPlUmjCczN7rRl7AARHsbm0tSUQzS3/869eCrd9QDYt/Tw/RTQrJ6SKlw+vjZrlYCZ6bBz/cu8r9nchJICcCxFbL1bYfLXLA9UQWp8K/eZkfUbMNkI2flHF1E2krXV+OTvhz+XeQFIsYY4A1+tD6SdMxAZdv5ryXCk3DEd7/+vXHkTzjW74fFmWF7sS7zIxd4xnHlhgB"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpDryRun\n(* Pump P-102 dry-run protection for tank T-102.\n   The block is called once per scan (100 ms).\n   level_raw spans 0..1023 counts, which maps linearly to 0..100 % level.\n   The pump may run only when run_cmd is TRUE and the level is strictly above 10 %.\n   At a level of 10 % or below the pump stops.\n   A raw value outside 0..1023 is treated as a transmitter fault.\n   On a fault the pump stops (fail-safe). *)\nVAR_INPUT\n  run_cmd   : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  raw_min      : INT := 0;       (* raw count at 0 % level *)\n  raw_max      : INT := 1023;    (* raw count at 100 % level *)\n  low_limit_pct: DINT := 10;     (* dry-run trip limit in % *)\n  level_ok     : BOOL;           (* level strictly above the limit *)\n  sensor_fault : BOOL;           (* raw value out of range *)\n  level_pct_x  : DINT;           (* level in % times the span, kept as an integer for an exact compare *)\nEND_VAR\n\n(* Validate the transmitter signal *)\nsensor_fault := (level_raw < raw_min) OR (level_raw > raw_max);\n\nIF sensor_fault THEN\n  level_ok := FALSE;\nELSE\n  (* Required condition: level % = (raw - min) * 100 / (max - min) > 10.\n     Multiply both sides by the span so the compare uses integers only.\n     This avoids REAL rounding right at the 10 % boundary. *)\n  level_pct_x := INT_TO_DINT(level_raw - raw_min) * 100;\n  level_ok := level_pct_x > (low_limit_pct * INT_TO_DINT(raw_max - raw_min));\nEND_IF;\n\n(* Run permissive: operator command AND level above 10 % AND a healthy sensor *)\npump_run := run_cmd AND level_ok AND NOT sensor_fault;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 319,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1117,
+      "output_tokens_details": {
+        "thinking_tokens": 332
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

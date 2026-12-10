@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="ValveOutput_S08_human_ref" Id="{f3b2d123-8098-5f8c-a6af-abbfd6983130}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ValveOutput_S08_human_ref
+VAR_INPUT
+  demand_pct : INT;  (* operator entry, any value *)
+END_VAR
+VAR_OUTPUT
+  valve_out : INT;
+END_VAR
+VAR CONSTANT
+  raw_min : INT := 0;
+  raw_max : INT := 4095;
+  pct_min : INT := 0;
+  pct_max : INT := 100;
+END_VAR
+VAR
+  clamped_pct : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[clamped_pct := LIMIT(pct_min, demand_pct, pct_max);
+
+valve_out := REAL_TO_INT((INT_TO_REAL(clamped_pct - pct_min) / INT_TO_REAL(pct_max - pct_min)) * INT_TO_REAL(raw_max - raw_min) + INT_TO_REAL(raw_min));]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

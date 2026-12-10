@@ -1,0 +1,82 @@
+{
+  "spec": "S09",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "When the operator presses and holds start_pb, pump P-109 starts after a 5-second delay. Releasing start_pb before the delay finishes cancels the start. Once running, the pump stays on until stop_pb is pressed. stop_pb always takes priority.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpStartDelay with exactly this interface:\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:30:36+00:00",
+  "latency_s": 6.99,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 6.99
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 294,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 702,
+    "output_tokens_details": {
+      "thinking_tokens": 246
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;   (* Start pushbutton, TRUE while pressed *)\n  stop_pb  : BOOL;   (* Stop pushbutton, TRUE while pressed - always has priority *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;   (* Run command for pump P-109 *)\nEND_VAR\nVAR\n  tonStartDelay : TON;              (* Start hold-to-start delay timer *)\n  tStartDelay   : TIME := T#5S;     (* Required hold time *)\nEND_VAR\n\n(* Start delay timer:\n   - only times while start_pb is held\n   - is reset immediately if start_pb is released (cancels the start)\n   - is inhibited while stop_pb is pressed (stop priority)\n   - is not needed once the pump is already running *)\ntonStartDelay(IN := start_pb AND NOT stop_pb AND NOT pump_run,\n              PT := tStartDelay);\n\n(* Seal-in logic with stop priority *)\nIF stop_pb THEN\n  pump_run := FALSE;\nELSIF tonStartDelay.Q THEN\n  pump_run := TRUE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3UjPKB4n8sRehzYkfP",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS4QkKEAgUGAI4AUIIdGhpbmtpbmcSDAG+4NzUhoABf4b5nRoMsp8wZgoN6GiU0igZIjCjYwbIGozAlW1JAafKfu8KfG41wMeW0T29nSqDFfbTAvRrSQLpnyG8Euxx6y/DXR0q/ghBEIBT3I4edYIDZKQC1DxU6Si5w5uLXsxyZ+oMrklaLk+Sdf1/zM0WJgdmEYnuAxNRdKw/7itCDbmqUpkBQar4oR5Y1ZgVivDZxoHpxcBFZo7qz/VW0B9eCF1smHm6VpW3Myis8zFd2bZO9yDx12YSURcChpekCPTnjYHrT+/2ARj/NRoac0yp7TqyjPPW7L3Sux2Ib4lA1bd0z1eAGRIYsZ+ppwq2ovSz5FWY3ZelcJ102MsR5atnHXXiBKRUDk3XkCsIDhR/Nl0/tf3rvXDKQqRkOdVxgkf34rMCu02G3EgckP1Uaaw5eXk5Z+gXU1CnSoHyAxJgDfxyYxdfip1uOFbgJdCVirocP0tlszZao9yW4eCutseYm2+oUSF+ER8b9jNXxfoX9u+k0hOpF0KFuxEjz6/NCbo8CwPM7pEtLTwx5tXAJKNLpkfyla3tg1t59RhyvXWBVPQaNO4599tY/qPoqO/E+JMyIMyxwAkcFWrv1h0PljW6MoPQOvAhggPLmTMui937zklKmw4ScpeIqMII7mI3aceXZC/l91uUdM0mNvlZ+5nxjxgRY1bMYbPrZ/dVQ40X0Y+tjSRodiVMTNwxt8+S316Z3jHx5y4hn2t1oflnXz4YJcmAFSlgHKUsx+4cw75xAE0lGvoIucLYE03rzS/3Y5fjKky8+Wj90mbvD2rwHdn0rYho33qXtsDR3tW9JO2yQ2e27dQ6EggMzAbdDtx7qsOd1U+a1yxw73M466ZBZcjxUl3Ex5eT9wuOBZVOnvNj7WeaRr1Ww7YoNtEezIbKjWKxYwnzyspdQ17GpVWI11K8wkCTqvmfcV7GSmnB6djLBfxk3sX+EfXhZabyujTp28nqRV/5Zs8JvIwv8WYRCxrKzjxUYRO+DfqKZJqpktlN4B+WrLYEKh8huT48KQZDE+tK4Uz8q864pNiLU5YkHJYIrYICvMdRCJSBAsdmDqpPp7hInhAqBLK+Ebad5TwPds6VFSn1qmtIp3MldmQFXiTuKkUm8o01fbvomBGiP4aXC5b0EX6XPt9fjoAqgANjav0l1W4HGalW8aVOn9QUaCov1Yn4qEJW0IpW8Ssg6jluMadbr9om6NrCniyw/0wvC/3wR/Y6K2IVlAX5vbS8xjty09WC6EOGyxk7GLzp1fWfKY+R6ZFWCkibCaggBOBtGyNnfRcq+0o2dPjlkmGKJN/MRmnRGv4hL55zlXOKhpAOf0GEE5De5RdaPlJGhp52MiqIXkvO6TM3J7YB776a90j/PLqiwewhQybCjoqoYDgJjNb2Sw01vwh03o2ZeWzil0/1/YYQVIXSdtihjXSFgCgpuuluW1ZJe41DF/AUdCOy+NoS9426QKZAqPVdYcq40kZ/df8jew+Lky2IWV7d/nSNG9wfrPHkWGKCKxV3r08QU48nV78SaWoZrXl3DPnBmRh0gNtGDytxRSshT2FHSJXvCbUXjUVNWgQsS0P+npLfZZGvYQ9O1zEu7yTTzEZ5pGQpm3fbZ7gliP79DoG3XRZtIoMBfsObGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;   (* Start pushbutton, TRUE while pressed *)\n  stop_pb  : BOOL;   (* Stop pushbutton, TRUE while pressed - always has priority *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;   (* Run command for pump P-109 *)\nEND_VAR\nVAR\n  tonStartDelay : TON;              (* Start hold-to-start delay timer *)\n  tStartDelay   : TIME := T#5S;     (* Required hold time *)\nEND_VAR\n\n(* Start delay timer:\n   - only times while start_pb is held\n   - is reset immediately if start_pb is released (cancels the start)\n   - is inhibited while stop_pb is pressed (stop priority)\n   - is not needed once the pump is already running *)\ntonStartDelay(IN := start_pb AND NOT stop_pb AND NOT pump_run,\n              PT := tStartDelay);\n\n(* Seal-in logic with stop priority *)\nIF stop_pb THEN\n  pump_run := FALSE;\nELSIF tonStartDelay.Q THEN\n  pump_run := TRUE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 294,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 702,
+      "output_tokens_details": {
+        "thinking_tokens": 246
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

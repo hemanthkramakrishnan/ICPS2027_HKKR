@@ -1,0 +1,82 @@
+{
+  "spec": "S08",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 3,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Compute the command for control valve CV-108. The demand is an operator-entered percentage. Clamp it to 0 to 100 percent, then convert it to the analog output's raw range of 0 to 4095 counts, linear, so 0% gives 0 counts and 100% gives 4095 counts.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named ValveOutput with exactly this interface:\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:24:23+00:00",
+  "latency_s": 6.41,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 6.41
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 300,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 760,
+    "output_tokens_details": {
+      "thinking_tokens": 159
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;   (* demand limited to 0..100 % *)\n  raw_dint    : DINT;  (* intermediate in DINT to avoid INT overflow *)\nEND_VAR\n\n(* CV-108 command: clamp operator demand to 0..100 %, then scale\n   linearly to analog output raw range 0..4095 counts.\n   Called once per scan (100 ms). *)\n\n(* 1. Clamp demand to 0..100 % *)\nIF demand_pct < 0 THEN\n  clamped_pct := 0;\nELSIF demand_pct > 100 THEN\n  clamped_pct := 100;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\n(* 2. Scale to 0..4095 counts.\n   100 * 4095 = 409500 exceeds INT range (32767), so the\n   multiplication is done in DINT. +50 gives round-to-nearest\n   (operands are non-negative after clamping). *)\nraw_dint := (INT_TO_DINT(clamped_pct) * DINT#4095 + DINT#50) / DINT#100;\n\n(* 3. Defensive limit on the raw output range *)\nIF raw_dint < DINT#0 THEN\n  raw_dint := DINT#0;\nELSIF raw_dint > DINT#4095 THEN\n  raw_dint := DINT#4095;\nEND_IF;\n\nvalve_out := DINT_TO_INT(raw_dint);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ31KKTa1ztDJSCAiEMh",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS/wYKEAgUGAI4AUIIdGhpbmtpbmcSDK+9yoyKp6pB65FvjxoMdf/MnbLF128OfFcyIjDl9haJlSsa797cAx/LQpg1SFd702iNaMa9ExOrHIokTdGa/Q75sPNuuv8G+wI0XTMqnAY6KN8M+NHxCchQ5mDqrwjGAOxnaf9SxWy+KPF+YcfDElhJQlu8OVHEB2MT509uRw9AIlO/oodoN/1Xg+bvtBGpSGqg19v3/NN5XexpLtROxSqIsKBNu5kkR7vgKhpk3MoLmkCyQ2CLuEt/GJbKJksVftG1BDd3wzSO0mmFjcRJ3c8y77wU/f2TLTb2VCjJisIx5CGs30ldrkBNh2z4m/77Ru3A6Z9qy4M6OTS/BO/BvoVCwB1wO8fsmeP7omqgLqCUXTWMufsbEQ8W33eG4OxcxUgLBr+UJD59osBas7bqlmarqUAMzINImF8vASKe+csupA3ni/+w7G6ClJ9LTdSx+Ins/i+6S3UKxHWD59rEPFk2SBVDiavf7CsJnm8v12eTgQd2o2TJcK0F4N+ofJyrqPWLpBxiR8lFqr+VlgUZ8Jc8kvTI8fE1SVE+9M7ujJluC91UGGhLMKrGhSwBTo6oIOPNxJAZ/7CsVaiCre6aW9LoHpcrPfG1l+JWLDem3fPjPjmtmiflpiPRjT/IKDQ+dPTlew0gk3qB0ABmHPIL0Cqn5huolf7aDWZFrsvwNxkcZ3adZ76KGm8wdEZ1OjpzSnLfl88c/E+0V/wm+VxGnYZpIhrvI74i1bKDY5rc11+uwOtxW0mbxC+Rj4ZXOmcLlwT/lh6Eooy/WbTAnWhEcvNuBIWV9I+XcKW2YeKDnD6cqVWIpJLBQAdCBsLrBRxAoZrFCzrYThNUsM/PniNrZfp6IF7bJUEt5r7cimOuwMRsaBt32fZJj8iYWcQsK+GZHTbCKBCkG9yBBlncstEm71aHZgGGagXi1t5bqbOcgwQsQjBx7Th+PbdHF6ClL/kJYNODA2dJqRzLZrP0332jaw4H/sfKf3+17Qjg6GjTBq2R8MdDTbUX53xW2NkywOsA6TxNfpcPFHEsvD84j0M0eC2EtRcXNOrksqC2cy/pyN6f/O8fAsOw7FV4nBAJtUdZtCM9epWYyk8aQeyeSxcjjYZ1ff9x0+TaZPWRW0tIQST7floNpM3GQbxu4g3CThTHE286HU85FYITG1A0GAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;   (* demand limited to 0..100 % *)\n  raw_dint    : DINT;  (* intermediate in DINT to avoid INT overflow *)\nEND_VAR\n\n(* CV-108 command: clamp operator demand to 0..100 %, then scale\n   linearly to analog output raw range 0..4095 counts.\n   Called once per scan (100 ms). *)\n\n(* 1. Clamp demand to 0..100 % *)\nIF demand_pct < 0 THEN\n  clamped_pct := 0;\nELSIF demand_pct > 100 THEN\n  clamped_pct := 100;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\n(* 2. Scale to 0..4095 counts.\n   100 * 4095 = 409500 exceeds INT range (32767), so the\n   multiplication is done in DINT. +50 gives round-to-nearest\n   (operands are non-negative after clamping). *)\nraw_dint := (INT_TO_DINT(clamped_pct) * DINT#4095 + DINT#50) / DINT#100;\n\n(* 3. Defensive limit on the raw output range *)\nIF raw_dint < DINT#0 THEN\n  raw_dint := DINT#0;\nELSIF raw_dint > DINT#4095 THEN\n  raw_dint := DINT#4095;\nEND_IF;\n\nvalve_out := DINT_TO_INT(raw_dint);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 300,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 760,
+      "output_tokens_details": {
+        "thinking_tokens": 159
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "spec": "S08",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Compute the command for control valve CV-108. The demand is an operator-entered percentage. Clamp it to 0 to 100 percent, then convert it to the analog output's raw range of 0 to 4095 counts, linear, so 0% gives 0 counts and 100% gives 4095 counts.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named ValveOutput with exactly this interface:\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:39:10+00:00",
+  "latency_s": 13.21,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 260,
+    "completion_tokens": 1604,
+    "total_tokens": 1864,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1447
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 260
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;\n  raw : DINT;\nEND_VAR\n\nIF demand_pct < 0 THEN\n  clamped_pct := 0;\nELSIF demand_pct > 100 THEN\n  clamped_pct := 100;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\nraw := (INT_TO_DINT(clamped_pct) * 4095) / 100;\nvalve_out := DINT_TO_INT(raw);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "063a9d62-12e0-4e06-b7a8-869e01062f7d",
+    "object": "chat.completion",
+    "created": 1792013937,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;\n  raw : DINT;\nEND_VAR\n\nIF demand_pct < 0 THEN\n  clamped_pct := 0;\nELSIF demand_pct > 100 THEN\n  clamped_pct := 100;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\nraw := (INT_TO_DINT(clamped_pct) * 4095) / 100;\nvalve_out := DINT_TO_INT(raw);\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with IEC 61131-3 ST code. Need implement FB ValveOutput. Interface exact. Need compute: clamp demand_pct 0 to 100, convert to raw 0-4095 linear. Output INT. Need code only complete function block in single ```iecst code block.\n\nNeed consider INT range maybe demand_pct int, clamp. Conversion: valve_out := demand_pct * 4095 / 100? But if demand_pct is 0..100. Need linear, 0->0, 100->4095. Multiplication before division could overflow? INT in IEC 61131-3 is 16-bit? Usually INT -32768..32767. 100*4095 = 409500 exceeds. Need use DINT or REAL intermediate. But output INT. If demand_pct clamped INT, can compute using DINT: valve_out_dint := DINT_TO_INT? Need declare local variables maybe DINT. But interface only inputs/outputs? We can declare VAR temp. In ST function block can have VAR. Use DINT. Or use REAL: REAL_TO_INT( (demand_pct / 100.0) * 4095.0 ). Need output INT. Ensure round? Linear maybe truncation? \"linear, so 0% gives 0 counts and 100% gives 4095 counts.\" Usually integer math: out := (demand_pct * 4095) / 100. If multiplication by 100 max 409500, not in INT but DINT okay. Could also do demand_pct * 4095 / 100 using DINT. Need assign output to INT. Note 4095*100=409500 fits DINT. Good. However we need avoid division issues: (demand_pct * 4095) / 100 gives 4095 at 100. For 50 gives 2047 due truncation (2047.5). Could be accepted? Analog raw counts typically integer, maybe better rounding? But linear conversion: counts = pct/100*4095. Need maybe round to nearest? Not specified. \"linear, so 0% gives 0 counts and 100% gives 4095 counts\" exact. Could use REAL and rounding maybe more accurate. But output INT. Need decide. Operator entered percentage integer. Raw range integer. Many PLC analog output raw counts are integer. Linear scaling often use (pct * 4095) / 100; with integer truncation. At 50% gives 2047 not 2048. But if we use REAL, round: 50% -> 2048 because 2047.5 rounds? Usually round to nearest even? IEC round maybe. But specification only demands end points. We can use DINT multiplication. But to avoid overflow in intermediate with DINT, use DINT. Code simple:\n\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  pct_clamped : INT;\n  raw_dint : DINT;\nEND_VAR\n\nIF demand_pct < 0 THEN\n  pct_clamped := 0;\nELSIF demand_pct > 100 THEN\n  pct_clamped := 100;\nELSE\n  pct_clamped := demand_pct;\nEND_IF;\n\nraw_dint := DINT_TO_DINT? Actually pct_clamped INT, can assign to DINT? In ST, implicit conversion from INT to DINT? IEC 61131-3 allows? Usually typed: raw_dint := INT_TO_DINT(pct_clamped); Or maybe implicit? Safer to use explicit: raw_dint := INT_TO_DINT(pct_clamped) * 4095 / 100; Then valve_out := DINT_TO_INT(raw_dint). Need explicit conversion functions may vary. But standard functions: INT_TO_DINT, DINT_TO_INT. We can use.\n\nAlternatively using REAL might be simpler:\nvalve_out := REAL_TO_INT(REAL(INT_TO_REAL(pct_clamped)) * 4095.0 / 100.0);\nNeed explicit conversions. But REAL_TO_INT might round or trunc? Standard says round to nearest? Not exactly. IEC 61131-3 conversion REAL_TO_INT rounds to nearest integer? I think it rounds to nearest? Let's recall: In IEC 61131-3, REAL_TO_INT rounds (to nearest) maybe. But not sure. We can avoid REAL.\n\nUse DINT. Ensure pct_clamped is INT. For exact endpoints, any method.\n\nCould clamp using LIMIT? Not standard? Use IF.\n\nNeed maybe include VAR_TEMP? Not necessary.\n\nNeed output only FB in code block. \"Return only the complete FUNCTION_BLOCK in a single ```iecst code block.\" So final should be code block. Need no explanation. But maybe include `iecst` as requested.\n\nLet's craft code.\n\nPotential issue: INT_TO_DINT may not be standard? In IEC 61131-3 there are conversion functions `INT_TO_DINT` and `DINT_TO_INT`. Some systems accept `SINT_TO_DINT` etc. Good. Some use `DINT(pct_clamped)`? Standard is `*_TO_*`. Use standard.\n\nAlternative use `raw_dint := (pct_clamped * 4095) / 100;` If pct_clamped INT, multiplication done as INT? In ST with typed variables, if pct_clamped INT and literal 4095, result type maybe INT? Literals typed? Multiplication of INT and INT yields INT; if overflow, bad. To ensure DINT, convert: `raw_dint := (INT_TO_DINT(pct_clamped) * 4095) / 100;`. This works because first operand DINT, literal 4095 DINT? fine.\n\nThen output DINT_TO_INT. Need ensure if DINT out 0..4095 fits INT.\n\nCode:\n\n```\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;\n  raw : DINT;\nEND_VAR\n\nIF demand_pct < 0 THEN\n  clamped_pct := 0;\nELSIF demand_pct > 100 THEN\n  clamped_pct := 100;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\nraw := (INT_TO_DINT(clamped_pct) * 4095) / 100;\nvalve_out := DINT_TO_INT(raw);\n```\n\nThat's all. But need check IEC conversion: DINT_TO_INT raw fits. Good.\n\nMaybe require no comments? Could include. Fine.\n\nWe can include comment for clarity? Return only FB. Should be okay.\n\nLet's final with code block only."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 260,
+      "completion_tokens": 1604,
+      "total_tokens": 1864,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1447
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 260
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

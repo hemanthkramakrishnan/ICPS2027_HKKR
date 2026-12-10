@@ -1,0 +1,84 @@
+{
+  "spec": "S13",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "rag",
+  "draw": 3,
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK SEL2_OF_3\nVAR_INPUT\n\tIN1 : REAL;\n\tIN2 : REAL;\n\tIN3 : REAL;\n\tD : REAL;\nEND_VAR\nVAR_OUTPUT\n\tY : REAL;\n\tW : INT;\n\tE : BOOL;\nEND_VAR\nVAR\n\tD12: BOOL;\n\tD23: BOOL;\n\tD31: BOOL;\nEND_VAR\n\n(*\n\tversion 1.1\t10. mar. 2009\n\tprogrammer \toscat\n\ttested BY\t\toscat\n\nSEL2_OF_3 checks if 3 input Signals are within a distance D from each other and calculates the average of the 3 inputs do not offset more than D from each other.\nIf 1 input is more than D greater or smaller than any other input it will be ignored and the average will be calcualted from the remaining 2 Inputs.\nIn the case the Output is only calculated from 2 Inputs a Warning Output W will display the Number of the discarded Input. if none of the 3 Inputs are within the allowed Delata D from each other, \nan Error Output E is set True and the last valid Output will remain active until at least 2 Inputs are within a valid Range from each other.\n\n*)\n\nD12 := ABS(IN1-IN2) <= D;\nD23 := ABS(IN2-IN3) <= D;\nD31 := ABS(IN3-IN1) <= D;\n\nIF (D12 AND D23) OR (D12 AND D31) OR (D23 AND D31) THEN\n\t(* all 3 inputs are valid *)\n\tY := (IN1 + IN2 + IN3) * 0.333333333333;\n\tE := FALSE;\n\tW := 0;\nELSIF D12 THEN\n\t(* only inut 1 and 2 are valid *)\n\tY := (In1 + IN2) * 0.5;\n\tE := FALSE;\n\tW := 3;\nELSIF D23 THEN\n\t(* only inut 2 and 3 are valid *)\n\tY := (In2 + IN3) * 0.5;\n\tE := FALSE;\n\tW := 1;\nELSIF D31 THEN\n\t(* only inut 3 and 1 are valid *)\n\tY := (In3 + IN1) * 0.5;\n\tE := FALSE;\n\tW := 2;\nELSE\n\t(* no calculation possible *)\n\tE := TRUE;\n\tW := 4;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK TUNE\nVAR_INPUT\n\tSET : BOOL;\n\tSU, SD : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\tSS : REAL := 0.1;\n\tLimit_L : REAL;\n\tLIMIT_H : REAL := 100.0;\n\tRST_val : REAL;\n\tSET_val : REAL := 100.0;\n\tT1 : TIME := T#500ms;\n\tT2 : TIME := T#2s;\n\tS1 : REAL := 2.0;\n\tS2 : REAL := 10.0;\nEND_VAR\nVAR_OUTPUT\n\tY : REAL;\nEND_VAR\nVAR\n\ttx : DWORD;\n\tstart, start2 : DWORD;\n\tstate : INT;\n\tin : BOOL;\n\tstep : REAL;\n\tSPEED : REAL;\n\tY_start : REAL;\n\tY_start2: REAL;\nEND_VAR\n\n(*\nversion 1.2\t11. mar. 2009\nprogrammer \thugo\ntested by\t\ttobias\n\ntune generates an output signal which is set by input switches.\nup to 4 switsches can be used to tune the signal up or down.\n\n*)\n\n(* read system time *)\ntx := T_PLC_MS();\n\nIF rst THEN\n\tY := RST_val;\n\tstate := 0;\nELSIF set THEN\n\tY := SET_val;\n\tstate := 0;\nELSIF state > 0 THEN\n\t(* key has been pushed state machine operating *)\n\t(* first read the correct input *)\n\tIF state = 1 THEN\n\t\t(* step up *)\n\t\tin := su;\n\tELSE\n\t\t(* step down *)\n\t\tin := sd;\n\tEND_IF;\n\t(* check for single step operation *)\n\tIF NOT in AND tx - start <= TIME_TO_DWORD(T1) THEN\n\t\tY := Y_start + step;\n\t\tstate := 0;\n\t(* check if fast ramp needs to be generated *)\n\tELSIF in AND tx - start >= TIME_TO_DWORD(T2) THEN\n\t\tY := Y_start2 + DWORD_TO_REAL(tx - start2) * s2 / speed;\n\t(* check if slow ramp needs to be generated *)\n\tELSIF in AND tx - start >= TIME_TO_DWORD(T1) THEN\n\t\tY := Y_start + DWORD_TO_REAL(tx - start - TIME_TO_DWORD(T1)) * S1 / speed;\n\t\tstart2 := tx;\n\t\tY_start2 := Y;\n\tELSIF NOT in THEN\n\t\tstate := 0;\n\tEND_IF;\nELSIF su THEN\n\t(* slow step up *)\n\tstate := 1;\n\tstart := tx;\n\tstep := ss;\n\tspeed := 1000.0;\n\tY_start := Y;\nELSIF sd THEN\n\t(* slow step down *)\n\tstate := 2;\n\tstart := tx;\n\tstep := -ss;\n\tspeed := -1000.0;\n\tY_start := Y;\nEND_IF;\n\n(* make sure output does not exceed limits *)\nY := LIMIT(LIMIT_L, Y, LIMIT_H);\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nPress P-113 is operated by two buttons, left_pb and right_pb. The press may start only if both buttons are pressed within 0.5 seconds of each other. If either button is released, the press stops immediately. To start again, both buttons must first be released.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named TwoHandControl with exactly this interface:\nVAR_INPUT\n  left_pb : BOOL;\n  right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  press_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:25:19+00:00",
+  "latency_s": 20.82,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 20.82
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 1337,
+    "completion_tokens": 879,
+    "total_tokens": 2216,
+    "prompt_tokens_details": {
+      "cached_tokens": 1334,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 431,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK TwoHandControl\nVAR_INPUT\n    left_pb : BOOL;\n    right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n    press_run : BOOL;\nEND_VAR\nVAR\n    state : INT := 0; (* 0: locked, 1: ready, 2: waiting, 3: running *)\n    elapsed_scans : INT := 0;\n    first_left : BOOL := FALSE;\nEND_VAR\n\n(* Fixed scan period: 100 ms; five intervals equal 0.5 seconds.\n   Functional logic only; press safeguarding requires safety-rated implementation. *)\n\npress_run := FALSE;\n\nIF NOT left_pb AND NOT right_pb THEN\n    (* Both buttons released: permit a new attempt. *)\n    state := 1;\n    elapsed_scans := 0;\nELSE\n    CASE state OF\n        0:\n            (* Locked until both buttons have been released. *)\n            state := 0;\n\n        1:\n            IF left_pb AND right_pb THEN\n                press_run := TRUE;\n                state := 3;\n            ELSE\n                first_left := left_pb;\n                elapsed_scans := 0;\n                state := 2;\n            END_IF;\n\n        2:\n            elapsed_scans := elapsed_scans + 1;\n\n            IF (first_left AND NOT left_pb)\n                OR (NOT first_left AND NOT right_pb) THEN\n                (* Releasing the first button invalidates this attempt. *)\n                state := 0;\n            ELSIF left_pb AND right_pb AND (elapsed_scans <= 5) THEN\n                (* Accept the second button at or before 0.5 seconds. *)\n                press_run := TRUE;\n                state := 3;\n            ELSIF elapsed_scans >= 5 THEN\n                state := 0;\n            END_IF;\n\n        3:\n            IF left_pb AND right_pb THEN\n                press_run := TRUE;\n            ELSE\n                (* Stop in the scan that detects either release. *)\n                state := 0;\n            END_IF;\n\n        ELSE\n            state := 0;\n    END_CASE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EoB1oQ2itSK0Vaff514Pbnq1AzVLG",
+    "object": "chat.completion",
+    "created": 1795627500,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK TwoHandControl\nVAR_INPUT\n    left_pb : BOOL;\n    right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n    press_run : BOOL;\nEND_VAR\nVAR\n    state : INT := 0; (* 0: locked, 1: ready, 2: waiting, 3: running *)\n    elapsed_scans : INT := 0;\n    first_left : BOOL := FALSE;\nEND_VAR\n\n(* Fixed scan period: 100 ms; five intervals equal 0.5 seconds.\n   Functional logic only; press safeguarding requires safety-rated implementation. *)\n\npress_run := FALSE;\n\nIF NOT left_pb AND NOT right_pb THEN\n    (* Both buttons released: permit a new attempt. *)\n    state := 1;\n    elapsed_scans := 0;\nELSE\n    CASE state OF\n        0:\n            (* Locked until both buttons have been released. *)\n            state := 0;\n\n        1:\n            IF left_pb AND right_pb THEN\n                press_run := TRUE;\n                state := 3;\n            ELSE\n                first_left := left_pb;\n                elapsed_scans := 0;\n                state := 2;\n            END_IF;\n\n        2:\n            elapsed_scans := elapsed_scans + 1;\n\n            IF (first_left AND NOT left_pb)\n                OR (NOT first_left AND NOT right_pb) THEN\n                (* Releasing the first button invalidates this attempt. *)\n                state := 0;\n            ELSIF left_pb AND right_pb AND (elapsed_scans <= 5) THEN\n                (* Accept the second button at or before 0.5 seconds. *)\n                press_run := TRUE;\n                state := 3;\n            ELSIF elapsed_scans >= 5 THEN\n                state := 0;\n            END_IF;\n\n        3:\n            IF left_pb AND right_pb THEN\n                press_run := TRUE;\n            ELSE\n                (* Stop in the scan that detects either release. *)\n                state := 0;\n            END_IF;\n\n        ELSE\n            state := 0;\n    END_CASE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1337,
+      "completion_tokens": 879,
+      "total_tokens": 2216,
+      "prompt_tokens_details": {
+        "cached_tokens": 1334,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 431,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

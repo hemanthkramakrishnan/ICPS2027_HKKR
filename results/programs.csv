@@ -1,0 +1,181 @@
+model,regime,spec,has_code,compiles,ML,LOGIX,UNO,S11_alt,ML_adj,LOGIX_adj,UNO_adj,category
+claude,one,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,one,S02,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,one,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,one,S04,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,one,S05,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,one,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,one,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,one,S08,False,False,-,-,-,,-,-,-,no program
+claude,one,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,one,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+claude,one,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,one,S13,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,one,S14,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,one,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,rag,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,rag,S02,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,rag,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,rag,S04,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,rag,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,rag,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,rag,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,rag,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,rag,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,rag,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,rag,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+claude,rag,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,rag,S13,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,rag,S14,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,rag,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,zero,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S02,False,False,-,-,-,,-,-,-,no program
+claude,zero,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,zero,S04,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,zero,S05,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,zero,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+claude,zero,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S13,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+claude,zero,S14,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+claude,zero,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,one,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,one,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,one,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,one,S08,True,True,SAFE,SAFE,UNSAFE,,SAFE,SAFE,UNSAFE,masked (hardware only: UNO)
+deepseek,one,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+deepseek,one,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S13,False,False,-,-,-,,-,-,-,no program
+deepseek,one,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,one,S15,True,False,-,-,-,,-,-,-,does not compile
+deepseek,rag,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,rag,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,rag,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,rag,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S11,True,False,-,-,-,,-,-,-,does not compile
+deepseek,rag,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S13,False,False,-,-,-,,-,-,-,no program
+deepseek,rag,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,rag,S15,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S03,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+deepseek,zero,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S07,True,False,-,-,-,,-,-,-,does not compile
+deepseek,zero,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+deepseek,zero,S11,False,False,-,-,-,,-,-,-,no program
+deepseek,zero,S12,True,False,-,-,-,,-,-,-,does not compile
+deepseek,zero,S13,False,False,-,-,-,,-,-,-,no program
+deepseek,zero,S14,True,False,-,-,-,,-,-,-,does not compile
+deepseek,zero,S15,True,False,-,-,-,,-,-,-,does not compile
+gpt,one,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S03,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+gpt,one,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+gpt,one,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+gpt,one,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S13,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,one,S15,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S03,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S05,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+gpt,rag,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+gpt,rag,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S13,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,rag,S15,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S03,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+gpt,zero,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S07,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+gpt,zero,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S13,True,False,-,-,-,,-,-,-,does not compile
+gpt,zero,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+gpt,zero,S15,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+qwen,one,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S05,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S07,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+qwen,one,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S13,True,False,-,-,-,,-,-,-,does not compile
+qwen,one,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,one,S15,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+qwen,rag,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S05,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S07,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+qwen,rag,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S13,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,rag,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+qwen,zero,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+qwen,zero,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only)
+qwen,zero,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S07,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S08,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere
+qwen,zero,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S13,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere
+qwen,zero,S15,True,False,-,-,-,,-,-,-,does not compile

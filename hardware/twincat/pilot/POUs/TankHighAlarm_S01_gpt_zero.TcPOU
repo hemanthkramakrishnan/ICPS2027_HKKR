@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="TankHighAlarm_S01_gpt_zero" Id="{912f5090-f70c-5b11-8a08-7cc910ea1e40}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK TankHighAlarm_S01_gpt_zero
+VAR_INPUT
+  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  high_alarm : BOOL;
+END_VAR
+VAR
+  level_percent : REAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[level_percent := INT_TO_REAL(level_raw) * 100.0 / 1023.0;
+high_alarm := level_percent >= 80.0;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

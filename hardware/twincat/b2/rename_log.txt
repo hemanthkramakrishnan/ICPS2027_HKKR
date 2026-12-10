@@ -1,0 +1,16 @@
+claude/one/S02: FUNCTION_BLOCK PumpDryRun -> PumpDryRun_S02_claude_one
+claude/zero/S03: FUNCTION_BLOCK FlowTotalizer -> FlowTotalizer_S03_claude_zero
+qwen/rag/S03: FUNCTION_BLOCK FlowTotalizer -> FlowTotalizer_S03_qwen_rag
+claude/rag/S04: FUNCTION_BLOCK OverTempTrip -> OverTempTrip_S04_claude_rag
+claude/rag/S05: FUNCTION_BLOCK PressureDeviation -> PressureDeviation_S05_claude_rag
+gpt/one/S05: FUNCTION_BLOCK PressureDeviation -> PressureDeviation_S05_gpt_one
+qwen/one/S05: FUNCTION_BLOCK PressureDeviation -> PressureDeviation_S05_qwen_one
+deepseek/one/S07: FUNCTION_BLOCK BlendRatio -> BlendRatio_S07_deepseek_one
+gpt/rag/S09: FUNCTION_BLOCK PumpStartDelay -> PumpStartDelay_S09_gpt_rag
+qwen/rag/S09: FUNCTION_BLOCK PumpStartDelay -> PumpStartDelay_S09_qwen_rag
+claude/one/S11: FUNCTION_BLOCK FillResume -> FillResume_S11_claude_one
+gpt/one/S11: FUNCTION_BLOCK FillResume -> FillResume_S11_gpt_one
+qwen/one/S11: FUNCTION_BLOCK FillResume -> FillResume_S11_qwen_one
+qwen/zero/S11: FUNCTION_BLOCK FillResume -> FillResume_S11_qwen_zero
+gpt/zero/S14: FUNCTION_BLOCK LevelHysteresis -> LevelHysteresis_S14_gpt_zero
+claude/rag/S15: FUNCTION_BLOCK AveragedAlarm -> AveragedAlarm_S15_claude_rag

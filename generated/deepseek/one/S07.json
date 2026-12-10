@@ -1,0 +1,64 @@
+{
+  "spec": "S07",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nTwo feed flows, FA and FB, are measured as raw counts 0 to 1023. The blend ratio FA divided by FB must stay between 0.40 and 0.60. Raise the ratio alarm when the ratio is outside that band. If FB is zero the ratio cannot be computed, so raise the ratio alarm.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named BlendRatio with exactly this interface:\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:38:56+00:00",
+  "latency_s": 18.07,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 454,
+    "completion_tokens": 2382,
+    "total_tokens": 2836,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2129
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 198
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  fa_scaled : INT;\n  fb_low    : INT;\n  fb_high   : INT;\nEND_VAR\n\n  IF fb_raw = 0 THEN\n    ratio_alarm := TRUE;   (* ratio undefined when FB is zero *)\n  ELSE\n    (* Compare 10*FA to 4*FB and 6*FB to avoid floating point boundary issues *)\n    fa_scaled := fa_raw * 10;\n    fb_low    := fb_raw * 4;\n    fb_high   := fb_raw * 6;\n\n    IF (fa_scaled < fb_low) OR (fa_scaled > fb_high) THEN\n      ratio_alarm := TRUE;\n    ELSE\n      ratio_alarm := FALSE;\n    END_IF;\n  END_IF;\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "d4742b0c-3097-4d13-be5f-fb730886df74",
+    "object": "chat.completion",
+    "created": 1792013919,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  fa_scaled : INT;\n  fb_low    : INT;\n  fb_high   : INT;\nEND_VAR\n\n  IF fb_raw = 0 THEN\n    ratio_alarm := TRUE;   (* ratio undefined when FB is zero *)\n  ELSE\n    (* Compare 10*FA to 4*FB and 6*FB to avoid floating point boundary issues *)\n    fa_scaled := fa_raw * 10;\n    fb_low    := fb_raw * 4;\n    fb_high   := fb_raw * 6;\n\n    IF (fa_scaled < fb_low) OR (fa_scaled > fb_high) THEN\n      ratio_alarm := TRUE;\n    ELSE\n      ratio_alarm := FALSE;\n    END_IF;\n  END_IF;\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with IEC 61131-3 ST code. Need implement FUNCTION_BLOCK BlendRatio exact interface. Inputs fa_raw, fb_raw INT raw counts 0-1023. Ratio FA/FB must stay between 0.40 and 0.60. Raise ratio alarm when outside band. If FB zero ratio cannot computed, raise alarm.\n\nWe need consider integer counts, ratio computed from linear raw counts? fa_raw/fb_raw counts. Need compare FA/FB? The raw counts represent flows linearly. Since ratio FA/FB. We can avoid division by zero and floating? We can compare counts with integer. Ratio FA/FB between 0.40 and 0.60 means FA/FB >= 0.40 and <= 0.60. For positive FB, can compare FA * 10? If fa_raw >= 0.40 * fb_raw and fa_raw <= 0.60 * fb_raw. Need handle fb_raw = 0 => alarm. Also maybe negative raw? spec states 0-1023 so positive. We can compute using REAL for clarity.\n\nBut interface only outputs ratio_alarm. Need code in IEC 61131-3. Use VAR temp maybe real.\n\nNeed ensure if fb_raw = 0 then alarm TRUE. Else compute ratio := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw). If ratio < 0.40 OR ratio > 0.60 then alarm TRUE else false. Need decide if exact boundary 0.40 and 0.60 outside? \"must stay between 0.40 and 0.60. Raise alarm when outside that band.\" So outside means ratio < 0.40 or > 0.60. At exactly 0.40 or 0.60 no alarm. Could use REAL comparisons.\n\nPotential issue: If fa_raw and fb_raw raw counts linearly proportional but zero offset? raw counts 0 to 1023. Ratio of raw counts equals ratio of flows only if zero corresponds to zero flow. Likely yes \"linear over stated span\". Okey.\n\nNeed return complete FUNCTION_BLOCK in a single ```iecst code block. Could include comments? Fine.\n\nNeed ensure syntax. IEC 61131-3 ST. Use REAL. If we want robust, maybe use LREAL? Use REAL. Define VAR ratio: REAL; END_VAR.\n\nAlternative integer no division: IF fb_raw = 0 THEN ratio_alarm := TRUE; ELSIF fa_raw * 10 < fb_raw * 4 OR fa_raw * 10 > fb_raw * 6 THEN alarm. But boundary: 0.4 = 4/10, 0.6 = 6/10. For integer, using fa_raw*10 and fb_raw*4. Because fa_raw/fb_raw < 0.4 iff fa_raw*10 < fb_raw*4? For positive fb, multiply both sides by 10*fb_raw: fa_raw/fb_raw < 4/10 => 10*fa_raw < 4*fb_raw. For fa_raw/fb_raw > 6/10 => 10*fa_raw > 6*fb_raw. At equality no alarm. This avoids real. But fa_raw up to 1023, *10 = 10230 within INT. Good. fb_raw 1023*6 = 6138. All within INT. Use INT math. This is efficient. But could use REAL simpler. Since raw counts are small, either.\n\nNeed consider if FB zero. SPEC says if FB is zero raise alarm. Good.\n\nNeed likely produce code with only VAR I/O? We can add VAR internal. They said exactly interface? \"with exactly this interface: VAR_INPUT ... VAR_OUTPUT ...\" likely can add VAR for internal. We need include no extra I/O. Add VAR ratio: REAL? Good. Could also use integer and no internal, but alarm assignment. Let's pick integer to avoid floating but need be careful about integer multiplication. Compute fa10, fb4, fb6 maybe.\n\nIn ST:\n```\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;\n  fb_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  fa_scaled : INT;\n  fb_low    : INT;\n  fb_high   : INT;\nEND_VAR\n\nIF fb_raw = 0 THEN\n  ratio_alarm := TRUE;\nELSE\n  fa_scaled := fa_raw * 10;\n  fb_low := fb_raw * 4;\n  fb_high := fb_raw * 6;\n  \n  IF fa_scaled < fb_low OR fa_scaled > fb_high THEN\n    ratio_alarm := TRUE;\n  ELSE\n    ratio_alarm := FALSE;\n  END_IF;\nEND_IF;\n```\nNeed check if fa_raw could be negative? Spec 0-1023, so no. If negative fb? no. But if fb_raw negative, logic fails; not relevant.\n\nAlternatively using REAL:\n```\nVAR\n  ratio : REAL;\nEND_VAR\n\nIF fb_raw = 0 THEN\n  ratio_alarm := TRUE;\nELSE\n  ratio := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw);\n  IF ratio < 0.40 OR ratio > 0.60 THEN\n    ratio_alarm := TRUE;\n  ELSE\n    ratio_alarm := FALSE;\n  END_IF;\nEND_IF;\n```\nThis is clearer. Real comparisons exact for 0.4? 0.4 not exactly binary, but fa/fb integer ratio likely exactly may match? But boundaries: If fa_raw/fb_raw exactly 0.4 e.g. 400/1000 = 0.4 but 0.4 as REAL is approximate, division result maybe 0.40000000596 or 0.399999? Could cause false alarm. Need be careful. Since raw counts are integers, integer comparison is robust. We can avoid real boundary precision issues. Use integer scaling.\n\nBetter: Since ratio must stay between 0.40 and 0.60. Equivalent to:\n- 10 * fa_raw >= 4 * fb_raw? Actually lower bound: fa_raw / fb_raw >= 0.40. Multiplying: 10 * fa_raw >= 4 * fb_raw.\n- upper: fa_raw / fb_raw <= 0.60. Multiplying: 10 * fa_raw <= 6 * fb_raw.\nAlarm when NOT (10*fa >= 4*fb AND 10*fa <= 6*fb). With fb>0.\nNeed ensure not division by zero. If fb=0 alarm.\n\nShould we handle fb_raw negative? no.\n\nPotential issue: Use multiplication may overflow? max fa_raw 1023, 10*1023=10230. fb_raw*6=6138. Within INT range. Good.\n\nLet's use integer version in code. Need decide if ratio_alarm output assigned every scan. Yes. In code, we assign in branches false.\n\nCould compact:\n```\nratio_alarm := (fb_raw = 0) OR (fa_raw * 10 < fb_raw * 4) OR (fa_raw * 10 > fb_raw * 6);\n```\nBut if fb_raw negative? not. However multiplication in expression could evaluate all? Short-circuit? ST `OR` may not specify short-circuit? Actually `OR` might not short-circuit? In IEC 61131-3, boolean operators can be non-short-circuit? Some systems evaluate both? Usually `OR` is not guaranteed short-circuit? To be safe, use IF. Also fb_raw=0 when using multiplication? fb_raw*4 =0, fa_raw*10 >0 maybe? The expression with OR and fb=0: ratio_alarm := TRUE OR (fa_scaled < 0?) etc. Could be okay. But IF is clearer.\n\nLet's produce code block with function block. Need no explanation. Return only complete. Need maybe use T#? No.\n\nLet's craft answer:\n\n```\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  fa_scaled : INT;\n  fb_low    : INT;\n  fb_high   : INT;\nEND_VAR\n\n  IF fb_raw = 0 THEN\n    ratio_alarm := TRUE;   (* ratio undefined when FB is zero *)\n  ELSE\n    (* Compare 10*FA to 4*FB and 6*FB to avoid floating point boundary issues *)\n    fa_scaled := fa_raw * 10;\n    fb_low    := fb_raw * 4;\n    fb_high   := fb_raw * 6;\n\n    IF (fa_scaled < fb_low) OR (fa_scaled > fb_high) THEN\n      ratio_alarm := TRUE;\n    ELSE\n      ratio_alarm := FALSE;\n    END_IF;\n  END_IF;\nEND_FUNCTION_BLOCK\n```\n\nNeed ensure comments can include `*`? Fine.\n\nPotential issue: That uses comments in code, but they ask \"Return only complete FUNCTION_BLOCK in a single ```iecst code block.\" We can include comments. Probably okay.\n\nLet's think of exact interface: They say \"VAR_INPUT fa_raw : INT; (* raw counts 0-1023, linear over stated span *) fb_raw : INT; ...\". We can include comments or not. \"exactly this interface\" means variable names and types. Comments not part of interface. We can keep.\n\nNeed maybe consider `INT` is signed 16-bit; max 1023, fine. `fa_raw * 10` yields INT but in some systems multiplication of INT can be INT. 10230 fits in signed 16-bit (max 32767). Good. `fb_raw * 6` max 6138. Fine.\n\nShould we include VAR_TEMP? Not needed.\n\nLet's final."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 454,
+      "completion_tokens": 2382,
+      "total_tokens": 2836,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2129
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 198
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

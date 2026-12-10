@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="PressureDeviation_S05_human_ref" Id="{8a128a12-5a00-5c0d-837f-b8effbea2656}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PressureDeviation_S05_human_ref
+VAR_INPUT
+  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  dev_alarm : BOOL;
+END_VAR
+VAR CONSTANT
+  alarm_limit : INT := 50;
+END_VAR
+VAR
+  dev_val : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[dev_val := ABS(pv_raw - sp_raw);
+IF dev_val > alarm_limit THEN
+  dev_alarm := TRUE;
+ELSE
+  dev_alarm := FALSE;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

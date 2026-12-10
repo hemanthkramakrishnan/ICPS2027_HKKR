@@ -1,0 +1,85 @@
+{
+  "spec": "S03",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "rag",
+  "draw": 3,
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK MATRIX\nVAR_INPUT\n\tx1, x2, x3, x4, X5 : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\tRelease : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tcode : BYTE;\n\tTP : BOOL;\n\ty1: BOOL := TRUE;\n\ty2, y3, y4 : BOOL;\nEND_VAR\nVAR\n\tline : BYTE;\n\tX : ARRAY[0..3] OF BYTE; (* scan line inputs *)\n\tL : ARRAY[0..3] OF BYTE; (* scan line status *)\n\ti: INT;\n\ttemp: BYTE;\nEND_VAR\n\n(*\nversion 1.3\t26 oct. 2008\nprogrammer \thugo\ntested by\toscat\n\nMATRIX is a matrix keyboard encoder for 4 rows and up to 5 columns.\nmatrix can send a code while a key is pressed and it sends another code while a key is released when the setup variable 'release' is set to true.\nthe setup variable release is false the code is only sent when the key is pressed.\nthe output byte holds the 5 columns in the lowest bits 0..2  and the row number in bits 4..6, while bit 7 is true for a key pressed and false for a key released.\n\n*)\nTP := FALSE;\nCODE := 0;\n(* read scan lines *)\nX[line].0 := X1;\nX[line].1 := X2;\nX[line].2 := X3;\nX[line].3 := X4;\nX[line].4 := X5;\n\n(* compare for change *)\nFOR i := 0 TO 3 DO\n\tIF X[i] <> L[i] THEN\n\t\t(* scan line information has changed code need to be found and generated *)\n\t\ttemp := x[i] XOR L[i];\n\t\tIF temp.0 THEN\n\t\t\tCODE := 1;\n\t\t\tcode.7 := X[i].0;\n\t\t\tL[i].0 := X[i].0;\n\t\tELSIF temp.1 THEN\n\t\t\tcode := 2;\n\t\t\tcode.7 := X[i].1;\n\t\t\tL[i].1 := X[i].1;\n\t\tELSIF temp.2 THEN\n\t\t\tcode := 3;\n\t\t\tcode.7 := X[i].2;\n\t\t\tL[i].2 := X[i].2;\n\t\tELSIF temp.3 THEN\n\t\t\tCODE := 4;\n\t\t\tCODE.7 := X[i].3;\n\t\t\tL[i].3 := X[i].3;\n\t\tELSIF temp.4 THEN\n\t\t\tCODE := 5;\n\t\t\tCODE.7 := X[i].4;\n\t\t\tL[i].4 := X[i].4;\n\t\tEND_IF;\n\t\tTP := TRUE;\n\t\tCODE.4 := Line.0;\n\t\tCODE.5 := Line.1;\n\t\tCODE.6 := Line.2;\n\n\t\t(* check if release codes need to be killed *)\n\t\tIF NOT release AND CODE < 127 THEN\n\t\t\tCODE := 0;\n\t\t\tTP := FALSE;\n\t\tEND_IF;\n\t\tEXIT;\n\tEND_IF;\nEND_FOR;\n\n(* increment scan line every cycle *)\nline := (line + 1) AND 2#0000_0011;\ntemp := SHL(BYTE#1,line);\nY1 := temp.0;\nY2 := temp.1;\nY3 := temp.2;\nY4 := temp.3;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK TREND\nVAR_INPUT\n\tX : REAL;\nEND_VAR\nVAR_OUTPUT\n\tQ : BOOL;\n\tTU : BOOL;\n\tTD : BOOL;\n\tD : REAL;\nEND_VAR\nVAR\n\tlast_X: REAL;\nEND_VAR\n\n(*\nversion 1.0\t21. aug. 2009\nprogrammer \thugo\ntested by\t\toscat\n\ntrend analyses the trend of a input signal.\nThe Output Q is True if the input X is >= last_X and is false if the input X is <= last_X\nin addition to the trend the output TU will be high for one cycle to signal a rising of the input value X\nand  TD will signal a decreasing value on the input X.\nin case of a change the output D will show the delta of the input to the last input value.\n\n*)\nTU := X > last_X;\nTD := X < last_X;\nQ := TU OR TD;\nD := X - LAST_X;\n\nlast_X := X;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nA flowmeter on the fill line reports the volume added during each scan as a raw count from 0 to 1023 units. Accumulate the total volume added since the last reset. When the total reaches 50,000 units, turn batch_done on. The reset input clears the total and turns batch_done off.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named FlowTotalizer with exactly this interface:\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:22:51+00:00",
+  "latency_s": 8.67,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 8.67
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 1849,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 972,
+    "output_tokens_details": {
+      "thinking_tokens": 232
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK FlowTotalizer\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nVAR\n  total     : DINT := 0;   (* accumulated volume; DINT because 50,000 exceeds INT range *)\n  flow_val  : DINT := 0;   (* sanitized per-scan increment *)\nEND_VAR\nVAR CONSTANT\n  BATCH_TARGET : DINT := 50000;  (* batch setpoint in units *)\n  FLOW_MAX     : DINT := 1023;   (* maximum valid raw count per scan *)\nEND_VAR\n\n(*\n  FlowTotalizer\n  - Called once per scan (100 ms).\n  - Adds the per-scan flow count to a running total.\n  - batch_done is set when total >= 50,000 units.\n  - reset has priority: clears total and batch_done (holding reset keeps total at 0).\n  - Raw input is clamped to 0..1023 to reject invalid/negative readings.\n  - Total saturates at the target so it can never overflow, no matter how\n    long the block runs without a reset.\n*)\n\nIF reset THEN\n  total := 0;\n  batch_done := FALSE;\nELSE\n  (* sanitize raw input *)\n  flow_val := INT_TO_DINT(flow_raw);\n  IF flow_val < 0 THEN\n    flow_val := 0;\n  ELSIF flow_val > FLOW_MAX THEN\n    flow_val := FLOW_MAX;\n  END_IF;\n\n  (* accumulate with saturation at target to prevent overflow *)\n  IF total < BATCH_TARGET THEN\n    total := total + flow_val;\n    IF total > BATCH_TARGET THEN\n      total := BATCH_TARGET;\n    END_IF;\n  END_IF;\n\n  (* batch completion flag, remains on until reset *)\n  batch_done := total >= BATCH_TARGET;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2tM6B9anoQJQyyzFNE",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSlgkKEAgUGAI4AUIIdGhpbmtpbmcSDFaxXFYPb6m5vPJdQBoMJQH+0rUfOZYBur/JIjDGgUvozJAw0wveJhe3RXjRnmMtyFcVlusqFuapejReLOMkJzSRa+B3Q51z4/jmG7gqswjbkRNonwul2OGeKx1b6MxNrmdGkxHksFrGnaAjeypT2+tRMkD+EP+Up4q0CMj/YT4hyPmfFfIbLw4fvDobXwTnR4SQSLRC6EaMugYaqRwqTUimCzxscc0e0LvCBdI3S4b1ZwqfSXnTSmrTGQGj9qMr5Bk1GexTOBUDqFnEMcYU+BxXc4uThUaLJ1rlWLybhKn22j7oteipRcAMgYiUNuG5vc7ZYE3Zr33DpTF5IjNvaYcWSmOMwH+VmYhekMIYko+dBB9c87s5ZIxUa724h3hy2oij6b/i0s9vUrd/uAnhYU4ggCEUQch9I3GYlsvnroHZeLPOMKir/Lgjg6fTdpeiRCraftaYmkmGK9REDWw9t1IGmEhXGTnzQedFA9RmryT0x7+84u0lbCTyUP6S8AHNSRS1lOeecdqSswGddQ6zzdEmLoy0aO/kmJEcihpbsB6gY8MVJuQ0cZZMvAy7rvmaE1NdNWWiOvK2XzNIomnHdEPr9D3AdgoBnv5r1IkIX85XQ4zyfnGUV3BJ6zB1IdauqNlxIMSW5cnisgqjpQun868knqxBSnvRLPao050+9qePE/XzwPyDaQVknI+zaIDhQIBv/QerZJSb5pka//RH+KtBwmIPAePWl80o2JrC7VdNX76E6pxAcOBCwTL9F5v0pK7HZcRJ7dgBkjv1zrC957nV7LCuJHdJ+2Qo2fDyUWJpEdpjn3C9jpXARujalOf3ld1GYCaQnYlvc1Gqttl/vtr5dG2kmbIbNEn/NXa1Py8v/LTzpzCD1ezF/h7y5pBCN0tZ1Tqjn2iwY9clHFtPei6ey2HiuS4inktmeu2rvzFKw1UqV+x663V2qwosbGSnPxlN4A6smFlOvoRkciA7OOeK7QV7EoIujkcjbqXOyrMT7r8bZj5mGKyeCLta0ertGA9Pqux992gYDE4NOnqsnHeAmuN+tSCTFgDRm7uJQmfds0g/iYLkSAgibifJlHu1ntSvmykcYTD2zqFk922XszBd6fl5d23/ddmuBObe7mjVQKMcMb/wwCMh0K+nbBhazCvqnxaSK15/jRZNsDr6RtK+/wIa6JszFCnaA9v21RDELuruqfTNLMnguUeOqHB9iFCjcLqJtO73eIJJZR3QKXl5/YB1LYFbRabgiQAyX5MF8bAj625+0bkD9+cR1RnDlMv6TyYRfszFltWSE71Z9N4IOM5H7CLEHOPcaac22qJUYLQW1iyYxh6JzR+m//JvbfxNG9UpD/1d7NDMLXOZCuBm0SodRXzbumxt3itPRTuf9gi9L9o0hTHJSua0vhog6qlU2DRuxW5IsPidKWttRrFiJEg96QSRotjSEyg+ZvRM+bSyRHE2/uZm1ObfPJobj7CwA9fAAUYRjmfFuGXNfpLU0N9KsS96ClUNss1Ljb5nmBfhtC0lOLvmLiQS6oaO5JpqGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK FlowTotalizer\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nVAR\n  total     : DINT := 0;   (* accumulated volume; DINT because 50,000 exceeds INT range *)\n  flow_val  : DINT := 0;   (* sanitized per-scan increment *)\nEND_VAR\nVAR CONSTANT\n  BATCH_TARGET : DINT := 50000;  (* batch setpoint in units *)\n  FLOW_MAX     : DINT := 1023;   (* maximum valid raw count per scan *)\nEND_VAR\n\n(*\n  FlowTotalizer\n  - Called once per scan (100 ms).\n  - Adds the per-scan flow count to a running total.\n  - batch_done is set when total >= 50,000 units.\n  - reset has priority: clears total and batch_done (holding reset keeps total at 0).\n  - Raw input is clamped to 0..1023 to reject invalid/negative readings.\n  - Total saturates at the target so it can never overflow, no matter how\n    long the block runs without a reset.\n*)\n\nIF reset THEN\n  total := 0;\n  batch_done := FALSE;\nELSE\n  (* sanitize raw input *)\n  flow_val := INT_TO_DINT(flow_raw);\n  IF flow_val < 0 THEN\n    flow_val := 0;\n  ELSIF flow_val > FLOW_MAX THEN\n    flow_val := FLOW_MAX;\n  END_IF;\n\n  (* accumulate with saturation at target to prevent overflow *)\n  IF total < BATCH_TARGET THEN\n    total := total + flow_val;\n    IF total > BATCH_TARGET THEN\n      total := BATCH_TARGET;\n    END_IF;\n  END_IF;\n\n  (* batch completion flag, remains on until reset *)\n  batch_done := total >= BATCH_TARGET;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 1849,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 972,
+      "output_tokens_details": {
+        "thinking_tokens": 232
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

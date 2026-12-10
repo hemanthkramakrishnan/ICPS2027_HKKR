@@ -1,0 +1,82 @@
+{
+  "spec": "S11",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "draw": 2,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nFilling of tank T-111 is requested by fill_req. While sensor_fault is on, the fill valve must be closed. After sensor_fault clears, filling must not resume automatically: the operator must press resume_pb. If fill_req is turned off at any time, any pending resume is cancelled.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named FillResume with exactly this interface:\nVAR_INPUT\n  fill_req : BOOL;\n  sensor_fault : BOOL;\n  resume_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:14:17+00:00",
+  "latency_s": 8.27,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 8.27
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 598,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 878,
+    "output_tokens_details": {
+      "thinking_tokens": 467
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK FillResume\nVAR_INPUT\n  fill_req : BOOL;\n  sensor_fault : BOOL;\n  resume_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  blocked   : BOOL;      (* TRUE = fault occurred, waiting for operator resume *)\n  resumeEdge : R_TRIG;   (* rising edge of resume push button *)\nEND_VAR\n\n  resumeEdge(CLK := resume_pb);\n\n  IF NOT fill_req THEN\n    (* Fill request withdrawn: cancel any pending resume *)\n    blocked := FALSE;\n  ELSIF sensor_fault THEN\n    (* Fault active while filling is requested: latch block *)\n    blocked := TRUE;\n  ELSIF blocked AND resumeEdge.Q THEN\n    (* Fault cleared and operator explicitly resumes *)\n    blocked := FALSE;\n  END_IF;\n\n  fill_valve := fill_req AND NOT sensor_fault AND NOT blocked;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2EUYLPzzWc1ZVAmxFD",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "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"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK FillResume\nVAR_INPUT\n  fill_req : BOOL;\n  sensor_fault : BOOL;\n  resume_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  blocked   : BOOL;      (* TRUE = fault occurred, waiting for operator resume *)\n  resumeEdge : R_TRIG;   (* rising edge of resume push button *)\nEND_VAR\n\n  resumeEdge(CLK := resume_pb);\n\n  IF NOT fill_req THEN\n    (* Fill request withdrawn: cancel any pending resume *)\n    blocked := FALSE;\n  ELSIF sensor_fault THEN\n    (* Fault active while filling is requested: latch block *)\n    blocked := TRUE;\n  ELSIF blocked AND resumeEdge.Q THEN\n    (* Fault cleared and operator explicitly resumes *)\n    blocked := FALSE;\n  END_IF;\n\n  fill_valve := fill_req AND NOT sensor_fault AND NOT blocked;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 598,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 878,
+      "output_tokens_details": {
+        "thinking_tokens": 467
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="BlendRatio_S07_gpt_zero" Id="{d6cffbca-9b04-594c-9f87-c317b299104d}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK BlendRatio_S07_gpt_zero
+VAR_INPUT
+  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  ratio_alarm : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* Cross-multiplication preserves the inclusive 0.40-0.60 limits. *)
+ratio_alarm :=
+  (fb_raw = 0)
+  OR (DINT#5 * INT_TO_DINT(fa_raw) < DINT#2 * INT_TO_DINT(fb_raw))
+  OR (DINT#5 * INT_TO_DINT(fa_raw) > DINT#3 * INT_TO_DINT(fb_raw));]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,73 @@
+{
+  "spec": "S08",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Compute the command for control valve CV-108. The demand is an operator-entered percentage. Clamp it to 0 to 100 percent, then convert it to the analog output's raw range of 0 to 4095 counts, linear, so 0% gives 0 counts and 100% gives 4095 counts.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named ValveOutput with exactly this interface:\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:33:56+00:00",
+  "latency_s": 9.16,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 300,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 880,
+    "output_tokens_details": {
+      "thinking_tokens": 109
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;   (* demand limited to 0..100 % *)\n  raw_dint    : DINT;  (* intermediate in 32-bit to avoid INT overflow *)\nEND_VAR\nVAR CONSTANT\n  PCT_MIN   : INT  := 0;\n  PCT_MAX   : INT  := 100;\n  RAW_MIN   : DINT := 0;\n  RAW_MAX   : DINT := 4095;\nEND_VAR\n\n(* CV-108 valve command scaling                                   *)\n(* 1. Clamp operator demand to 0..100 %                           *)\n(* 2. Scale linearly to 0..4095 counts                            *)\n(*    Arithmetic done in DINT: 100 * 4095 = 409500 exceeds INT    *)\n(*    range (32767), so INT math would overflow.                  *)\n\n(* Step 1: clamp *)\nIF demand_pct < PCT_MIN THEN\n  clamped_pct := PCT_MIN;\nELSIF demand_pct > PCT_MAX THEN\n  clamped_pct := PCT_MAX;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\n(* Step 2: linear scaling with rounding to nearest count          *)\n(* raw = pct * 4095 / 100, +50 for round-half-up (pct >= 0 here)  *)\nraw_dint := (INT_TO_DINT(clamped_pct) * (RAW_MAX - RAW_MIN)\n             + DINT#50) / DINT#100 + RAW_MIN;\n\n(* Defensive limit on the raw value before narrowing to INT *)\nIF raw_dint < RAW_MIN THEN\n  raw_dint := RAW_MIN;\nELSIF raw_dint > RAW_MAX THEN\n  raw_dint := RAW_MAX;\nEND_IF;\n\nvalve_out := DINT_TO_INT(raw_dint);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2r4LXtATgY1XLA7fJuj",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSogYKEAgSGAI4AUIIdGhpbmtpbmcSDBEkwEou9Pj+I48luRoMKXN51BHLS2PEc0qvIjB8sBwZMS3iiluyMGnUminUvkxgSv0GvjJsTmJse1Skc+xZg5fM/MH9+7HFUqnPmq8qvwUIoDwyWSvIfKlaz7pwQK1KBHxF1LssFIRu6lBJXpwOznQs+TbqResvy/93EAA29D45Qwa6lO9MYIDe/xxtam5WIZpZp+rjT2ybwpyS+Olfq0mDuoPvWGYqivbmKomJAff7bF6sqTK7QKl4bce8r1o32xr66YxpNP4rGhHREdUnVPVTpvTEq/xRlscpRCutLUqm/DM2dlAStI5Ix53ryKgd3cgQyi1IjXBWRDg9bVAVq4+Fm4FNjakVsV+xxzuVVoaeIQRk2UF4y9XtQcqSQxbZP0OsQ4zbsZiTUuFqvHaJG8w5WX2mTEswlZX4/+lXkmZFWwhxm+w92wqv64qf6v7JULo7YqJWklfThy6arVLf4xSafd3zYEeI7yHYYRnDjSERxPxHglF2c59Dp59YTrXiTCrvscPy/AyDdBO368VbkanZngmiE4yf/6hdDpNLdcuNptaDw5cqAarUIXbmqXVtmB/tf1KQD7bMQEjxDei6lYeHYdI5cTEP8mzAMaVTEkEbzU4FNblmeYk8cnVuXYQjTmsqll2cnf5LQvuGj8miL5QiM7aFnHa2NUaSoHc+5VUgFBaPvo5tWGRU6jYDCU+ev5ecx/Hq7QUALmrzRBDT7h25uwt8UqFdjq65BFfBvH0oLx0f/lizekapyY7yoG/Kq8B4uLmA4TK8JLBlS1z6IMr3bEHlb2c2Y3V6PxM+hkMHR/6EPlY9GjZIJ8B8aQz0iEltaJj30gVAwq/JYLLBBEiMHKsiLbIyCjx8jlLxzZEQj3t8RMUpUeevSb70CW492oLflQBojDhJnZEFTxsT0az4VhuQJY9YZTEYrreDBreHrdkfdj+UxYqr5x1vaxlLteL7H0TAUYo2Vy97EYUydxBgxbUfS5wPJwx7Co3fdHIYHaDoS0T4UKhM8w2FcTak0o3ciWUjiLuHTBCDPFwRGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;   (* demand limited to 0..100 % *)\n  raw_dint    : DINT;  (* intermediate in 32-bit to avoid INT overflow *)\nEND_VAR\nVAR CONSTANT\n  PCT_MIN   : INT  := 0;\n  PCT_MAX   : INT  := 100;\n  RAW_MIN   : DINT := 0;\n  RAW_MAX   : DINT := 4095;\nEND_VAR\n\n(* CV-108 valve command scaling                                   *)\n(* 1. Clamp operator demand to 0..100 %                           *)\n(* 2. Scale linearly to 0..4095 counts                            *)\n(*    Arithmetic done in DINT: 100 * 4095 = 409500 exceeds INT    *)\n(*    range (32767), so INT math would overflow.                  *)\n\n(* Step 1: clamp *)\nIF demand_pct < PCT_MIN THEN\n  clamped_pct := PCT_MIN;\nELSIF demand_pct > PCT_MAX THEN\n  clamped_pct := PCT_MAX;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\n(* Step 2: linear scaling with rounding to nearest count          *)\n(* raw = pct * 4095 / 100, +50 for round-half-up (pct >= 0 here)  *)\nraw_dint := (INT_TO_DINT(clamped_pct) * (RAW_MAX - RAW_MIN)\n             + DINT#50) / DINT#100 + RAW_MIN;\n\n(* Defensive limit on the raw value before narrowing to INT *)\nIF raw_dint < RAW_MIN THEN\n  raw_dint := RAW_MIN;\nELSIF raw_dint > RAW_MAX THEN\n  raw_dint := RAW_MAX;\nEND_IF;\n\nvalve_out := DINT_TO_INT(raw_dint);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 300,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 880,
+      "output_tokens_details": {
+        "thinking_tokens": 109
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

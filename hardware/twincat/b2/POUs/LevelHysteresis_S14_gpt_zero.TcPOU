@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="LevelHysteresis_S14_gpt_zero" Id="{ae90f0ac-4ec7-50d9-879b-fc3f0241f4c7}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK LevelHysteresis_S14_gpt_zero
+VAR_INPUT
+    level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+    fill_valve : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF level_raw <= 409 THEN
+    (* Strictly below 40%: level_raw < 409.2 counts. *)
+    fill_valve := TRUE;
+ELSIF level_raw >= 614 THEN
+    (* Strictly above 60%: level_raw > 613.8 counts. *)
+    fill_valve := FALSE;
+END_IF;
+(* Otherwise, retain the previous valve state. *)]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

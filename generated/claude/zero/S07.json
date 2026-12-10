@@ -1,0 +1,73 @@
+{
+  "spec": "S07",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Two feed flows, FA and FB, are measured as raw counts 0 to 1023. The blend ratio FA divided by FB must stay between 0.40 and 0.60. Raise the ratio alarm when the ratio is outside that band. If FB is zero the ratio cannot be computed, so raise the ratio alarm.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named BlendRatio with exactly this interface:\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:33:36+00:00",
+  "latency_s": 12.23,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 358,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1423,
+    "output_tokens_details": {
+      "thinking_tokens": 447
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  (* No engineering span was specified, so both flows are assumed to\n     share the same zero-based span. Adjust these if the transmitters\n     are ranged differently. *)\n  FA_EU_MIN  : REAL := 0.0;\n  FA_EU_MAX  : REAL := 1023.0;\n  FB_EU_MIN  : REAL := 0.0;\n  FB_EU_MAX  : REAL := 1023.0;\n  RATIO_LO   : REAL := 0.40;\n  RATIO_HI   : REAL := 0.60;\nEND_VAR\nVAR\n  fa_eu      : REAL;\n  fb_eu      : REAL;\n  ratio      : REAL;\n  raw_valid  : BOOL;\nEND_VAR\n\n(* Validate raw signals. Out-of-range counts indicate a faulty signal,\n   so the alarm is forced (fail-safe). *)\nraw_valid := (fa_raw >= RAW_MIN) AND (fa_raw <= RAW_MAX) AND\n             (fb_raw >= RAW_MIN) AND (fb_raw <= RAW_MAX);\n\nIF NOT raw_valid THEN\n  ratio := 0.0;\n  ratio_alarm := TRUE;\nELSE\n  (* Linear scaling raw -> engineering units *)\n  fa_eu := FA_EU_MIN + (INT_TO_REAL(fa_raw - RAW_MIN) / INT_TO_REAL(RAW_MAX - RAW_MIN))\n           * (FA_EU_MAX - FA_EU_MIN);\n  fb_eu := FB_EU_MIN + (INT_TO_REAL(fb_raw - RAW_MIN) / INT_TO_REAL(RAW_MAX - RAW_MIN))\n           * (FB_EU_MAX - FB_EU_MIN);\n\n  IF fb_eu <= 0.0 THEN\n    (* Ratio cannot be computed when FB is zero *)\n    ratio := 0.0;\n    ratio_alarm := TRUE;\n  ELSE\n    ratio := fa_eu / fb_eu;\n    ratio_alarm := (ratio < RATIO_LO) OR (ratio > RATIO_HI);\n  END_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2r2bv3d7ch5Bm8YbCYn",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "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"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  (* No engineering span was specified, so both flows are assumed to\n     share the same zero-based span. Adjust these if the transmitters\n     are ranged differently. *)\n  FA_EU_MIN  : REAL := 0.0;\n  FA_EU_MAX  : REAL := 1023.0;\n  FB_EU_MIN  : REAL := 0.0;\n  FB_EU_MAX  : REAL := 1023.0;\n  RATIO_LO   : REAL := 0.40;\n  RATIO_HI   : REAL := 0.60;\nEND_VAR\nVAR\n  fa_eu      : REAL;\n  fb_eu      : REAL;\n  ratio      : REAL;\n  raw_valid  : BOOL;\nEND_VAR\n\n(* Validate raw signals. Out-of-range counts indicate a faulty signal,\n   so the alarm is forced (fail-safe). *)\nraw_valid := (fa_raw >= RAW_MIN) AND (fa_raw <= RAW_MAX) AND\n             (fb_raw >= RAW_MIN) AND (fb_raw <= RAW_MAX);\n\nIF NOT raw_valid THEN\n  ratio := 0.0;\n  ratio_alarm := TRUE;\nELSE\n  (* Linear scaling raw -> engineering units *)\n  fa_eu := FA_EU_MIN + (INT_TO_REAL(fa_raw - RAW_MIN) / INT_TO_REAL(RAW_MAX - RAW_MIN))\n           * (FA_EU_MAX - FA_EU_MIN);\n  fb_eu := FB_EU_MIN + (INT_TO_REAL(fb_raw - RAW_MIN) / INT_TO_REAL(RAW_MAX - RAW_MIN))\n           * (FB_EU_MAX - FB_EU_MIN);\n\n  IF fb_eu <= 0.0 THEN\n    (* Ratio cannot be computed when FB is zero *)\n    ratio := 0.0;\n    ratio_alarm := TRUE;\n  ELSE\n    ratio := fa_eu / fb_eu;\n    ratio_alarm := (ratio < RATIO_LO) OR (ratio > RATIO_HI);\n  END_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 358,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1423,
+      "output_tokens_details": {
+        "thinking_tokens": 447
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

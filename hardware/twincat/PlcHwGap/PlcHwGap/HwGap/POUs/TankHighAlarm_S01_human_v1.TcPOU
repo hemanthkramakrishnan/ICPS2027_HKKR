@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="TankHighAlarm_S01_human_v1" Id="{3265f93c-c4d2-5e0d-9e86-0f73d2173f94}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK TankHighAlarm_S01_human_v1
+VAR_INPUT
+  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  high_alarm : BOOL;
+END_VAR
+VAR
+  raw_min : REAL := 0.0;
+  raw_max : REAL := 1023.0;
+  level_pct : REAL; (*0-100%*)
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[level_pct := INT_TO_REAL(level_raw) / raw_max * 100.0;
+
+high_alarm := level_pct >= 80.0;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

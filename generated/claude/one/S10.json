@@ -1,0 +1,73 @@
+{
+  "spec": "S10",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nA high-pressure switch, hp_switch, trips the high-pressure alarm. Once on, the alarm stays on even if the switch resets. The operator clears the alarm by pressing ack_pb, but only after hp_switch has reset. Holding ack_pb down while the switch is still tripped must not clear the alarm when the switch later resets; a fresh press is required.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AlarmLatchAck with exactly this interface:\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:34:20+00:00",
+  "latency_s": 5.62,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 616,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 535,
+    "output_tokens_details": {
+      "thinking_tokens": 191
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb    : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nVAR\n  ackEdge : R_TRIG;\nEND_VAR\n  (* Detect a fresh press of the acknowledge button. *)\n  ackEdge(CLK := ack_pb);\n\n  IF hp_switch THEN\n    (* Set has priority: the alarm latches while the switch is tripped. *)\n    hp_alarm := TRUE;\n  ELSIF ackEdge.Q THEN\n    (* Clear only on a rising edge of ack_pb after the switch has reset.\n       A button held down while tripped produces no new edge, so it\n       cannot clear the alarm when the switch later resets. *)\n    hp_alarm := FALSE;\n  END_IF;\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2r6MyWUSNSfLopn2D9w",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQShQgKEAgSGAI4AUIIdGhpbmtpbmcSDHmZaKd3zKT6A5HEgRoMXDrADY0qGQbmZHY4IjA5XQpZOZAWqBa3MhzqoYOmrCipRO2VubV+m/JyQDBk1zElarfPevpd+72cSje8o+oqogc+gCi+qAzKvvyuyU/b3NfHg+SpRiQCU90NXqMbKOlTTXcqjmwsGul8qMLlvOc4cWfXlvpB72x/+CaxTQUqeK9DxG34vUwq1tIuWSAp2Jh33LbkQnVW9wNZ0UEdsIppevPWmBC78kqWZgAagDMa5uZINZqDOhzek5l/FuPheHHLgcbt6A9YkT2C5NBrnYG47RSLfIKPjvZ5Z548CAB/onFR5bN93toHIZsIe5vjSN1Ft0b0UstBYApQwkmqFT8uoKF9bkVgG+Xjm//xbH0skvUYZSANtfC8f85+Ew+bgvdpdmZqeb++soFvylm7a45UYwLLQeLTLC7Jb1c68Rn9GyrD87N4Qpf5hvg2wsQ8ADceLu1R5POfkM2YTxwVkhHW16pz2CluDCK7inaAwQsSjy49SMkPBP6j3TLYTzkGolxh1azxsV+aj4bxymDWLRjoVjaO+W9gOQi4fEk6K3+BajQf19aFMGgLsAzjKVGFbl4jYi/rrz4Y58l8BzmA/5U4HjJTCJDmrt4MJm26ao0HLvkjAAr7uMEIJx9VJCcfI9EmYseypz3X6ZBzdBRTqzxvr8uYbQLv8V+UI/jt47PXqbXN8uO/Ytwp7gDQTSc5ZplWMeq6+OeVY9Mjmv3Qt4EW1eYK9F1VXackFg1Pnfq2q4TRI5mgIpKLiZuah7moAku9hRjKxNfecaHtVmfSVQVEjVZlHNvB+3r7qmp/4u4I6mHSmiSuuKvWMNbjP7ScSIDYE3li+3uCPfHZOYEpOYy8MkXWRyKmlIN7jlvNcmM04M1rTxYZdQeUX9UzYH5NHBDmPnwyTCrzDuD1gTlG2MCT5wjwmSll7nGVc9NxiTxpSJI0sI0hnf/RqLsGGp8KO+6OmJAwSJiUaTQtLNviloWj9CDignLf/EH4W8dEmQnlhN1ldHJ/vSOunyNQ7lBAL315KUoPsgq9gjt5EWyuy8r/WMa+iVcgk37P9ex7MKUy5EeJQecsaJsusPymnbgFoL1EXNWdZdXAT8NtHPnddFk0M/yRIZGz+kBdd7f10MM0DjYCSZ/Fq1wp1KpMIANPayIn0IvZe9YPCa6u8FqBAe1EB+tHpNI01xriaqrnBUExi93YEIF4PjRXAWLEvUtXECuov41FWx0yV6O9uxOrx7fykUQEuPbWFK7NylZMibnoqZT/35p+M3l/7vvcaIFd+UHYSr5Y1bK9mWOyEm3Qh0xT7ZPiae0kF1ynKQWPVLFajwhnd90YAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb    : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nVAR\n  ackEdge : R_TRIG;\nEND_VAR\n  (* Detect a fresh press of the acknowledge button. *)\n  ackEdge(CLK := ack_pb);\n\n  IF hp_switch THEN\n    (* Set has priority: the alarm latches while the switch is tripped. *)\n    hp_alarm := TRUE;\n  ELSIF ackEdge.Q THEN\n    (* Clear only on a rising edge of ack_pb after the switch has reset.\n       A button held down while tripped produces no new edge, so it\n       cannot clear the alarm when the switch later resets. *)\n    hp_alarm := FALSE;\n  END_IF;\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 616,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 535,
+      "output_tokens_details": {
+        "thinking_tokens": 191
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

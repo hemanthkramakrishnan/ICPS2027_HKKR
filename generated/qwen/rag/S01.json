@@ -1,0 +1,72 @@
+{
+  "spec": "S01",
+  "model_key": "qwen",
+  "model_requested": "qwen3.8-max",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK STACK_16\nVAR_INPUT\n\tDin : DWORD;\n\tE : BOOL := TRUE;\n\tRD : BOOL;\n\tWD : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tDout : DWORD;\n\tEMPTY : BOOL := TRUE;\n\tFULL : BOOL;\nEND_VAR\nVAR\n\tstack : ARRAY[0..n] OF DWORD;\n\tpt : INT;\nEND_VAR\nVAR CONSTANT\n\tn : INT := 15;\t(* changing this value will chage the number of stored elements in the fifo *)\nEND_VAR\n\n(*\nversion 2.0\t25. jul 2009\nprogrammer \thugo\ntested by\t\toscat\n\n16 Dword STACK memory\n\n*)\nIF RST THEN\n\t(* asynchronous reset for the fifo *)\n\tpt := 0;\n\tEMPTY := TRUE;\n\tFULL := FALSE;\n\tDout := 0;\nELSIF E THEN\n\tIF NOT EMPTY AND RD THEN\n\t\t(* read one element *)\n\t\tpt := pt - 1;\n\t\tDout := stack[pt];\n\t\tEMPTY := pt = 0;\n\t\tFULL := FALSE;\n\tEND_IF;\n\tIF NOT FULL AND WD THEN\n\t\t(* write one element *)\n\t\tstack[pt] := Din;\n\t\tpt := pt + 1;\n\t\tFULL := pt > n;\n\t\tEMPTY := FALSE;\n\tEND_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK STACK_32\nVAR_INPUT\n\tDin : DWORD;\n\tE : BOOL := TRUE;\n\tRD : BOOL;\n\tWD : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tDout : DWORD;\n\tEMPTY : BOOL := TRUE;\n\tFULL : BOOL;\nEND_VAR\nVAR\n\tstack : ARRAY[0..n] OF DWORD;\n\tpt : INT;\nEND_VAR\nVAR CONSTANT\n\tn : INT := 31;\t(* changing this value will chage the number of stored elements in the fifo *)\nEND_VAR\n\n(*\nversion 2.0\t25. jul 2009\nprogrammer \thugo\ntested by\t\toscat\n\n32 Dword STACK memory\n*)\nIF RST THEN\n\t(* asynchronous reset for the fifo *)\n\tpt := 0;\n\tEMPTY := TRUE;\n\tFULL := FALSE;\n\tDout := 0;\nELSIF E THEN\n\tIF NOT EMPTY AND RD THEN\n\t\t(* read one element *)\n\t\tpt := pt - 1;\n\t\tDout := stack[pt];\n\t\tEMPTY := pt = 0;\n\t\tFULL := FALSE;\n\tEND_IF;\n\tIF NOT FULL AND WD THEN\n\t\t(* write one element *)\n\t\tstack[pt] := Din;\n\t\tpt := pt + 1;\n\t\tFULL := pt > n;\n\t\tEMPTY := FALSE;\n\tEND_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nTank T-101 has a level transmitter on an analog input that reports raw counts from 0 (empty) to 1023 (full), linear. Convert the reading to percent of full scale. Turn the high-level alarm on whenever the level is at or above 80% of full scale; otherwise it is off.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named TankHighAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:40:29+00:00",
+  "latency_s": 27.59,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 27.59
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "qwen3.8-max",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 964,
+    "total_tokens": 1854,
+    "completion_tokens": 890,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 964
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 777,
+      "text_tokens": 890
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_percent : REAL;\nEND_VAR\n\nlevel_percent := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\nhigh_alarm := level_percent >= 80.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-75dd3205-7a98-9fb6-aa16-1cf421fe4702",
+    "object": "chat.completion",
+    "created": 1792024802,
+    "model": "qwen3.8-max",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "We need answer user's request. Need produce final only code block. Need ensure IEC 61131-3 ST FUNCTION_BLOCK TankHighAlarm with interface exactly. Need convert raw counts 0-1023 to percent full scale, high alarm at or above 80%. Since raw INT could maybe out of range? Task says 0-1023. Could implement robust clamping? Interface exact. Need only complete FUNCTION_BLOCK in single ```iecst code block. Need consider percent calculation. level_percent : REAL? Could use integer threshold: 80% of 1023 = 818.4, at or above 80% means level_raw >= 0.8*1023 = 818.4, raw counts integer so >= 819 if converting accurately. But if convert to percent: percent = INT_TO_REAL(level_raw) / 1023.0 * 100.0; high_alarm := percent >= 80.0. That yields raw 818? 818/1023*100 = 79.9609 <80; raw 819 = 80.0586 >=80. Good. Could also threshold := 819. But requirement says convert reading to percent. We can include percent variable. Need exact interface only VAR_INPUT level_raw, VAR_OUTPUT high_alarm. Can have VAR local percent. Need maybe clamp raw to 0..1023? Not necessary but safe. If raw negative, percent negative; alarm false. If >1023, percent >100, alarm true. But if raw INT max. Could clamp to avoid weird? It says raw counts 0-1023. Simpler.\n\nNeed ensure syntax. FUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_percent : REAL;\nEND_VAR\n\nlevel_percent := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\nhigh_alarm := level_percent >= 80.0;\n\nEND_FUNCTION_BLOCK\n\nPotential issue IEC 61131-3 conversion function INT_TO_REAL is standard. Constants 100.0, 1023.0 REAL. Good. If level_raw is INT but maybe 1023 full. Use 1023.0. Need only code block. Ensure no extra text.\n\nBut let's think if they expect percent of full scale from 0 to 1023 linear. Some might use 1024 counts? The raw counts from 0 (empty) to 1023 (full), linear over stated span. Full scale is 1023, so percent = raw/1023*100. If ADC 10-bit often 0-1023 with full scale 1023. Yes. Alarm at or above 80%. If using raw >= 819. But if using 1024, threshold 819.2 -> raw >=820, wrong per full=1023. We should use 1023.\n\nNeed maybe avoid division by zero? constant nonzero.\n\nCould implement with LIMIT? If level_raw may exceed, but no need. If negative, INT_TO_REAL negative. high false. If >1023 high true. OK.\n\nNeed final single code block with language iecst. No references. Done.",
+          "content": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_percent : REAL;\nEND_VAR\n\nlevel_percent := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\nhigh_alarm := level_percent >= 80.0;\n\nEND_FUNCTION_BLOCK\n```"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 964,
+      "total_tokens": 1854,
+      "completion_tokens": 890,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 964
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 777,
+        "text_tokens": 890
+      }
+    }
+  }
+}

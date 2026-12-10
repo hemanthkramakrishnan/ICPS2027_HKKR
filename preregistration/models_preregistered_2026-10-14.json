@@ -1,0 +1,29 @@
+{
+  "_comment": "Pre-registered model set, frozen 2026-10-14 before the first real call. Current flagship from each of four vendors that mirror Agents4PLC (OpenAI, Anthropic, DeepSeek, Qwen). Gemini dropped for now. Each model runs at its provider's DEFAULT reasoning/thinking setting (as an engineer gets it out of the box). max_tokens is a ceiling, not a target. If a provider rejects temperature or max_tokens, the harness retries once without it and logs the adjustment.",
+  "temperature": 0,
+  "max_tokens": 16000,
+  "models": {
+    "gpt": {
+      "provider": "openai",
+      "model": "gpt-6-astra",
+      "key_env": "OPENAI_API_KEY"
+    },
+    "claude": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    "deepseek": {
+      "provider": "openai",
+      "model": "deepseek-v4-pro",
+      "key_env": "DEEPSEEK_API_KEY",
+      "base_url": "https://api.deepseek.com"
+    },
+    "qwen": {
+      "provider": "openai",
+      "model": "qwen3.8-max",
+      "key_env": "DASHSCOPE_API_KEY",
+      "base_url": "https://ws-upol33o7n7uv27g9.us-east-1.maas.aliyuncs.com/compatible-mode/v1"
+    }
+  }
+}

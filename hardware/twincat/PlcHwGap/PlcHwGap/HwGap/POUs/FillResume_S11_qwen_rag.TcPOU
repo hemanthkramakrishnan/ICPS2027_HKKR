@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FillResume_S11_qwen_rag" Id="{75c8fffe-bdaa-5dac-ad04-3190198d5ea1}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FillResume_S11_qwen_rag
+VAR_INPUT
+  fill_req : BOOL;
+  sensor_fault : BOOL;
+  resume_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+  fill_valve : BOOL;
+END_VAR
+VAR
+  pending_resume : BOOL := FALSE;
+  last_resume_pb : BOOL := FALSE;
+  resume_pressed : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[resume_pressed := resume_pb AND NOT last_resume_pb;
+last_resume_pb := resume_pb;
+
+IF NOT fill_req THEN
+    pending_resume := FALSE;
+    fill_valve := FALSE;
+ELSIF sensor_fault THEN
+    pending_resume := TRUE;
+    fill_valve := FALSE;
+ELSE
+    IF pending_resume AND resume_pressed THEN
+        pending_resume := FALSE;
+    END_IF;
+    fill_valve := NOT pending_resume;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

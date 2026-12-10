@@ -1,0 +1,425 @@
+{
+ "batch": "b4",
+ "nBatch": 5,
+ "cycle_ms": 100,
+ "main": "MAIN_b4",
+ "programs": [
+  {
+   "program": "claude/rag/S03",
+   "id": "S03_claude_rag",
+   "prg": "P_S03_claude_rag",
+   "fb": "FlowTotalizer_S03_claude_rag",
+   "spec": "S03",
+   "M": 1050,
+   "L": 50,
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "minutes": 1.8
+  },
+  {
+   "program": "qwen/one/S03",
+   "id": "S03_qwen_one",
+   "prg": "P_S03_qwen_one",
+   "fb": "FlowTotalizer_S03_qwen_one",
+   "spec": "S03",
+   "M": 1050,
+   "L": 50,
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "minutes": 1.8
+  },
+  {
+   "program": "claude/one/S04",
+   "id": "S04_claude_one",
+   "prg": "P_S04_claude_one",
+   "fb": "OverTempTrip_S04_claude_one",
+   "spec": "S04",
+   "M": 1025,
+   "L": 1,
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "minutes": 1.7
+  },
+  {
+   "program": "deepseek/one/S05",
+   "id": "S05_deepseek_one",
+   "prg": "P_S05_deepseek_one",
+   "fb": "PressureDeviation_S05_deepseek_one",
+   "spec": "S05",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "deepseek/zero/S05",
+   "id": "S05_deepseek_zero",
+   "prg": "P_S05_deepseek_zero",
+   "fb": "PressureDeviation_S05_deepseek_zero",
+   "spec": "S05",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "gpt/zero/S05",
+   "id": "S05_gpt_zero",
+   "prg": "P_S05_gpt_zero",
+   "fb": "PressureDeviation_S05_gpt_zero",
+   "spec": "S05",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "qwen/zero/S05",
+   "id": "S05_qwen_zero",
+   "prg": "P_S05_qwen_zero",
+   "fb": "PressureDeviation_S05_qwen_zero",
+   "spec": "S05",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "claude/one/S07",
+   "id": "S07_claude_one",
+   "prg": "P_S07_claude_one",
+   "fb": "BlendRatio_S07_claude_one",
+   "spec": "S07",
+   "M": 1626,
+   "L": 1,
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "gpt/zero/S07",
+   "id": "S07_gpt_zero",
+   "prg": "P_S07_gpt_zero",
+   "fb": "BlendRatio_S07_gpt_zero",
+   "spec": "S07",
+   "M": 1625,
+   "L": 1,
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.7
+  },
+  {
+   "program": "gpt/one/S09",
+   "id": "S09_gpt_one",
+   "prg": "P_S09_gpt_one",
+   "fb": "PumpStartDelay_S09_gpt_one",
+   "spec": "S09",
+   "M": 1200,
+   "L": 60,
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "minutes": 2.0
+  },
+  {
+   "program": "qwen/rag/S10",
+   "id": "S10_qwen_rag",
+   "prg": "P_S10_qwen_rag",
+   "fb": "AlarmLatchAck_S10_qwen_rag",
+   "spec": "S10",
+   "M": 160,
+   "L": 8,
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.3
+  },
+  {
+   "program": "deepseek/one/S11",
+   "id": "S11_deepseek_one",
+   "prg": "P_S11_deepseek_one",
+   "fb": "FillResume_S11_deepseek_one",
+   "spec": "S11",
+   "M": 184,
+   "L": 8,
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.3
+  },
+  {
+   "program": "gpt/zero/S11",
+   "id": "S11_gpt_zero",
+   "prg": "P_S11_gpt_zero",
+   "fb": "FillResume_S11_gpt_zero",
+   "spec": "S11",
+   "M": 184,
+   "L": 8,
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.3
+  },
+  {
+   "program": "qwen/rag/S11",
+   "id": "S11_qwen_rag",
+   "prg": "P_S11_qwen_rag",
+   "fb": "FillResume_S11_qwen_rag",
+   "spec": "S11",
+   "M": 184,
+   "L": 8,
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.3
+  },
+  {
+   "program": "claude/one/S15",
+   "id": "S15_claude_one",
+   "prg": "P_S15_claude_one",
+   "fb": "AveragedAlarm_S15_claude_one",
+   "spec": "S15",
+   "M": 126,
+   "L": 6,
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.2
+  },
+  {
+   "program": "claude/zero/S15",
+   "id": "S15_claude_zero",
+   "prg": "P_S15_claude_zero",
+   "fb": "AveragedAlarm_S15_claude_zero",
+   "spec": "S15",
+   "M": 126,
+   "L": 6,
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 0.2
+  }
+ ],
+ "total_minutes": 25.1
+}

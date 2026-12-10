@@ -1,0 +1,16 @@
+#ifdef  DISABLE_EN_ENO_PARAMETERS
+  #include "iec_std_FB_no_ENENO.h"
+#else
+  #include "iec_std_FB.h"
+#endif
+
+__DECLARE_FB_TYPE(BLENDRATIO_S07_QWEN_RAG,
+  __DECLARE_VAR(BOOL,EN)
+  __DECLARE_VAR(BOOL,ENO)
+  __DECLARE_VAR(INT,FA_RAW)
+  __DECLARE_VAR(INT,FB_RAW)
+  __DECLARE_VAR(BOOL,RATIO_ALARM)
+
+
+)
+

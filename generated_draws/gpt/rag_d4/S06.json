@@ -1,0 +1,84 @@
+{
+  "spec": "S06",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "rag",
+  "draw": 4,
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK BAR_GRAPH\nVAR_INPUT\n\tX : REAL;\n\trst : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\ttrigger_Low : REAL;\n\ttrigger_High : REAL;\n\tAlarm_low : BOOL;\n\tAlarm_high : BOOL;\n\tlog_scale : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tLOW, Q1, Q2, Q3, Q4, Q5, Q6, HIGH : BOOL;\n\tAlarm : BOOL;\n\tStatus : BYTE;\nEND_VAR\nVAR\n\tinit : BOOL;\n\tT1, T2, T3, T4, T5 : REAL;\nEND_VAR\nVAR_TEMP\n\ttemp : REAL;\nEND_VAR\n\n(*\n\tversion 1.2\t6 jan 2008\n\tprogrammer \thugo\n\ttested BY\thans\n\nbar graph is a muti window comparator which displays an analog input signal on 8 digital outputs.\nonly one output is active a any given time depending on the value of the input signal.\nthe output can be of linear or logarithmic scale.\n\n*)\nIF NOT init THEN\n\tinit := TRUE;\n\tIF log_scale THEN\n\t\ttemp := EXP(LN(Trigger_high / Trigger_low) * 0.166666666666666666666);\n\t\tT1 := trigger_low * temp;\n\t\tT2 := T1 * temp;\n\t\tT3 := T2 * temp;\n\t\tT4 := T3 * temp;\n\t\tT5 := T4 * temp;\n\tELSE\n\t\ttemp := (trigger_high - trigger_low) * 0.142857142;\n\t\tT1 := trigger_low + temp;\n\t\tT2 := T1 + temp;\n\t\tT3 := T2 + temp;\n\t\tT4 := T3 + temp;\n\t\tT5 := T4 + temp;\n\tEND_IF;\nEND_IF;\n\n(* clear outputs before checking *)\nQ1 := FALSE;\nQ2 := FALSE;\nQ3 := FALSE;\nQ4 := FALSE;\nQ5 := FALSE;\nQ6 := FALSE;\nstatus := 110;\n\n(* low, high and alarm can only be cleared with rst depending on alarm_low and alarm_high *)\nIF NOT alarm_low THEN low := FALSE; END_IF;\nIF NOT alarm_high THEN high := FALSE; END_IF;\nIF rst THEN\n\talarm := FALSE;\n\tlow := FALSE;\n\thigh := FALSE;\nEND_IF;\n\n(* check and set outputs *)\nIF X < trigger_low THEN\n\tLow := TRUE;\n\tstatus := 111;\n\tIF alarm_low THEN\n\t\talarm := TRUE;\n\t\tstatus := 1;\n\tEND_IF;\nELSIF X < T1 THEN\n\tQ1 := TRUE;\nELSIF x < t2 THEN\n\tQ2 := TRUE;\nELSIF x < t3 THEN\n\tQ3 := TRUE;\nELSIF x < T4 THEN\n\tQ4 := TRUE;\nELSIF x < T5 THEN\n\tq5 := TRUE;\nELSIF x < trigger_high THEN\n\tq6 := TRUE;\nELSE\n\thigh := TRUE;\n\tstatus := 112;\n\tIF alarm_high THEN\n\t\talarm := TRUE;\n\t\tstatus := 2;\n\tEND_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK SEL2_OF_3\nVAR_INPUT\n\tIN1 : REAL;\n\tIN2 : REAL;\n\tIN3 : REAL;\n\tD : REAL;\nEND_VAR\nVAR_OUTPUT\n\tY : REAL;\n\tW : INT;\n\tE : BOOL;\nEND_VAR\nVAR\n\tD12: BOOL;\n\tD23: BOOL;\n\tD31: BOOL;\nEND_VAR\n\n(*\n\tversion 1.1\t10. mar. 2009\n\tprogrammer \toscat\n\ttested BY\t\toscat\n\nSEL2_OF_3 checks if 3 input Signals are within a distance D from each other and calculates the average of the 3 inputs do not offset more than D from each other.\nIf 1 input is more than D greater or smaller than any other input it will be ignored and the average will be calcualted from the remaining 2 Inputs.\nIn the case the Output is only calculated from 2 Inputs a Warning Output W will display the Number of the discarded Input. if none of the 3 Inputs are within the allowed Delata D from each other, \nan Error Output E is set True and the last valid Output will remain active until at least 2 Inputs are within a valid Range from each other.\n\n*)\n\nD12 := ABS(IN1-IN2) <= D;\nD23 := ABS(IN2-IN3) <= D;\nD31 := ABS(IN3-IN1) <= D;\n\nIF (D12 AND D23) OR (D12 AND D31) OR (D23 AND D31) THEN\n\t(* all 3 inputs are valid *)\n\tY := (IN1 + IN2 + IN3) * 0.333333333333;\n\tE := FALSE;\n\tW := 0;\nELSIF D12 THEN\n\t(* only inut 1 and 2 are valid *)\n\tY := (In1 + IN2) * 0.5;\n\tE := FALSE;\n\tW := 3;\nELSIF D23 THEN\n\t(* only inut 2 and 3 are valid *)\n\tY := (In2 + IN3) * 0.5;\n\tE := FALSE;\n\tW := 1;\nELSIF D31 THEN\n\t(* only inut 3 and 1 are valid *)\n\tY := (In3 + IN1) * 0.5;\n\tE := FALSE;\n\tW := 2;\nELSE\n\t(* no calculation possible *)\n\tE := TRUE;\n\tW := 4;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nTwo level transmitters, LT-A and LT-B, measure the same tank, each reporting raw counts 0 to 1023 for 0 to 100%. Use the average of the two as the tank level. Raise the high alarm when the average level is at or above 90%. Raise the disagreement alarm when the two readings differ by more than 5% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named RedundantLevel with exactly this interface:\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:28:10+00:00",
+  "latency_s": 2.95,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 2.95
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 1418,
+    "completion_tokens": 195,
+    "total_tokens": 1613,
+    "prompt_tokens_details": {
+      "cached_tokens": 1415,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    a_percent : REAL;\n    b_percent : REAL;\n    average_percent : REAL;\nEND_VAR\n\na_percent := INT_TO_REAL(a_raw) * 100.0 / 1023.0;\nb_percent := INT_TO_REAL(b_raw) * 100.0 / 1023.0;\naverage_percent := (a_percent + b_percent) * 0.5;\n\nhigh_alarm := average_percent >= 90.0;\ndisagree_alarm := ABS(a_percent - b_percent) > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EoB4r4bwmL4oCMkW6vA5cqq07YHng",
+    "object": "chat.completion",
+    "created": 1795627689,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    a_percent : REAL;\n    b_percent : REAL;\n    average_percent : REAL;\nEND_VAR\n\na_percent := INT_TO_REAL(a_raw) * 100.0 / 1023.0;\nb_percent := INT_TO_REAL(b_raw) * 100.0 / 1023.0;\naverage_percent := (a_percent + b_percent) * 0.5;\n\nhigh_alarm := average_percent >= 90.0;\ndisagree_alarm := ABS(a_percent - b_percent) > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1418,
+      "completion_tokens": 195,
+      "total_tokens": 1613,
+      "prompt_tokens_details": {
+        "cached_tokens": 1415,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

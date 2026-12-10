@@ -1,0 +1,85 @@
+{
+  "spec": "S09",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "rag",
+  "draw": 3,
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION TIMECHECK : BOOL\nVAR_INPUT\n\tTD : TOD;\n\tSTART : TOD;\n\tSTOP : TOD;\nEND_VAR\n\n(*\nversion 1.0\t19. jul. 2009\nprogrammer \toscat\ntested by\t\toscat\n\nthis function retruns true if the daytime TD is between start and stop and returns true if so.\nif you want to generate an event to span over midnight, start timemust be later than the stop time.\n\n*)\nIF stop < start THEN\n\tTIMECHECK := start <= TD OR TD < stop;\nELSE\n\tTIMECHECK := start <= TD AND TD < stop;\nEND_IF;\n\nEND_FUNCTION\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK M_D\nVAR_INPUT\n\tstart : BOOL;\n\tstop : BOOL;\n\ttmax : TIME := t#10d;\n\trst: BOOL;\nEND_VAR\nVAR_OUTPUT\n\tPT : TIME;\n\tET : TIME;\n\trun : BOOL;\nEND_VAR\nVAR\n\tedge : BOOL;\n\tT0 : TIME;\n\ttx: TIME;\n\tstartup: BOOL;\nEND_VAR\n\n(*\n\tversion 1.2\t27. feb. 2009\n\tprogrammer \thugo\n\ttested BY\toscat\n\nm_d measures the time between a rising edge on start to a rising edge on stop and returs the last measured value on the output PT.\na second output ET is starting from 0 at the rising edge of start and is counting up until the rising edge of stop occurs.\nthe asynchronous input rst can reset the outputs at any time.\ntmax defines a timeout wich is the maximum measurable time between start and stop, if this time is exceeded the outputs will stay at 0.\n*)\n(* check for rst input *)\nIF rst OR et >= tmax THEN\n\tpt := t#0ms;\n\tet := t#0ms;\n\tstartup := FALSE;\n\trun := FALSE;\nEND_IF;\n\n(* avoid timers to start when input is true at startup *)\nIF NOT startup THEN\n\tedge := start;\n\tstartup := TRUE;\nEND_IF;\n\n(* read system timer *)\ntx := DWORD_TO_TIME(T_PLC_MS());\n\n(* detect rising edge on start *)\nIF start AND NOT edge AND NOT stop THEN\n\tt0 := tx;\n\trun := TRUE;\n\tpt := t#0s;\nELSIF stop AND run THEN\n\tpt := et;\n\trun := FALSE;\nEND_IF;\nedge := start;\nIF run THEN et := tx - t0; END_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nWhen the operator presses and holds start_pb, pump P-109 starts after a 5-second delay. Releasing start_pb before the delay finishes cancels the start. Once running, the pump stays on until stop_pb is pressed. stop_pb always takes priority.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpStartDelay with exactly this interface:\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:24:50+00:00",
+  "latency_s": 5.19,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 5.19
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 1261,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 552,
+    "output_tokens_details": {
+      "thinking_tokens": 166
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  startDelay : TON;   (* 5 s on-delay for start push-button hold *)\nEND_VAR\n\n(* The on-delay timer runs only while start_pb is held and stop_pb is not pressed.\n   Releasing start_pb (or pressing stop_pb) before 5 s resets the timer,\n   which cancels the pending start. *)\nstartDelay(IN := start_pb AND NOT stop_pb, PT := T#5S);\n\n(* Seal-in logic with stop priority *)\nIF stop_pb THEN\n  pump_run := FALSE;               (* stop always wins *)\nELSIF startDelay.Q THEN\n  pump_run := TRUE;                (* start after 5 s continuous hold *)\nEND_IF;\n(* otherwise pump_run keeps its previous state (latched) *)\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ33Ra3i96WexCgyoNVm",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSlAgKEAgUGAI4AUIIdGhpbmtpbmcSDHBkTyISxWp6xgWvlRoMwY5PMHwNcflzkqcRIjAHWtOOCqkI0lbsErFkme5uYijrjNX8GxYVUjI5RBynzHYfstHkd8kYTZ7QcCrIDEkqsQcEOhMjH4DgJGML/nFrwFYbrW9Kw6Q1zx6Gg8KvGXgraMUsQXj3fFX1OpHrWXiEGu6smycMl+0HYZhPPD/ZyllaQhCBCvqLkzrGdpX0z4ZwJ8LU4Ns/G15zoRgJVfXfxRRcNO1neIxx3ANjc/sqeiQr+XNYYuDn7sMtP0KteE3gsC5vspKI/Smp56xh5ZF8QwxZe/hS8wNQZe/2o4K/stkuTlrwMGVCEaqTQRlHIaz5xivgL8dXaShCBQJm0LFoWr9Lkw/Sp7jk4xAIx37KHlnPi3WaCq8BwCqacoESTFJehfSo7UcORzxdhD9YGkCwvIcdNObMV/iJBEXqhzSFCECsSbMRYbZHbEl8LdRjaQmsZSCdcDMw4hg986/usK2jcagB5hB57NSO9rIHz2rd6Ae6co0UeybUCWxGSz8glIJ3OLonBlzO6FYNmet66sYXwf6ERUmJlYYBVkUNkGYppGyBclA7lScOx7ZfcK5O6mOOfxQnLQLf9Ch7uslny/X0tQ1faHpOM7/IWAIVILK9VvSZUCQMoRrsKNtr6/F74VtuBtWQOp0mObCX7AaPVD/5VWIc8D+YATHtsB1l4ecjNqpctG8YbdYhCFfOWHAH7NwL529ZqPeFK1eLq9yFvdKa6KfInFe9MGbo2PRJaeMiinx+NY/d57y+yerL5TxWpn7Ur0DsK+I/NVVrSowTwU3Acn+QI4Fq2nB0LFuHfmy4IFAvENUm1HJcN3rSoHtO7ULA6SoVGYXMUNuIuq7cpjgJKL90elQ5Tfl/96kADOMDwDFSUU5uL5VqqPAr29OiLTZYaeO5qBrFBioKqpF/jdsz4m0opTsuzj2AZB73zGtvxdWJj72vcA/7Z4kjG1nDFcNMbv9/YkFu1+fuxeTMaYfWcASwOR6VRdyeVnkn8JZmkQ8BeBNlWDTBM36Nc4j1R1Pk4dzH9U3S6pwFK8E1CAwlVHhuNOOTwxHLVJdVJHOvj65jp87G57tDqTR+DjPmQz4n+5ap4RqIkroE5P3z0FNLkr3fJznaDvUgyi7AdaHdCk7+gED1gwdeu3i61RzHiWHZMC9lMxUKQdtq63q9Hwc0GhagoEQtpwtddtjnnKq58ueMznx4WbMDbXVtbDVMPtExAxVAgnRF96Hh/WWTOA+dfpn6Duw2qM0/OwfsSQ9R2gqEfKNpOGAgzW8LaIgXhH04aARQa5TU5mIf0r8BRRNGSb+EUEaRXUaAauC9cBPEJdbUrSmUN4soGSdYxo8vSXbm/HwYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  startDelay : TON;   (* 5 s on-delay for start push-button hold *)\nEND_VAR\n\n(* The on-delay timer runs only while start_pb is held and stop_pb is not pressed.\n   Releasing start_pb (or pressing stop_pb) before 5 s resets the timer,\n   which cancels the pending start. *)\nstartDelay(IN := start_pb AND NOT stop_pb, PT := T#5S);\n\n(* Seal-in logic with stop priority *)\nIF stop_pb THEN\n  pump_run := FALSE;               (* stop always wins *)\nELSIF startDelay.Q THEN\n  pump_run := TRUE;                (* start after 5 s continuous hold *)\nEND_IF;\n(* otherwise pump_run keeps its previous state (latched) *)\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 1261,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 552,
+      "output_tokens_details": {
+        "thinking_tokens": 166
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

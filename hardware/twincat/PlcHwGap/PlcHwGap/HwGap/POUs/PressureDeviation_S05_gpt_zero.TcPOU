@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="PressureDeviation_S05_gpt_zero" Id="{58b530c1-d78f-5a21-acf4-a6f2ea7e3540}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PressureDeviation_S05_gpt_zero
+VAR_INPUT
+  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  dev_alarm : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[dev_alarm := ABS(pv_raw - sp_raw) > 50;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,63 @@
+{
+  "spec": "S02",
+  "model_key": "qwen",
+  "model_requested": "qwen3.8-max",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nPump P-102 draws from tank T-102. The level transmitter reports raw counts 0 to 1023 for 0 to 100% level. The pump may run only while the operator run command is on and the tank level is above 10%. If the level falls to 10% or below, the pump must stop.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpDryRun with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:55:45+00:00",
+  "latency_s": 55.28,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "qwen3.8-max",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 428,
+    "total_tokens": 2241,
+    "completion_tokens": 1813,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 428
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1690,
+      "text_tokens": 1813
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\n\n(* 10% of 0..1023 is 102.3 counts; first integer count above 10% is 103 *)\npump_run := run_cmd AND (level_raw >= 103);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-74205916-f0bd-96ba-94e6-0112c1517334",
+    "object": "chat.completion",
+    "created": 1792014890,
+    "model": "qwen3.8-max",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "We need answer user's request: provide only complete FUNCTION_BLOCK in single ```iecst code block. Need think through implementation.\n\nTask: Pump P-102 draws from tank T-102. Level transmitter raw counts 0 to 1023 for 0 to 100% level. Pump may run only while operator run command is on and tank level is above 10%. If level falls to 10% or below, pump must stop.\n\nInterface exactly:\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\n\nCalled once per scan 100ms. Need implement. Need threshold raw counts for 10%. 10% of 1023? Linear 0-1023 for 0-100%. Need above 10%. If level falls to 10% or below stop. Need decide threshold. 10% of span: 102.3 counts. Raw integer. Above 10% means level_percent > 10. With raw integer, condition raw > 102.3, i.e. raw >= 103 if rounding. But if raw=102 corresponds 9.97% <=10 stop. raw=103 =10.07 >10 run. Could implement using integer threshold 103. Or use real calculation: (INT_TO_REAL(level_raw) / 1023.0 * 100.0) > 10.0. Simpler and exact. But need avoid floating? IEC ST supports INT_TO_REAL. Could define threshold constant. The requirement exactly interface, can include VAR constant? It says exactly this interface; likely can have VAR internal. But return only FB. Could just: pump_run := run_cmd AND (INT_TO_REAL(level_raw) > 102.3); But 102.3 literal REAL? In IEC 61131-3, 102.3 is REAL. INT_TO_REAL returns REAL. Good. However raw may be negative or >1023? Not specified. Could clamp? Not necessary. But robust: level_raw > 102 maybe enough. But due to 10% of 1023 is 102.3, using >102 would allow raw=102? 102/1023=9.97%, not above 10. So need >102.3 or >=103. If using INT: pump_run := run_cmd AND (level_raw >= 103); That's clear. But if 0-1023 linear over stated span, 10% threshold count = 102.3. Since raw integer, above 10% when level_raw >= 103. If level falls to 10% or below includes 102.3, raw 102 or less. Good.\n\nNeed consider hysteresis? No, just stop at <=10, run only while run_cmd on and above 10. If run_cmd remains true and level rises above threshold, pump can restart. It doesn't say latch stop until reset. So simple combinational.\n\nNeed ensure syntax. FUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  MIN_LEVEL_RAW : INT := 103; (* first integer count above 10% of 0..1023 *)\nEND_VAR\n  pump_run := run_cmd AND (level_raw >= MIN_LEVEL_RAW);\nEND_FUNCTION_BLOCK\n\nBut exact interface maybe no extra VAR? It says exactly this interface: VAR_INPUT and VAR_OUTPUT. Internal VAR might be okay? To be safe, no internal VAR; just direct. But constants can be inline. Use 103. Could include comment. Need return only code block. Could use REAL to be explicit:\npump_run := run_cmd AND (INT_TO_REAL(level_raw) / 1023.0 * 100.0 > 10.0);\nThis exactly reflects 10%. But potential type issues: 1023.0 literal REAL, okay. Some PLCs require INT_TO_REAL. Could be fine. But simpler integer threshold avoids floating and scan. But user says raw counts 0 to 1023 for 0 to 100% level. If they expect calculation maybe threshold 102? Many novice might use 102 (10% of 1024? Actually 0-1023 has 1024 counts; 10% of full scale maybe 102.3 if based on 1023 max, or 102.4 if based on 1024 intervals). Need careful: raw counts 0 to 1023 for 0 to 100% level. Linear over stated span. Typically percent = raw / 1023 * 100. 10% corresponds 102.3. If using 1024, 10% corresponds 102.4. In either case integer above 10% is 103. So >=103 robust for both. If 0-1023 represents 0-100 with 1024 steps, 102 = 9.96, 103=10.06. So >=103.\n\nCould implement with threshold : INT := 103; But exact interface? Maybe no extra VAR. We can do:\npump_run := run_cmd AND (level_raw >= 103);\nAdd comment: 103 counts is first integer above 10%.\n\nNeed ensure if level_raw exactly 103 and run_cmd true, pump runs. If level falls to 102 or less, stops. If level_raw is 1023, okay.\n\nCould there be need to stop when level falls to 10% or below but not restart until run_cmd cycles? Wording: Pump may run only while operator run command is on and tank level is above 10%. If level falls to 10% or below, pump must stop. It does not say latch. So simple.\n\nNeed final only code block. Ensure no extra text. Use ```iecst. Could include comments. Let's craft:\n\n```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\n\n(* 10% of 0..1023 is 102.3 counts; first integer count above 10% is 103 *)\npump_run := run_cmd AND (level_raw >= 103);\n\nEND_FUNCTION_BLOCK\n```\n\nNeed maybe body after VAR_OUTPUT END_VAR no extra VAR. This is valid? In IEC ST FB body can have comments and assignments. Good.\n\nDouble-check: If level_raw is INT and negative? run false if negative. Good.\n\nPotential issue: Some IEC ST compilers require semicolon after END_FUNCTION_BLOCK? Usually not. Example didn't. Fine.\n\nNeed ensure \"exactly this interface\" includes comment on level_raw? We can include same. Good.\n\nFinal only code block.",
+          "content": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\n\n(* 10% of 0..1023 is 102.3 counts; first integer count above 10% is 103 *)\npump_run := run_cmd AND (level_raw >= 103);\n\nEND_FUNCTION_BLOCK\n```"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 428,
+      "total_tokens": 2241,
+      "completion_tokens": 1813,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 428
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1690,
+        "text_tokens": 1813
+      }
+    }
+  }
+}

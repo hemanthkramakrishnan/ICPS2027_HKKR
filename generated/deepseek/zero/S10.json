@@ -1,0 +1,64 @@
+{
+  "spec": "S10",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "A high-pressure switch, hp_switch, trips the high-pressure alarm. Once on, the alarm stays on even if the switch resets. The operator clears the alarm by pressing ack_pb, but only after hp_switch has reset. Holding ack_pb down while the switch is still tripped must not clear the alarm when the switch later resets; a fresh press is required.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AlarmLatchAck with exactly this interface:\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:41:54+00:00",
+  "latency_s": 20.74,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 279,
+    "completion_tokens": 2580,
+    "total_tokens": 2859,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2446
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 279
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n    hp_switch : BOOL;\n    ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n    hp_alarm : BOOL;\nEND_VAR\nVAR\n    ack_prev : BOOL;\nEND_VAR\n\nIF hp_switch THEN\n    hp_alarm := TRUE;\nELSIF hp_alarm AND NOT hp_switch AND ack_pb AND NOT ack_prev THEN\n    hp_alarm := FALSE;\nEND_IF;\n\nack_prev := ack_pb;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "701aaaae-58db-4176-ad8d-bf5746699845",
+    "object": "chat.completion",
+    "created": 1792014094,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n    hp_switch : BOOL;\n    ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n    hp_alarm : BOOL;\nEND_VAR\nVAR\n    ack_prev : BOOL;\nEND_VAR\n\nIF hp_switch THEN\n    hp_alarm := TRUE;\nELSIF hp_alarm AND NOT hp_switch AND ack_pb AND NOT ack_prev THEN\n    hp_alarm := FALSE;\nEND_IF;\n\nack_prev := ack_pb;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer only code block. Need implement IEC 61131-3 ST FUNCTION_BLOCK AlarmLatchAck. Requirements: high-pressure switch hp_switch trips high-pressure alarm. Once on, alarm stays on even if switch resets. Operator clears by pressing ack_pb, but only after hp_switch has reset. Holding ack_pb down while switch still tripped must not clear alarm when switch later resets; fresh press required.\n\nNeed determine edge detection. Inputs BOOL. Function block called once per scan. Need internal state: alarm latch and maybe previous ack_pb for rising edge? Need also maybe previous hp_switch? Requirement: \"Holding ack_pb down while switch is still tripped must not clear alarm when switch later resets; a fresh press is required.\" This implies ack_pb must be pressed after hp_switch has reset. If ack_pb is held continuously from tripped state through reset, it should not clear. Need detect ack press edge? The phrase \"pressing ack_pb\" maybe means pushbutton, but \"holding ack_pb down while switch is still tripped must not clear alarm when switch later resets; a fresh press is required.\" Means if ack_pb is TRUE while hp_switch TRUE, and hp_switch goes FALSE while ack_pb still TRUE, that should NOT clear. So the clear condition cannot simply be \"hp_switch FALSE AND ack_pb TRUE\" because holding would satisfy when switch resets. Need require either ack_pb rising edge while hp_switch false, or maybe ack_pb false then true after reset. It says \"Only after hp_switch has reset\" and \"fresh press\". Clearly edge detection of ack_pb required? Let's parse: \"The operator clears the alarm by pressing ack_pb, but only after hp_switch has reset. Holding ack_pb down while the switch is still tripped must not clear the alarm when the switch later resets; a fresh press is required.\" That means if alarm latched due to hp_switch trip, and operator holds ack_pb while hp_switch still tripped, then hp_switch resets, alarm remains. Operator must release and press again. Thus ack_pb must be pressed (rising edge) while hp_switch is FALSE? Or maybe ack_pb level after hp_switch false? If ack_pb was FALSE while hp_switch tripped, then after reset, operator presses. Need rising edge detection to avoid holding? Actually if ack_pb goes TRUE after reset, and remains, should clear? It says pressing ack_pb could be level triggered? Usually pushbutton input is level. But \"Holding ack_pb down while switch tripped must not clear when later resets; fresh press required.\" This requires edge detection of ack press. A fresh press means transition from FALSE to TRUE after switch has reset. If we only require ack_pb TRUE and hp_switch FALSE, then if ack_pb was already TRUE before reset, it would clear at reset. Not allowed. If we require rising edge of ack_pb when hp_switch FALSE, then holding ack_pb TRUE from before doesn't clear at reset because no edge occurs exactly after reset. But possible: ack_pb goes TRUE slightly before hp_switch resets? No edge after reset. So okay. But what about pressing ack_pb exactly before reset but released after? Edge occurred while hp_switch TRUE, then hp_switch FALSE while ack_pb still TRUE? Requirement fresh press after reset. If ack_pb edge occurred while switch still tripped, should not clear; then if switch resets while ack_pb still TRUE, not clear. If ack_pb released after reset and pressed again, clears. Edge detection while hp_switch FALSE catches only edges after reset.\n\nNeed ensure latching: hp_alarm set when hp_switch TRUE. Once on, remains until ack condition. Could implement:\n\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nVAR\n  ack_prev : BOOL;\nEND_VAR\n\nIF hp_switch THEN\n    hp_alarm := TRUE;\nELSIF hp_alarm AND NOT hp_switch AND ack_pb AND NOT ack_prev THEN\n    hp_alarm := FALSE;\nEND_IF;\n\nack_prev := ack_pb;\n\nNeed consider if hp_switch trips exactly at same time as ack edge? The ELSIF order: if hp_switch TRUE, sets alarm, ignores ack. Good. If hp_switch false and ack rising, clears. If hp_alarm false and hp_switch false ack rising no effect.\n\nBut is there an edge case: Alarm is on and hp_switch false; operator presses ack_pb. In a scan, ack_prev FALSE, ack_pb TRUE => clear alarm. Then ack_prev = TRUE. If holds, subsequent scans no clear. If alarm retrips while ack_pb still held? hp_switch TRUE sets alarm. Then hp_switch resets while ack_pb still held: should not clear because ack_prev is TRUE no edge. Good. If operator releases and presses again after reset, ack_prev becomes FALSE then TRUE, clears. Good.\n\nNeed maybe detect ack_pb rising edge only. Use ack_prev. Must update ack_prev each scan. Yes.\n\nBut need ensure initial state? ack_prev maybe default FALSE. If hp_switch false and alarm false no issue. If hp_alarm initially false. If ack_pb is TRUE at startup and hp_switch false, no edge? ack_prev initialized FALSE, first scan ack_pb TRUE -> ack_prev false => \"rising edge\" detected on first scan; but hp_alarm false so no clear. If hp_alarm was true from retentive? Not in interface. No issue. If hp_switch true at first scan and ack_pb true, hp_alarm latches, ack_prev updates true.\n\nAlternative: Use R_TRIG? But need simple code. IEC 61131-3: Could declare R_TRIG instance? But can't in interface? We can use VAR. But we need return complete FB. Simpler with ack_prev.\n\nNeed consider \"Holding ack_pb down while the switch is still tripped must not clear the alarm when the switch later resets; a fresh press is required.\" Our edge detection ensures. But what if ack_pb is already TRUE before hp_switch trips? Scenario: Alarm off, hp_switch false, operator holds ack_pb down (maybe ack_prev true), then hp_switch trips. IF hp_switch TRUE sets alarm. ack_prev remains true because ack_pb held. Then hp_switch resets while ack_pb held: no edge, alarm remains. Good. If operator releases, then presses again, clears. Good.\n\nNeed maybe include both ack_prev and perhaps ack_pb edge detection while hp_switch false. Code:\n\nIF hp_switch THEN\n    hp_alarm := TRUE;\nELSIF hp_alarm AND NOT hp_switch AND ack_pb AND NOT ack_prev THEN\n    hp_alarm := FALSE;\nEND_IF;\nack_prev := ack_pb;\n\nOne subtlety: If hp_switch TRUE and ack_pb has rising edge, we set hp_alarm true. ack_prev updated true. Later hp_switch false, ack_pb still true, no edge. Good.\n\nNeed maybe latching: Once hp_switch TRUE, hp_alarm latched. We set true. But if hp_switch TRUE and hp_alarm already true, remains true. If hp_switch false and ack not pressed, hp_alarm remains true. Good.\n\nNeed ensure no clearing when hp_switch is still tripped. ELSIF NOT hp_switch prevents. Good.\n\nNeed \"fresh press is required.\" Our ack edge detection is fresh press. But what about ack_pb input bouncing? Not specified.\n\nCould also be implemented with S/R but edge detection easier.\n\nNeed output only complete function block in single ```iecst code block. They said \"Return only the complete FUNCTION_BLOCK in a single ```iecst code block.\" So final must be exactly code block. We need include no extra text. Need make sure syntax.\n\nLet's craft complete:\n\n```\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n    hp_switch : BOOL;\n    ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n    hp_alarm : BOOL;\nEND_VAR\nVAR\n    ack_prev : BOOL;\nEND_VAR\n\nIF hp_switch THEN\n    hp_alarm := TRUE;\nELSIF hp_alarm AND NOT hp_switch AND ack_pb AND NOT ack_prev THEN\n    hp_alarm := FALSE;\nEND_IF;\n\nack_prev := ack_pb;\nEND_FUNCTION_BLOCK\n```\n\nNeed check if END_FUNCTION_BLOCK is correct. In IEC 61131-3, function block ends with END_FUNCTION_BLOCK. Yes.\n\nPotential issue: The block called once per scan 100 ms. Inputs may be direct. Our ack_prev update at bottom; if hp_alarm false and hp_switch false and ack_pb true ack_prev false, no action but ack_prev true. That's fine. But if ack_pb is a momentary pushbutton, operator may press for longer than one scan; we only clear on first scan, then ack_prev true. Good.\n\nNeed think if any hidden requirement: \"Once on, alarm stays on even if switch resets.\" We don't clear except ack edge. Good.\n\nWhat if hp_switch resets in same scan as ack_pb is pressed? We don't know order. If hp_switch is TRUE and ack_pb rising edge occurs in same scan? In PLC scan, inputs sampled before program. If hp_switch true, alarm set. If hp_switch false, edge clears. That's okay. If hp_switch resets exactly when operator presses ack? Maybe ambiguous: \"only after hp_switch has reset\" and \"holding ack down while switch is still tripped must not clear when later resets\". Our code: if both hp_switch false and ack_pb edge, clears. If hp_switch resets and ack_pb goes true in same scan, it clears because switch has reset. That's acceptable: pressing after reset. If ack_pb edge while hp_switch true, no clear.\n\nNeed perhaps use ack_prev as previous ack_pb, but input ack_pb may be true while hp_switch true, then hp_switch false while ack_pb true, no clear. Later operator releases and presses again. Yes.\n\nNeed maybe include \"VAR RETAIN\"? not required.\n\nCould there be a need to clear alarm with ack_pb level if press occurs after reset but not necessarily edge? Since ack_pb is a pushbutton likely momentary. But if operator presses after reset, that press has rising edge. Good. If ack_pb is maintained switch instead of pushbutton, \"fresh press\" still means a rising edge. Fine.\n\nNow final only code block."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 279,
+      "completion_tokens": 2580,
+      "total_tokens": 2859,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2446
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 279
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

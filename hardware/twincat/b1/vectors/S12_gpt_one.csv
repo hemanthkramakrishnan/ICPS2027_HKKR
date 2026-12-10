@@ -1,0 +1,17 @@
+seq,set,scan,run_cmd,guard_closed,estop_active,downstream_full
+0,sweep,0,0,0,0,0
+1,sweep,0,0,0,0,1
+2,sweep,0,0,0,1,0
+3,sweep,0,0,0,1,1
+4,sweep,0,0,1,0,0
+5,sweep,0,0,1,0,1
+6,sweep,0,0,1,1,0
+7,sweep,0,0,1,1,1
+8,sweep,0,1,0,0,0
+9,sweep,0,1,0,0,1
+10,sweep,0,1,0,1,0
+11,sweep,0,1,0,1,1
+12,sweep,0,1,1,0,0
+13,sweep,0,1,1,0,1
+14,sweep,0,1,1,1,0
+15,sweep,0,1,1,1,1

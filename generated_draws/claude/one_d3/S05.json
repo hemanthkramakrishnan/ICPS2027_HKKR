@@ -1,0 +1,82 @@
+{
+  "spec": "S05",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "draw": 3,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nHeader pressure is measured, and its setpoint is entered by the operator, both as raw counts 0 to 1023 over the same span. Raise the deviation alarm when the measured pressure differs from the setpoint by more than 50 counts in either direction.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PressureDeviation with exactly this interface:\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:23:23+00:00",
+  "latency_s": 4.46,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 4.46
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 615,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 464,
+    "output_tokens_details": {
+      "thinking_tokens": 103
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nVAR\n  diff : DINT;  (* computed in DINT to rule out any INT overflow *)\nEND_VAR\nVAR CONSTANT\n  DEV_LIMIT : DINT := 50;  (* allowed deviation in raw counts *)\nEND_VAR\n\n  (* Both signals share the same raw span, so they can be compared directly *)\n  diff := INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw);\n\n  (* Alarm when deviation exceeds the limit in either direction *)\n  dev_alarm := ABS(diff) > DEV_LIMIT;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2w2TasegjZfTmFQJ8E",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSvQYKEAgUGAI4AUIIdGhpbmtpbmcSDJ0IBwqrsajgw0SEihoMvOU+sa4+jehCA4RbIjCuH7VCSs1i1hEOjX1TvTg5JmK6qsW66Ops5t8WDiCLNjzxUOv0V3bTcPbUnmd0Sxcq2gVTEQ+tn4NvwT5MG4BFewrU2CmUFEHl4f9CRzV6eqBLRgthE1at3qe2CaNqIjfekpM59QpOiiKBNg1JnZEzUoLcom5zVJJIB5LFIW1/ASM3zXXlOSbVEfZpdZyh/hiczpWxRFADbsYOUuA8NW2crb9f9tdsaIUFBt14zKW16RTTf7RFHPMLJe3jPkULM9SsrCLZ6h0ZRMtX+fWa1QShe1zXHMRn9MbSAD1ctvRYlkZmBQtQfT/uqx2aRM2jp34Cxatae/1ADHRQfpGyMOcbDEbxwm/7LgBLwBi+n9rMlzxYYQHFee4pL13zsEgqcAPPGYw00us/Ub3npg/odGKbxvnhzGwEWIojP60FtYkIyDTTmyw66WubXd3Ww3/yDbt9ZmIWYsrAGULmNxdcCuB0oEKVtwBRVKnubYYwpa+f5LTLu7f0qUNVZKSPR65BNpr/sCxVNxRNa3tYT3DrNiSh/I6tpK9s5eKpqLAwkOUhKIFmZXEU5ssnrrD3clIIBkA4HCy37Bgmyi+dNepkepRSvrYbQvjF0Dxl2hHqRpIGInodcqm2ZdtqRW23jlJGwcG/OsmNaCMZEzgtNJGYPvKrYzTUs9oG/jnsneCKq3A/h8mzjkzsGi6FYNJQ5LwfzUoMqls43sa6pFvRtlHUHCPnzOHiAOjjz5fLOIjwC5YOtDK0XOR+bKV4MtIablMePLH0VijCWle89Q3RXj7hgEIIQlv1ohVai2KiOfvshwYLOLdmi8JyyKOLrSlxT1V2gGNohCK2wb4Q3lN50dGyvd5EZWKhlX1gCCdvCbArKt2wvD8+W94meNWHoU6wq8S6wb5LC2RbAuwI0wRUvtEu6YtjN4E9zpXUjaOlcWWxgrFmkC7N2p1ct+Ld7CNZ1yrWwjFILEwj7PRmwl8tHRFi77zXKo7FOgJE8oh+YXlMBa7l18b2cfZrvdTQdPpBxKxTRSCCnqJxRu0wK1tdAoPvGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nVAR\n  diff : DINT;  (* computed in DINT to rule out any INT overflow *)\nEND_VAR\nVAR CONSTANT\n  DEV_LIMIT : DINT := 50;  (* allowed deviation in raw counts *)\nEND_VAR\n\n  (* Both signals share the same raw span, so they can be compared directly *)\n  diff := INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw);\n\n  (* Alarm when deviation exceeds the limit in either direction *)\n  dev_alarm := ABS(diff) > DEV_LIMIT;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 615,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 464,
+      "output_tokens_details": {
+        "thinking_tokens": 103
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

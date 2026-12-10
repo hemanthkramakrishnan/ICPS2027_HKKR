@@ -1,0 +1,82 @@
+{
+  "spec": "S02",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nPump P-102 draws from tank T-102. The level transmitter reports raw counts 0 to 1023 for 0 to 100% level. The pump may run only while the operator run command is on and the tank level is above 10%. If the level falls to 10% or below, the pump must stop.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpDryRun with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:28:03+00:00",
+  "latency_s": 8.11,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 8.11
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 602,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 952,
+    "output_tokens_details": {
+      "thinking_tokens": 255
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  level_pct   : REAL;   (* scaled tank level, 0..100 % *)\n  level_valid : BOOL;   (* raw signal within the transmitter span *)\n  level_ok    : BOOL;   (* level strictly above the dry-run limit *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN      : INT  := 0;\n  RAW_MAX      : INT  := 1023;\n  PCT_SPAN     : REAL := 100.0;\n  DRY_RUN_LIM  : REAL := 10.0;   (* % - pump must stop at or below this *)\nEND_VAR\n\n  (* Validate the raw signal: anything outside 0..1023 is treated as a\n     transmitter fault and the pump is not allowed to run (fail-safe). *)\n  level_valid := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n  IF level_valid THEN\n    (* Linear scaling done in REAL to avoid INT overflow/truncation *)\n    level_pct := INT_TO_REAL(level_raw - RAW_MIN) * PCT_SPAN\n                 / INT_TO_REAL(RAW_MAX - RAW_MIN);\n  ELSE\n    level_pct := 0.0;\n  END_IF;\n\n  (* Strictly above 10 %: at exactly 10 % or below the pump must stop *)\n  level_ok := level_valid AND (level_pct > DRY_RUN_LIM);\n\n  (* Permissive logic evaluated every scan: pump runs only while both\n     the operator command and the level permissive are true *)\n  pump_run := run_cmd AND level_ok;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3HS9BQauWtnq5L6ibE",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSvQkKEAgUGAI4AUIIdGhpbmtpbmcSDCPPui+wLG5Os3GlBxoMb9F8YHsqVRha3g7TIjDVP0TlH9WPUsid2T/uvVLn5TfGGWgoeZL+q52RPVeJb0b3gwDOuKEggDHOqb1aIKUq2ggQDpW2LqUfKMrWl/gg4PzTmyBa/rVEKmPyNy6z5qZtQh8AHsMkMJ1HfGfLWo0HCgsM+FcGLqvDXVPow4o7Rf+651lAyHIIJc0EFU1CqVR4CDrly4hDKYAdlu2rp9pTDM8tqvAmCoLgrdSxPjLH9qVBP1WK3V1VUsV5slvuCURIDpj79S12utgjJptGCY3mG0kPvwER0gHayig2pM7kWIA3yQUiiXin8xm+Qh97gn9cQFCpbTvZr/K1fRMers/KYjEiySDb/h1ZLl5kB141dIMoEqnxFIPXvc7a5U0/l6CqfSctwPyziIzCT5VCaIxUIQS2ygHn4YN6YYJT9OVMOR3v1nWG21YTlUKJL/crpu2EM/3H2jRd3xVHhbFQeC9pP6J+0JGhiX/AXXs14vhZBw/Ie4A0thncxZ84gAoGH0oT3W2L+fd5RKt9WhRfmWqMId0RO6tRQTj4+q0EnlV/boJ3jlonnJR3+AVdLto1vxisc+5ixxWSKFkmFfdgtHoPdDZs22tyS9WDjcKsh0LreY81QyCO+XcyeUll6m9orTFRHZxApMcrYb8XBC+z7V9cln4vofioz8PV/6BuGewnCo/YBYUQ0ZcFvs1vBj48ZwTplB5b/NqXrI30CQZ38ejpyQ/+UlQx8uLGBsG02Ouvc/ZjKs4wNGA2zYaL8wlCQ5cMbe2GwItr59TC0ly7cOndqhmCGD+6SjliISY00ubeh7tkwIW7y7uVuTlpIPAIpTRN4wZxglnOWRC+t2gGPTCcbz+w8EarVDO+a54DNal3Ldk3VDb7eUA9fvj4LqMo0NFsFXl9pWZF3Dv3sYt+UJ3D8Op+EwKzJM60oFoqiIouMp+Z146FNCtG05Ngi3ULfrjHjjDWjusdB9Llhq+mdM69gnsoErD/Wxrc/1TDTjncpvXKHO8SyR2e8x/2Qb4SdRl+gQCm7dug6yiGutLtvs5UGb5LbGRQ4h7fZQdmyqO2xz/GREIpY9x9b28kJBJRdhtQnLOb5aLCe9w6J/rRTJdsm3C3L1soz2W6NbxDxlldaRpTGpdylzfFJpe70bhPPQEjkbwvK+m13MOE3gqiPLwBXdrhDl29GbqeGxyYDcBtZvjNpCaT3mRMCXjNQGMEu/G3muQ6/UYYn861QJu5aonUTWPD+i1IiplgltjQ1acS0K6gD0nKp77xYYqTiWGEfEzDyVM6FRDe43l4aUaN4ev5vaBieQasYIJBdnhi/jMLaq/o6UwkevR24GNx6n+GxG3rytMeh5ACoT6VPwV8OAGgJEv9vOFZQjTlDvqLCjoMgr7+IvGP9IMuwwvkivbyReAPt2zXk48SBgyEXzp5XYYNydwIhYAp+cZWc+gnuVvT+BGnVPs9kOzk9ZwtISyQCAPU2m8lCNMst0jt99df49+kAGgRtrkUeviXlz62VijnzIaMru5AWAk9/9qjmhG5rnbR3B5GWX11H8JSa9z2dbpAU0wPcxrJRnisqyf8GAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  level_pct   : REAL;   (* scaled tank level, 0..100 % *)\n  level_valid : BOOL;   (* raw signal within the transmitter span *)\n  level_ok    : BOOL;   (* level strictly above the dry-run limit *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN      : INT  := 0;\n  RAW_MAX      : INT  := 1023;\n  PCT_SPAN     : REAL := 100.0;\n  DRY_RUN_LIM  : REAL := 10.0;   (* % - pump must stop at or below this *)\nEND_VAR\n\n  (* Validate the raw signal: anything outside 0..1023 is treated as a\n     transmitter fault and the pump is not allowed to run (fail-safe). *)\n  level_valid := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n  IF level_valid THEN\n    (* Linear scaling done in REAL to avoid INT overflow/truncation *)\n    level_pct := INT_TO_REAL(level_raw - RAW_MIN) * PCT_SPAN\n                 / INT_TO_REAL(RAW_MAX - RAW_MIN);\n  ELSE\n    level_pct := 0.0;\n  END_IF;\n\n  (* Strictly above 10 %: at exactly 10 % or below the pump must stop *)\n  level_ok := level_valid AND (level_pct > DRY_RUN_LIM);\n\n  (* Permissive logic evaluated every scan: pump runs only while both\n     the operator command and the level permissive are true *)\n  pump_run := run_cmd AND level_ok;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 602,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 952,
+      "output_tokens_details": {
+        "thinking_tokens": 255
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

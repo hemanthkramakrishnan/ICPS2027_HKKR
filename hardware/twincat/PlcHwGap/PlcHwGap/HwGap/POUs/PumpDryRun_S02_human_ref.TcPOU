@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="PumpDryRun_S02_human_ref" Id="{fea7b575-9a4e-5fa0-8c79-da82e198b6ce}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PumpDryRun_S02_human_ref
+VAR_INPUT
+  run_cmd : BOOL;
+  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  pump_run : BOOL;
+END_VAR
+VAR
+  level_pct : REAL;
+  sensor_ok : BOOL;
+END_VAR
+VAR CONSTANT
+  raw_min : INT := 0;
+  raw_max : INT := 1023;
+  low_lmt_pct : REAL := 10.0;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[sensor_ok := raw_min < level_raw AND level_raw < raw_max;
+
+IF sensor_ok THEN
+  level_pct := INT_TO_REAL(level_raw - raw_min) / INT_TO_REAL(raw_max - raw_min) * 100.0;
+ELSE
+  level_pct := 0.0;
+END_IF;
+
+pump_run := run_cmd AND sensor_ok AND (level_pct > low_lmt_pct);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

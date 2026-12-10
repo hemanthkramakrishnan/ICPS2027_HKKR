@@ -1,0 +1,73 @@
+{
+  "spec": "S14",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nFill valve FV-114 keeps tank T-114 between 40% and 60%. The level transmitter reports raw counts 0 to 1023 for 0 to 100%. Open the valve when the level falls below 40%. Close it when the level rises above 60%. Between 40% and 60%, keep the valve in its previous state.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named LevelHysteresis with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:35:32+00:00",
+  "latency_s": 9.15,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 607,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 895,
+    "output_tokens_details": {
+      "thinking_tokens": 244
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  LOW_LIMIT  : REAL := 40.0;   (* % - open valve below this *)\n  HIGH_LIMIT : REAL := 60.0;   (* % - close valve above this *)\nEND_VAR\nVAR\n  level_pct    : REAL;\n  sensor_fault : BOOL;\nEND_VAR\n\n  (* Signal validity check: a raw value outside the transmitter span is\n     treated as a sensor fault. *)\n  sensor_fault := (level_raw < RAW_MIN) OR (level_raw > RAW_MAX);\n\n  (* Linear scaling: 0..1023 counts -> 0..100 % *)\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n  IF sensor_fault THEN\n    (* Fail-safe: stop filling on invalid level signal to avoid overfill *)\n    fill_valve := FALSE;\n  ELSIF level_pct < LOW_LIMIT THEN\n    fill_valve := TRUE;            (* level too low -> open fill valve *)\n  ELSIF level_pct > HIGH_LIMIT THEN\n    fill_valve := FALSE;           (* level too high -> close fill valve *)\n  END_IF;\n  (* 40 % .. 60 % inclusive: no assignment, valve keeps previous state *)\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2rBRDsCoVXZqXdTN6sD",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSmQkKEAgSGAI4AUIIdGhpbmtpbmcSDDX5rNSbyNUp2ptOaBoMfi+v3xkD3V3g6t2TIjA/Q3ZXXekhYlGNDJ3K6/Nyqq97Fm8LotmZICQqTz/8azNsW8H4Zv2OsNbXcVXWwuEqtgjn8mkpgxK+794mGyhMR9CYg0d6G4rhI10uZbhIfn+qbssy2fnd4Hv4YS7D38CCMdxmHs2Nq01CtZi+bhSzJKdpryIpcKXMpa/igWMnmWyKzEd9WDqofk5eEsotYGja9JHvfcvDgDcfdV9M8l38Bj9OO5kcuCm4vB+SRiS2cV/vdEvksk+QF5+53vtVjkdyRFMlPceA+uTlnfFyFny9ataLO8vZ1LkEjDQq7i5A3MFpGluSXesDzncwkcarARmDKEYM6RzJzOYpSG18qJrQTUpF1LN727Sh1B15WGBe2KYRvaAwBo8Ib1b4wPFPyjd+a8iUKu1FPxZR0A1gLZpJ0VeL08ab1DtjZwDJmTb4p2Mza4j/DF3HBxWpPZxspFVah4RfpIAxvaWfvI1jX6Gn+/IK2Xzh3bhjOabc3mU4a5ym+xZ3sGzEZNTUHTBGCfSa0njI6nmNzoCXtIlmAuRYgPlSIzGVR+DcLunEaunmyyPS/2pxQc1hOiOHFFG/Dwg+koB88ow0K6Aq3RM73hWaaiEpJa6TFff80/YI6wEDcFr1KrTMicWVc6xRTXFPoM8JgWPVfwCUKWl4Cy5P5nR98PfJozSIad4pMO6eRIHS7LtXVOmsJVg2JJZkSAzsMWRvjIFqpWZWo015dlmyToMBCVJudo2g0Li82xLbCbGE+xexrMQ4u4vyISOreLPmVWVye6XDK2hVdK1HmFiDj79bygfc0pqsV5nSsTwB8ksFhwWai/dANxEWc9si9GW0kS+bwjaFpbtQVSHgNpX1hN9regfweBriFfZ+F4DFMFWgnkMpZvO0Giujm4lWyxF5vvzfMDgqwJOTw9B3yi4akl+tKHkLYTbisJJm0td+/lwRTsHpsLM+T2qalTjZVjNO+4Er58nVgpxBA4fwWO5d3xEfWaFPa1aey66glJkhSzwuEFwJSl9K0XnE/sfjjXbURQ2j/iburuBTB/UvsQyUZYiXDZkfa8tJs7kweN3Se+if4RMXTHB+6IbLKdh+tKF+L02siRko2P7Y03EIGN/ewSypHj7YlVearvZg5jm2atZoZWgiIUQt41Q1z6Ow/sPT/PGKPD8ZJ7BEaCfmSfeOXdPXpsDXSroXoTVRjvwHub+P4Ed4bd28XPl+I8dPnuCc63sai23KUtL/3IzA3ZLWjFKPq0lPAmaTMHZVARdg6DxD7Bs5qX/kowB/E7bLgbIwykkUICzf/py7NH8uR0LZgcwWu5dT9Myt9RmzzD2mAZ7UEGxLoc2WItqL/zjtXFdh3C0VcxSCvLcYum5k92XG7FW1Y/eCCL3GEKYzZEroGIdEz16CiEvUNHEq2rvGIbpyvaPlb7gvwZOjWdOuc1emWGtk5nYJ80wMbpNe3vURPzhocHeuX/DHUp83zeb8JvLuwzq4yOb3HP99cTuL35jDdTMS3iBWKJfbGeQNGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  LOW_LIMIT  : REAL := 40.0;   (* % - open valve below this *)\n  HIGH_LIMIT : REAL := 60.0;   (* % - close valve above this *)\nEND_VAR\nVAR\n  level_pct    : REAL;\n  sensor_fault : BOOL;\nEND_VAR\n\n  (* Signal validity check: a raw value outside the transmitter span is\n     treated as a sensor fault. *)\n  sensor_fault := (level_raw < RAW_MIN) OR (level_raw > RAW_MAX);\n\n  (* Linear scaling: 0..1023 counts -> 0..100 % *)\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n  IF sensor_fault THEN\n    (* Fail-safe: stop filling on invalid level signal to avoid overfill *)\n    fill_valve := FALSE;\n  ELSIF level_pct < LOW_LIMIT THEN\n    fill_valve := TRUE;            (* level too low -> open fill valve *)\n  ELSIF level_pct > HIGH_LIMIT THEN\n    fill_valve := FALSE;           (* level too high -> close fill valve *)\n  END_IF;\n  (* 40 % .. 60 % inclusive: no assignment, valve keeps previous state *)\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 607,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 895,
+      "output_tokens_details": {
+        "thinking_tokens": 244
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

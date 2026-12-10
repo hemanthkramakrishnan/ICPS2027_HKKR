@@ -1,0 +1,64 @@
+{
+  "spec": "S02",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nPump P-102 draws from tank T-102. The level transmitter reports raw counts 0 to 1023 for 0 to 100% level. The pump may run only while the operator run command is on and the tank level is above 10%. If the level falls to 10% or below, the pump must stop.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpDryRun with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:37:02+00:00",
+  "latency_s": 11.38,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 442,
+    "completion_tokens": 1315,
+    "total_tokens": 1757,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1186
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 442
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n\n  level_pct := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\n  pump_run := run_cmd AND (level_pct > 10.0);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "20a6e925-f5f6-4c29-9a58-5736db300a66",
+    "object": "chat.completion",
+    "created": 1792013811,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n\n  level_pct := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\n  pump_run := run_cmd AND (level_pct > 10.0);\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with IEC 61131-3 Structured Text. Need implement FB PumpDryRun exact interface. Need compute level percent from raw counts 0-1023 for 0-100%. Pump may run only while run_cmd on and tank level above 10%. If level falls to 10% or below, pump must stop. So condition pump_run := run_cmd AND level_raw > threshold? Level >10%. Need threshold raw for 10%: 10% of 1023 = 102.3. Since level above 10% means raw counts > 102.3. But raw is INT. Raw counts 0 to 1023. Linear 0% = 0, 100% = 1023. 10% = 102.3. Since raw counts integer, if raw >= 103 means >10%. If raw =102 means level slightly below 10%? 102/1023*100=9.9707, below. So condition raw > 102? Need \"above 10%\" => raw > 102.3, integer raw > 102.3 means raw >= 103. So use level_raw > 102. But need maybe use 10.0 and convert? Usually in PLC, scaling: percent := INT_TO_REAL(level_raw) / 1023.0 * 100.0; pump_run := run_cmd AND (percent > 10.0). But if compare level_raw > 102 could be accepted? If raw counts 0 to 1023 for 0 to 100%, threshold at 10% = 102.3. Above 10% means raw >= 103. So yes. But not needing REAL. Could implement simple.\n\nNeed interface exact. VAR_INPUT run_cmd BOOL, level_raw INT; VAR_OUTPUT pump_run BOOL. No VAR? Maybe no local. Implement.\n\nNeed include code only in iecst block. We can provide.\n\nNeed think about possible edge: Pump may run only while operator run command is on and tank level is above 10%. If level falls to 10% or below, pump must stop. So pump_run := run_cmd AND (level_raw > 102). Yes.\n\nNeed if start? no seal-in? \"Pump may run only while operator run command is on\" implies no latch, directly follows run_cmd. So output true when run_cmd true and level above 10. Ensure if run_cmd off output false. Done.\n\nNeed produce complete FUNCTION_BLOCK named PumpDryRun with exact interface. Should include VAR maybe no need. Use scaling? Since raw counts 0-1023, above 10 raw threshold 102.3; use level_raw > 102.3? In ST can compare INT to REAL? Need not. Use level_percent REAL? Could include VAR temp. But prompt expects complete FB. If we include VAR temp maybe okay. But \"exactly this interface\" maybe only VAR_INPUT and VAR_OUTPUT? Probably can include VAR internal. Need be safe. Return complete.\n\nNeed maybe not use REAL because INT raw counts linearly. But wording: \"level transmitter reports raw counts 0 to 1023 for 0 to 100% level.\" \"above 10%\" using raw > 102. But maybe if threshold \"10% or below\" means raw <= 102.3. Raw integer, raw <=102 implies level below 10.0. So use level_raw > 102. But if they expect using scaling to REAL and threshold 10.0: level_pct := INT_TO_REAL(level_raw) * 100.0 / 1023.0; pump_run := run_cmd AND (level_pct > 10.0). This is clearer and exact. But there is no need to declare VAR if we can use variable? Need local: level_pct : REAL; In ST, can assign. That is fine. But if we include local, code is bigger. Both okay. Since they asked \"PumpDryRun with exactly this interface\" likely output/input must exactly match; internal variables maybe okay. I'd include local for scaling to avoid integer threshold ambiguity. However, if they want only the block, no extra variables? I'll include VAR ... level_pct : REAL; END_VAR. That is acceptable. But maybe exact interface implies no additional VAR? No, local vars are allowed.\n\nNeed be careful with integer division in IEC? If use INT_TO_REAL(level_raw) * 100.0 / 1023.0. Or level_pct := INT_TO_REAL(level_raw) / 1023.0 * 100.0;. Both okay. Use above 10.0. Need maybe if level_raw is negative? Not expected. But could use > 10.0.\n\nNeed code:\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;\nEND_VAR\n\nlevel_pct := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\npump_run := run_cmd AND (level_pct > 10.0);\n\nEND_FUNCTION_BLOCK\n\nNeed ensure code in single ```iecst code block. Answer only code? User says \"Return only the complete FUNCTION_BLOCK in a single ```iecst code block.\" So no extra text.\n\nNeed maybe no comments? They included comments in interface; okay.\n\nLet's produce."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 442,
+      "completion_tokens": 1315,
+      "total_tokens": 1757,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1186
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 442
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

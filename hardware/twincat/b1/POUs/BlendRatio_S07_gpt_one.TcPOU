@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="BlendRatio_S07_gpt_one" Id="{86f85029-cede-5b10-b2ab-373a1c116d66}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK BlendRatio_S07_gpt_one
+VAR_INPUT
+  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  ratio_alarm : BOOL;
+END_VAR
+VAR
+  ratio : REAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF fb_raw = 0 THEN
+  ratio_alarm := TRUE;
+ELSE
+  ratio := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw);
+  ratio_alarm := (ratio < 0.40) OR (ratio > 0.60);
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

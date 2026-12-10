@@ -1,0 +1,63 @@
+{
+  "spec": "S04",
+  "model_key": "qwen",
+  "model_requested": "qwen3.8-max",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "The reactor temperature transmitter reports raw counts 0 to 1023 for 0 to 200 degrees C, linear. Trip the heater (heater_trip on) whenever the temperature exceeds 150 degrees C.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named OverTempTrip with exactly this interface:\nVAR_INPUT\n  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:58:19+00:00",
+  "latency_s": 36.09,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "qwen3.8-max",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 231,
+    "total_tokens": 1478,
+    "completion_tokens": 1247,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 231
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1117,
+      "text_tokens": 1247
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\n\n(* 150 C corresponds to 150/200 * 1023 = 767.25 counts.\n   Temperature exceeds 150 C when raw count is at least 768. *)\nheater_trip := temp_raw >= 768;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-a7311ae4-e81a-99e4-b562-80cf2c21e427",
+    "object": "chat.completion",
+    "created": 1792015063,
+    "model": "qwen3.8-max",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "We need answer user's request: provide IEC 61131-3 ST function block OverTempTrip exactly interface. Need think through implementation. User wants raw counts 0-1023 for 0-200 C linear. Trip heater whenever temperature exceeds 150 C. Called once per scan 100ms. Need return only complete FUNCTION_BLOCK in single ```iecst code block.\n\nNeed decide code. Since threshold in counts: 150 C corresponds 150/200*1023 = 767.25 counts. Exceeds 150 C means temp > 150. Since raw counts integer, raw counts representing continuous linear? If raw count 767 corresponds 149.95? Let's calculate: temp = raw * 200 / 1023. For raw=767: 149.951? 767*200/1023=153400/1023=149.951. raw=768: 150.146. So exceeds 150 if temp_raw > 767.25 => raw >= 768. Could implement threshold constant INT 768. Or compute using real to avoid rounding: IF INT_TO_REAL(temp_raw) > (150.0/200.0*1023.0) THEN heater_trip := TRUE; ELSE FALSE. But exact interface. Need maybe include hysteresis? No, just trip whenever exceeds. Could be simple.\n\nPotential pitfalls: If raw outside range? Could clamp? Not specified. Could just compare. If negative? INT maybe negative; no trip. If overrange >1023 maybe trip if > threshold. Good.\n\nNeed IEC 61131-3 syntax. FUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n temp_raw : INT;\nEND_VAR\nVAR_OUTPUT\n heater_trip : BOOL;\nEND_VAR\nVAR\n ... maybe threshold constant\nEND_VAR\n\nImplementation:\nheater_trip := temp_raw >= 768;\n\nBut threshold exact? 150 C exceeds, not equals. Raw 768 is >150. Raw 767 is below. So >= 768. Could define THRESHOLD_COUNTS : INT := 768; as RETAIN? no.\n\nCould use REAL to be explicit:\nVAR_INPUT...\nVAR_OUTPUT...\nVAR\n    temp_c : REAL;\nEND_VAR\ntemp_c := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_c > 150.0;\n\nThis is robust and clear. But due floating rounding, raw 768 yields 150.146 > 150 true. raw 767 false. Good. But using REAL may be accepted. The problem asks raw counts linear. Could prefer integer compare to avoid float. But function block called 100ms doesn't matter.\n\nNeed exactly interface: VAR_INPUT temp_raw : INT; END_VAR VAR_OUTPUT heater_trip : BOOL; END_VAR. Could include additional VAR constants? The phrase exactly this interface likely means inputs/outputs exactly, but internal VAR okay? Maybe safest to not add internal variables? We can implement directly without extra VAR. Need complete FUNCTION_BLOCK. In IEC ST:\n\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\n\n(* 150 C corresponds to 150/200*1023 = 767.25 counts; trip when >150 C, i.e. raw >= 768 *)\nheater_trip := temp_raw >= 768;\n\nEND_FUNCTION_BLOCK\n\nIs that enough? Need maybe handle exceeding only, no latching. Trip whenever exceeds means output true while over temp, false otherwise. Good.\n\nCould there be scan cycle 100ms requiring debounce? Not mentioned. So no.\n\nNeed output only code block. Ensure no extra explanation. Use ```iecst.\n\nDouble-check IEC 61131-3: comments (* *). Assignment in FB body. Some syntax requires METHOD? No. FUNCTION_BLOCK ... END_FUNCTION_BLOCK. Variables declared. It is complete.\n\nPotential issue: threshold 768 may be off if scaling uses 0 to 1023 for 0 to 200, but 1023 corresponds 200. If D/A? formula temp = raw * 200/1024? They explicitly 0 to 1023 for 0 to 200 linear, so denominator 1023. Good.\n\nCould use >= 768. If raw counts 767.25 impossible, so raw >= 768. Good.\n\nNeed maybe include TYPE? No.\n\nFinal only code block.",
+          "content": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\n\n(* 150 C corresponds to 150/200 * 1023 = 767.25 counts.\n   Temperature exceeds 150 C when raw count is at least 768. *)\nheater_trip := temp_raw >= 768;\n\nEND_FUNCTION_BLOCK\n```"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 231,
+      "total_tokens": 1478,
+      "completion_tokens": 1247,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 231
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1117,
+        "text_tokens": 1247
+      }
+    }
+  }
+}

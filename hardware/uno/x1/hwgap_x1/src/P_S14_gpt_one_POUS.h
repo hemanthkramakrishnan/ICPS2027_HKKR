@@ -1,0 +1,15 @@
+#ifdef  DISABLE_EN_ENO_PARAMETERS
+  #include "iec_std_FB_no_ENENO.h"
+#else
+  #include "iec_std_FB.h"
+#endif
+
+__DECLARE_FB_TYPE(LEVELHYSTERESIS_S14_GPT_ONE,
+  __DECLARE_VAR(BOOL,EN)
+  __DECLARE_VAR(BOOL,ENO)
+  __DECLARE_VAR(INT,LEVEL_RAW)
+  __DECLARE_VAR(BOOL,FILL_VALVE)
+
+
+)
+

@@ -1,0 +1,82 @@
+{
+  "spec": "S14",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION FILL : STRING(STRING_LENGTH)\nVAR_INPUT\n\tC : BYTE;\n\tL : INT;\nEND_VAR\nVAR\n\ti: INT;\n\tsx: STRING(1);\nEND_VAR\n\n(*\nversion 1.1\t17. dec. 2008\nprogrammer \thugo\ntested by\t\ttobias\n\nthe function fill creates a string at length L of characters C.\n\n*)\nSx := CHR_TO_STRING(c);\n(* limit L to maximum 80 characters the length of a standard string *)\nL := LIMIT(0,L,STRING_LENGTH);\n(* create a string of characters to be connected to str *)\nFOR i := 1 TO 8 DO\n\tFILL := CONCAT(FILL,FILL);\n\tIF L.7 THEN FILL := CONCAT(FILL,Sx); END_IF;\n\tL := SHL(L,1);\nEND_FOR;\n\n(* revision histroy\nhm\t29. mar. 2008\trev 1.0\n\toriginal release\n\nhm\t17. dec. 2008\trev 1.1\n\tchanged function chr to chr_to_string\n\n*)\nEND_FUNCTION\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK DRIVER_4C\nVAR_INPUT\n\tIN : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\tTimeout : TIME;\n\tSX : ARRAY[1..7] OF BYTE := 1,3,7,15;\nEND_VAR\nVAR_OUTPUT\n\tSN : INT;\n\tQ0 : BOOL;\n\tQ1 : BOOL;\n\tQ2 : BOOL;\n\tQ3 : BOOL;\nEND_VAR\nVAR\n\toff : TON;\n\tedge: BOOL;\nEND_VAR\n\n(*\nversion 1.0\t23. mar. 2009\nprogrammer \thugo\ntested by\ttobias\n\ndriver_4C is a multi purpose driver.\na rising edge on in switches from S0 state S1 and the next edge to state S2 and so on.\nin state S0 all outputs Q are FALSE.\nThe stet of the Outputs in any state S? is configurable with setup variables.\nThe variables S1..S5 define the states, while the sequence is terminated when a state Variable S? = 0.\nThe lower bits 0..3 of the state vars S? are corresponding to the Outputs Q0..Q3\n\n*)\nIF RST OR off.Q THEN\n\tSN := 0;\nELSIF IN AND NOT edge THEN\n\tSN := SN + 1;\n\tIF SN > 7 OR SX[SN] = 0 THEN SN := 0; END_IF;\nEND_IF;\nedge := in;\nIF SN > 0 THEN\n\tQ0 := SX[SN].0;\n\tQ1 := SX[SN].1;\n\tQ2 := SX[SN].2;\n\tQ3 := SX[SN].3;\nELSE\n\tQ0 := FALSE;\n\tQ1 := FALSE;\n\tQ2 := FALSE;\n\tQ3 := FALSE;\nEND_IF;\n\n(* maximaum timeout *)\nIF timeout > t#0s THEN off(in := SN > 0, PT := Timeout); END_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nFill valve FV-114 keeps tank T-114 between 40% and 60%. The level transmitter reports raw counts 0 to 1023 for 0 to 100%. Open the valve when the level falls below 40%. Close it when the level rises above 60%. Between 40% and 60%, keep the valve in its previous state.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named LevelHysteresis with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:26:11+00:00",
+  "latency_s": 11.46,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 11.46
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 1507,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1196,
+    "output_tokens_details": {
+      "thinking_tokens": 320
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\n(*\n  Fill valve FV-114 two-point (hysteresis) control for tank T-114.\n  - Level transmitter: 0..1023 raw counts = 0..100 %\n  - Level < 40 %  -> open fill valve\n  - Level > 60 %  -> close fill valve\n  - 40..60 %      -> hold previous valve state\n  - Raw value outside 0..1023 is treated as a transmitter fault:\n    the valve is driven closed (fail-safe against overfilling) and\n    normal hysteresis resumes once the signal is valid again.\n  Called once per scan (100 ms).\n*)\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  LEVEL_LOW  : REAL := 40.0;   (* % - open below this level  *)\n  LEVEL_HIGH : REAL := 60.0;   (* % - close above this level *)\nEND_VAR\nVAR\n  level_pct  : REAL;           (* scaled level in percent *)\n  valve_state: BOOL := FALSE;  (* latched valve command, retained between scans *)\n  sensor_ok  : BOOL;\nEND_VAR\n\n(* Validate transmitter signal *)\nsensor_ok := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\nIF sensor_ok THEN\n  (* Linear scaling raw counts -> percent *)\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n  (* Two-point control with hysteresis band *)\n  IF level_pct < LEVEL_LOW THEN\n    valve_state := TRUE;            (* level low  -> open  *)\n  ELSIF level_pct > LEVEL_HIGH THEN\n    valve_state := FALSE;           (* level high -> close *)\n  END_IF;\n  (* within 40..60 % : valve_state unchanged *)\nELSE\n  (* Invalid signal: fail-safe close to prevent overfill *)\n  valve_state := FALSE;\nEND_IF;\n\nfill_valve := valve_state;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg35BycnKoXpzCkJ9HRWg",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS7AoKEAgSGAI4AUIIdGhpbmtpbmcSDHPqyhYWtr/0WAnvzBoM5KITmZl45TBm+mOkIjAdM/zjuVVGI+eO1AO7MJTUoQGOPPwdW9b5MB++APTW5XY16f/CqBW5z79Z48EZn5IqiQodJWYqt0ZWXeU6uwqpyyFbCz48PmF/HaRy3DDCxuyeHf82i+8P2xRsIqvthg88DlDXH4hXn7vOzUN6iJ5mZlZeivnFTsDw3Fb24a13EbqJtpYti8iVEfK9X5NDWD6ZCWhPHd5k9d33+won8TMIYKhOEnJ712VDhM8oK9Xmsbhk0hbopgJagyzUsgJX7vUCkZ7nb2Sj/3e6hKACqp2tlGLxKq6x3pvrzQJvcrqp6/R3zWzbU4pzdA+tNelbMQR01dC6eThYClvLt5o1FdggW/S50AYGgAJ9WZuBeL25Jysvo4rdT9JWEz4w2z22cLKtqz2lVEFOzi7B01U8C2BHM2GzspgBfF9RlkckKssojAxjDCPqQVHYNskvUM2ebU4+PwjkRNPmuD31elBdKAsRt4yvlAVSjdSlmWWU25jQyFPyqzeNnya70elNihzFjwXolmSnXYACei00Skdvy2AjBSuTbFWP6UujyPhXsCdvJHOG9Eq0mVQqNbo0qCXE2gZKgHNUGOTgCybm8N17BKhnWY6doNHzQFBLhjut9c+7l6Nz5IPKKLFxeNWwIySepwhYlbSLd+6DFesQyhGRYAfprEvgNPWaGBkBFV7iLKSlbHYwtGVCEQ3B1n0WxElNOEutKYzekb8oBbrGvUjWqtsTjpqtscAwCtGgPG1tTiCK2Yfax/ZZOJOc3mgn1qrOHF0McA4AyiIMgCYPJcqgJA1jetX5qRj6ZjkIwxRiCRBj0SH2bEUrk8y1xnCjudnjzOEtLsA4GwGFAbp3UUFH7byCMyYRkNwzQ3Z56ClcwYx5Fyaw5q3MbM53izBsbROseOaacVMAka6uf6GqPEvxEVzvXZw//q8pqkN4te+On4DKJxSxtLXQQAiDxrrAuOcgZP+fa3BJTUZJUlENR6sTG8ue39NSDpIT4eO1c0OTxQyIv3NcdD82viGrLlbWeNmvF8/6MsRPlMaC0NGduUVX9te2QbccftNoeFzevdZBlTNLW5BqjzAQOm+xHtamCizi/X7E7nexqseOOIJJM7VQWE2lo7wvDaUc4qIsw97tCxxYcV776zZ/AWyu+pGjdjZPnV245B9a4d3Iu81UqV32yw0Fu+Oki1pd/fENqevhy5ZE/4nmwzqAH9ccyn8BzmHa0DnQsKUnPPQ8JMXxliMNAyWF4ULmldysT0wSmDWdfvRnKCN5mD0hWvkQpzJZN6+e+Q4K74B1sWefD0uUhbL1vKZmBMEj55qT/8sORpALn85Ve4Nb3SuFIFPRyQRmlhHROC6bbZpnmdW199oG+EQWl/xqlPC8qGtvmCDLYZlHwhgt+5pZ+q2do+/lsng3PmQe08NedsqzknjatjWdUTESvt7dJX4CFvHq+5rwvrCdhstZcqqpQBc8za5BFQI+bpO2ZdwnlJiI4CBuwLD1Wc5w2OgnDNTZLujFxNGFRzgqiug5JhJxi9M9qT+PLg2I0dlya5U+s1uiq6NrOi21LC498yfhx4HfBC8uN5fYWDQ6vlUQkqcyQ4/SF1mNkH0u3E92hlyc5c3ZWYZDYYh3bNHkAiw/w1HMmlfNwRonFOI2JQoASjPIHMGQMdVRnU1obM7lazbuhSiSuj2gxRPDaNeDKTfDW/5q8lLhgQVIZ3IVsC5ubv2ra3AkBYfk1EGzklAE6+nGDHA67NPiWM21XRsk3o3eP6ZyVH96ipLt1WglXfwrEifR3ckgZitgbyQXjxgB"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\n(*\n  Fill valve FV-114 two-point (hysteresis) control for tank T-114.\n  - Level transmitter: 0..1023 raw counts = 0..100 %\n  - Level < 40 %  -> open fill valve\n  - Level > 60 %  -> close fill valve\n  - 40..60 %      -> hold previous valve state\n  - Raw value outside 0..1023 is treated as a transmitter fault:\n    the valve is driven closed (fail-safe against overfilling) and\n    normal hysteresis resumes once the signal is valid again.\n  Called once per scan (100 ms).\n*)\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN    : INT  := 0;\n  RAW_MAX    : INT  := 1023;\n  LEVEL_LOW  : REAL := 40.0;   (* % - open below this level  *)\n  LEVEL_HIGH : REAL := 60.0;   (* % - close above this level *)\nEND_VAR\nVAR\n  level_pct  : REAL;           (* scaled level in percent *)\n  valve_state: BOOL := FALSE;  (* latched valve command, retained between scans *)\n  sensor_ok  : BOOL;\nEND_VAR\n\n(* Validate transmitter signal *)\nsensor_ok := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\nIF sensor_ok THEN\n  (* Linear scaling raw counts -> percent *)\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\n\n  (* Two-point control with hysteresis band *)\n  IF level_pct < LEVEL_LOW THEN\n    valve_state := TRUE;            (* level low  -> open  *)\n  ELSIF level_pct > LEVEL_HIGH THEN\n    valve_state := FALSE;           (* level high -> close *)\n  END_IF;\n  (* within 40..60 % : valve_state unchanged *)\nELSE\n  (* Invalid signal: fail-safe close to prevent overfill *)\n  valve_state := FALSE;\nEND_IF;\n\nfill_valve := valve_state;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 1507,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1196,
+      "output_tokens_details": {
+        "thinking_tokens": 320
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

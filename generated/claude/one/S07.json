@@ -1,0 +1,73 @@
+{
+  "spec": "S07",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nTwo feed flows, FA and FB, are measured as raw counts 0 to 1023. The blend ratio FA divided by FB must stay between 0.40 and 0.60. Raise the ratio alarm when the ratio is outside that band. If FB is zero the ratio cannot be computed, so raise the ratio alarm.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named BlendRatio with exactly this interface:\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:33:47+00:00",
+  "latency_s": 11.23,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 641,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1217,
+    "output_tokens_details": {
+      "thinking_tokens": 389
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK BlendRatio\n(* Ratio alarm for blend FA/FB.\n   Assumption: FA and FB share the same linear span with a zero offset\n   (0 counts = 0 flow, 1023 counts = full scale). Under that assumption\n   the scale factor cancels, so FA/FB = fa_raw/fb_raw.\n   The band 0.40 <= FA/FB <= 0.60 is checked with exact integer\n   cross-multiplication. This avoids division by zero and REAL rounding\n   at the band limits:\n     ratio < 0.40  <=>  10*FA < 4*FB\n     ratio > 0.60  <=>  10*FA > 6*FB      (valid because FB > 0)\n   Raw values outside 0..1023 are treated as a signal fault and also\n   raise the alarm, because the ratio would not be trustworthy. *)\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  fa      : DINT;\n  fb      : DINT;\n  sigFault : BOOL;\n  fbZero   : BOOL;\n  ratioLow : BOOL;\n  ratioHigh: BOOL;\nEND_VAR\n\n  fa := INT_TO_DINT(fa_raw);\n  fb := INT_TO_DINT(fb_raw);\n\n  (* Raw signal plausibility *)\n  sigFault := (fa < 0) OR (fa > 1023) OR (fb < 0) OR (fb > 1023);\n\n  (* FB zero: ratio cannot be computed *)\n  fbZero := (fb <= 0);\n\n  IF sigFault OR fbZero THEN\n    ratioLow  := FALSE;\n    ratioHigh := FALSE;\n    ratio_alarm := TRUE;\n  ELSE\n    ratioLow  := (10 * fa) < (4 * fb);   (* FA/FB < 0.40 *)\n    ratioHigh := (10 * fa) > (6 * fb);   (* FA/FB > 0.60 *)\n    ratio_alarm := ratioLow OR ratioHigh;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2r3WUPzsagFjE8aMVzJ",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSkwsKEAgSGAI4AUIIdGhpbmtpbmcSDPG2Ywx6p8U+bX1o5hoMgBGYm2yjg07LFqiNIjBBgrM3lmKlh1jeDk0hsCKTMZGIs2k+Gxmlr6NlhreHFDUhFBgXy7tkfJfvJTw+mgoqsArMOmLvaNUjXIlqGxGxOnMVYAkj7RsVvRyA7yF7YGVWq6NWk8v5eLtU5GHAKOULzAnFxZaLI3VJRgKdyFs/zdBLK5x7rs70e8MZpVV90Hf7EIQ8EtYOIBacbLltMbaSELk+VYPlI3CXnqPoGVYH106ZPy795gaxYcTjUMjSYIzOZaXf6zwGdq2O7pbdVfH0UJns60nw5csBl+gSCouYakJ6WFQQ3HhPQm31OTBEXV2VK4Dz2vrhKLrNeBlmid2aWVcPO1PW34iiKeSMQkNmP2+JLFwSyDmMP80cz4n8B1t5QaiAKt+eeOVkv4mbMELrcerPa/43/Mn1gRJxchknrp6TyvAnKlG5Kmi9qdBgKUN8QjEHk+3iicRlEpp+5kpaccP2XREsQo9cuq3N2P/TSyWNhyV2/zrIs0medr2Rcq8RoKSYHTT/sJbWqAYlvBmbn9b3M3sKNfCyMw8hEXeZD5Ifmfqe4SZr+VywjOuk58+hfvQX4d1rSbDrBD5RaRbnclBguxDmBURCjLm/4MIXXYbekZwRMNBuPa2RB6oO7MO+gy874mVKmtt3XOMUuEN0r1BMgjpKQwsC6tt/hpqKIqndEms0V7fMSSq3j5ADCCGLR75J0a3dQk27jcr5Knk/D5hRXwwVyalLgzP16pBr4eR//jLNytTqVvydksnTN1HXcpoMJG9TF5/KxMaBpkO9ojQY7/kT8c7pjfWJ3Td7wvEfBLuMt58mdz3mt03IhEUKPmk4MM1eGlaTRW0CN4fxfmmvYiefn/yu/Dd4qhHwPcLmbhPpRPQLIHSKFCSMoM6GNVpbGjim8fvws400c6xr24j2lGdm6jDwmMhvvM8ArdQKSShybpID3h5giEJIfS9ZDTrREQEJAS014NpCZU+7+mbBAwgCGYuCRuGWNh2gzcbgCOK5y6ja7hi73FRA3PGK9rsefA0qQFj9g8ORPCoDcVuBHskO/Xzg8OI+70UnzFF6TyFyEd15eV3PLYsbLiy1TpIS1ItwDE4H/5+Hcxo/7tX/CGxclFk5+3GY/B0V6LvegWi3Ggbuc17l0G+eMoBy0ODHTAr1jFChKcKevnM6Gdkp2p7sqtuBTSpgKPGGZ3FAeUxdZL82YY3K0aE3x/Ab/0qgnDTBSFb8pj2a3fvhUbCbUGlWbH6DzkW0jg8Xp4NweWNQ3GnSvefvgErC+4MSGvwMcGCOqyFfol/MIiGoxBcd6LT09s9D5OGmwn475foE/v+hxMrVIfQxH1MpIzohLfEDsTfEUbFueRiSu1ewkzxb31GWO558ftWHlfN5ReTFhGPD144LratTUqw8Vlj7NUvPGAdi1PJPClQf3koEsnQdkCdtQixY79e6C6vLdnSQWZaah1/xD1fUeI+s9CeVCH6K2Yn/sxyfJZpl/iCtah3vHg4dI97JrruqyxWHqUdkF+ZuLLsNllnPpcvLH6yw47153Z2Uwz9Bn9uEN0Vu9jCXLVfLroLxCEAeJj//o+AYUdLz6cgGnO+s+/3S+RGhhzHs/OZuEXZxhGpHCyx3xJ8cyS22nz+omWCff+NBAojYyUvLbep1e/0gjNNp3f0qayjnKhPvb8lqp/gyI0WwKORJMw/smr3MYulXWN24MjLIw1ye8qrFntlVUzqcy8dREGfguCRkmFO2x2/n/LCpXK/VfdC3S2n2pexu1HB8alATFGErRw3j9x1/SEuSfCt5Yw17FS3H5/ZhedAgdQyD54PCT6XqboLyXIKu962ohh3q2brqoWVnhaBGWsNm9Wjm7RgB"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK BlendRatio\n(* Ratio alarm for blend FA/FB.\n   Assumption: FA and FB share the same linear span with a zero offset\n   (0 counts = 0 flow, 1023 counts = full scale). Under that assumption\n   the scale factor cancels, so FA/FB = fa_raw/fb_raw.\n   The band 0.40 <= FA/FB <= 0.60 is checked with exact integer\n   cross-multiplication. This avoids division by zero and REAL rounding\n   at the band limits:\n     ratio < 0.40  <=>  10*FA < 4*FB\n     ratio > 0.60  <=>  10*FA > 6*FB      (valid because FB > 0)\n   Raw values outside 0..1023 are treated as a signal fault and also\n   raise the alarm, because the ratio would not be trustworthy. *)\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  fa      : DINT;\n  fb      : DINT;\n  sigFault : BOOL;\n  fbZero   : BOOL;\n  ratioLow : BOOL;\n  ratioHigh: BOOL;\nEND_VAR\n\n  fa := INT_TO_DINT(fa_raw);\n  fb := INT_TO_DINT(fb_raw);\n\n  (* Raw signal plausibility *)\n  sigFault := (fa < 0) OR (fa > 1023) OR (fb < 0) OR (fb > 1023);\n\n  (* FB zero: ratio cannot be computed *)\n  fbZero := (fb <= 0);\n\n  IF sigFault OR fbZero THEN\n    ratioLow  := FALSE;\n    ratioHigh := FALSE;\n    ratio_alarm := TRUE;\n  ELSE\n    ratioLow  := (10 * fa) < (4 * fb);   (* FA/FB < 0.40 *)\n    ratioHigh := (10 * fa) > (6 * fb);   (* FA/FB > 0.60 *)\n    ratio_alarm := ratioLow OR ratioHigh;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 641,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1217,
+      "output_tokens_details": {
+        "thinking_tokens": 389
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

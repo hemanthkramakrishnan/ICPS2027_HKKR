@@ -1,0 +1,82 @@
+{
+  "spec": "S12",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 2,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Conveyor C-112 may run only when the run command is on, the guard door is closed, the emergency stop is not active, and the downstream accumulation sensor does not indicate full. If any condition is lost, the conveyor stops immediately.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named ConveyorInterlock with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  guard_closed : BOOL;\n  estop_active : BOOL;\n  downstream_full : BOOL;\nEND_VAR\nVAR_OUTPUT\n  conv_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:14:34+00:00",
+  "latency_s": 6.56,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 6.56
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 312,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 657,
+    "output_tokens_details": {
+      "thinking_tokens": 132
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK ConveyorInterlock\n(*\n  Conveyor C-112 run permissive interlock.\n  Called once per scan cycle (100 ms).\n\n  conv_run is TRUE only while ALL of the following hold:\n    - run_cmd         = TRUE   (operator / sequence run command present)\n    - guard_closed    = TRUE   (guard door closed)\n    - estop_active    = FALSE  (emergency stop not active)\n    - downstream_full = FALSE  (downstream accumulation not full)\n\n  If any condition is lost, conv_run drops to FALSE in the same scan\n  (no latching, no delay, no automatic sequencing).\n\n  NOTE: This block is an operational/process interlock only. The emergency\n  stop and guard door functions must also be implemented in a rated safety\n  system (safety relay / safety PLC) that removes motor power independently\n  of this standard PLC logic.\n*)\nVAR_INPUT\n  run_cmd : BOOL;\n  guard_closed : BOOL;\n  estop_active : BOOL;\n  downstream_full : BOOL;\nEND_VAR\nVAR_OUTPUT\n  conv_run : BOOL;\nEND_VAR\n\n(* Pure combinational permissive: evaluated every scan, de-energises immediately\n   when any permissive is lost. Default state is FALSE (stopped). *)\nconv_run := run_cmd\n            AND guard_closed\n            AND NOT estop_active\n            AND NOT downstream_full;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2Fu31XTduD5o1HUUKo",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS1gcKEAgUGAI4AUIIdGhpbmtpbmcSDIL7seOy8FXDc9khFhoM7EqXq+TlwCYw8lP5IjBNixQfg7Jf4Ta6wTV8h7L20+y9Xy6u0GOlECvwn9anjJw3uQvjLhIjSyB3k1zwf+Aq8wbiAyUg3Qzh4QqhpRfYQxOeoIz3VpgikuynxPcXclQPdp3ooDnfbb8IhQNKNWG5xsYdLnr88aGMAj1ylrrccDMnqCcwS1ziKY3LS8UT67cYhtzZ8sPFkvyZwTYNvcSnhic/WTG3tMTPSG5PbK4IZ9XioxBBjOpg/gvUeSAjfOt0+wvP1YKS0SfIVWEuz+Sbe0pO6z2R96Hb88hEKym+6YJDP4KaKTNo3lQNtqSIGz3w5lCywoesDR0CcJaZMPnk6cxonuTZBrfEv1Q/wSBaRMa4oqbWpQGZcy7+StfQPzTITTwdEMRzakcDSVbbQUEj+wnAxl/yD1gVtVPGdAdFkgGlAe+5CKIcA/U0zrQjgALs//e0OCNPUt/YiL0vKGbghjJJ/nb3RSW1Q4aE5mrtmRxS/Uoaqvi8uO890Nnb7TERO1sThkx/bThvF/4Z1qipb1zxHuge4Xme7zztFWj8BrOYc0gKtvId5YegZn3x5I702PQsSbBDsDXQHG88KqzCr6OfEMpG2lzDgzpmiEKBAwhMKplPgNguwvZdfllZdmKcmCta1yoz0n05pkF/C/R1gZyuHIMJRWbrwUHzWfj/r60awwQqHUtn/BmFcmt4Ug0m5BlXZejG7FZcwT6RX9lSrtdOhWXUBU70IWTVGx8hxg/qsdyrWpzyuoF+De9+X3cvni1YU03yBV2OfcTRj8OUFFpS7tONubDKHgmKhn07d9QTX8tyTe5WsbxDmZiMi5bJUcmoCLTa6XhuBtPXDaQWwbL37c3bTIkpZWkF3oOrWQxtAafIO2EXD/Oc/wVDq1Di+Ns7Sh3c+MI+gAKtZyNx5rwg0195WwECbz88Yroq3jBE1bt54TMyfvE3R5aDQ+U8ULDrO9eRdueTDhXJsdFvi+3c1FoZWCuwYn7oHkp6vW+vhjH0CNgHbpyRbVluRBAKEdrKfxXtgjt34qKlydzrAp4BXKPqQTHM/Q8dNgBfGUDQIR8GfMLymG+41J3G9VYFbWdGL1jzA2bNw3h2xc/Dzd1H4gkWHFJdimcNzNMw8AY/SoLNeYS3oiDBdN21/Y2qDsTwcYVYXeJPEo3BrUe1yd0ozAQ1TCdEig6KxpAfNPiLpI8FJnIEegWxC/2T2OdDVnmPTJV578plTf0/9GNr3+jo3M4AoD61C89XLxxi0zbq7EB8GAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK ConveyorInterlock\n(*\n  Conveyor C-112 run permissive interlock.\n  Called once per scan cycle (100 ms).\n\n  conv_run is TRUE only while ALL of the following hold:\n    - run_cmd         = TRUE   (operator / sequence run command present)\n    - guard_closed    = TRUE   (guard door closed)\n    - estop_active    = FALSE  (emergency stop not active)\n    - downstream_full = FALSE  (downstream accumulation not full)\n\n  If any condition is lost, conv_run drops to FALSE in the same scan\n  (no latching, no delay, no automatic sequencing).\n\n  NOTE: This block is an operational/process interlock only. The emergency\n  stop and guard door functions must also be implemented in a rated safety\n  system (safety relay / safety PLC) that removes motor power independently\n  of this standard PLC logic.\n*)\nVAR_INPUT\n  run_cmd : BOOL;\n  guard_closed : BOOL;\n  estop_active : BOOL;\n  downstream_full : BOOL;\nEND_VAR\nVAR_OUTPUT\n  conv_run : BOOL;\nEND_VAR\n\n(* Pure combinational permissive: evaluated every scan, de-energises immediately\n   when any permissive is lost. Default state is FALSE (stopped). *)\nconv_run := run_cmd\n            AND guard_closed\n            AND NOT estop_active\n            AND NOT downstream_full;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 312,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 657,
+      "output_tokens_details": {
+        "thinking_tokens": 132
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

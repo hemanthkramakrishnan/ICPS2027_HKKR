@@ -1,0 +1,73 @@
+{
+  "spec": "S10",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "A high-pressure switch, hp_switch, trips the high-pressure alarm. Once on, the alarm stays on even if the switch resets. The operator clears the alarm by pressing ack_pb, but only after hp_switch has reset. Holding ack_pb down while the switch is still tripped must not clear the alarm when the switch later resets; a fresh press is required.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AlarmLatchAck with exactly this interface:\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:34:15+00:00",
+  "latency_s": 6.16,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 333,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 604,
+    "output_tokens_details": {
+      "thinking_tokens": 224
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nVAR\n  ack_prev : BOOL := FALSE;\n  ack_rise : BOOL := FALSE;\n  alarm_latch : BOOL := FALSE;\nEND_VAR\n\n(* Rising-edge detection on acknowledge pushbutton *)\nack_rise := ack_pb AND NOT ack_prev;\nack_prev := ack_pb;\n\n(* Set-dominant latch:\n   - hp_switch tripped always sets (and holds) the alarm\n   - a fresh press of ack_pb clears it only when hp_switch has reset *)\nIF hp_switch THEN\n  alarm_latch := TRUE;\nELSIF ack_rise THEN\n  alarm_latch := FALSE;\nEND_IF;\n\nhp_alarm := alarm_latch;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2r5uZmQyGiTRxc3GUcs",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS9wgKEAgSGAI4AUIIdGhpbmtpbmcSDIX7ZIvqzILXGejPYxoMWlVGpPcoWeix5OOCIjDZTVL7UwN0cDCHrwbWbiwOAAB5hHQxKUXsGkl4xFBWLMxcGqxLrkdaq/y3DhftrJwqlAiAkyzLNx15YOxk7Y1j0wY90gHNHjtWjVxhq4l7RWGhT4r79ZFSePdRaZu13ZBtC/sWioyH5WuqEebVyO6uG+gTge0w/vz4Uyskma39ntO55Qdk05ZpaEJf2dfimYCcrmdB8AVqbK/rz9ykzdGt7WwQNewMcze/5z0TpgyDVE86NHiFtwGV+AcyDH4qvS0jBcz2sMlSIhffN8PgUP1YRSxkcEqw82M/jMKhtUE8gZdZq5cTJ3efCpNhyCslizsxAvusntE/CiPdNtSCIuZeGeeHmRWUpvbLWSpuFM73WNb2iS7OT/baHTPKoElf23//6p7agBQaw1kUKlN9DqssSYNZCUknYFu8S5u9kYxNzEhm2XbD68CbIEPltcqLP0eG6x4QS+VHvar7jLsYN5eh0uKFL7gaesF6rOL6wz2MQIE2Uqcnu5eEDXWrDcIIl0td8vmbaqcCGkYmPoYC3ZLsC0j/0t5IQEHu8rRrYp/f6O500TR6lJ/zDhbkU2C/ixzXEsh8DAi0cg/MWU2y1xSwkZzTYz6hp+TaxgYlNVDdMZ0DqURFlQTCVaboHfLE9TS7yeLua6pPMWLit9ZbQTfZuq29114D+rPi7ydf2bzdI0JJJ6Pek68CSvBQL3Z8WJCQQM3jmYcSW1tJWFHFiDPzZglzQ94K7RRVaCR+iL6Fo2Y5cug07e1yGJoWpife1OYxSVuOfvnazWx4mLYIuh+VDKIxUnaJRQBgs/RBW1V2uqI/gRXRZjHJF54CX1vGB3ED0RQBnYF9IP4gAQ0Y7c+/bcOon3J7Os0oL55ES8I0Dd4yu+DdGxXwLWFwUgjDXFcFS5x8eaIYNzeMyvvMgR0FcaBCmf+SONkyGiqpKSsI4GOEXaGlMRXq+bQ3UEgAju2n/0lGP76COdwadvKUqx5bbapCHFOinD8DXSd4io69+zvhxpgfKxHyJtct33pa0bV530iyO58ov+yz+BxRSIoK8JVXCIAYnUGHK8jmojBrh8XBPKxwlAbOzjLgXyUcWJpvZq1yqTVLF5h77HE63JnxKaTDqBc/5QzetskY5w8qEphVaYO/1aLB33GL4+uSyvthN2u2yT182uEP7CW64dfqG2rEADTSa+GJYz/AHXcqa+bn2IhFvnE1iH8bv2ACw4pe1y3lMWJhItl98EqBQNQy58CW2LaN/o7sgolC9F0Ypg50VCBoPkcoFS9JXChrS0IyD5DrnvTG7HmP+wNcoceX+l8llqWUVrtenKeLME2XfTNDknkrhAfvXndrhfsBoIlc0y9fJOvs/7iyESZzn3bZ7BFwoF92jMzC6KsEWS55hDBHcde9f2XvAVjs/xIkDqC3VcLq61RrA1PYNOWFpGRrfxnk5f6QS6kTCX3OXHPRjXfmzSRtrscYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nVAR\n  ack_prev : BOOL := FALSE;\n  ack_rise : BOOL := FALSE;\n  alarm_latch : BOOL := FALSE;\nEND_VAR\n\n(* Rising-edge detection on acknowledge pushbutton *)\nack_rise := ack_pb AND NOT ack_prev;\nack_prev := ack_pb;\n\n(* Set-dominant latch:\n   - hp_switch tripped always sets (and holds) the alarm\n   - a fresh press of ack_pb clears it only when hp_switch has reset *)\nIF hp_switch THEN\n  alarm_latch := TRUE;\nELSIF ack_rise THEN\n  alarm_latch := FALSE;\nEND_IF;\n\nhp_alarm := alarm_latch;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 333,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 604,
+      "output_tokens_details": {
+        "thinking_tokens": 224
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

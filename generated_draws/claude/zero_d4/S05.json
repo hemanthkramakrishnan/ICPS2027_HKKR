@@ -1,0 +1,82 @@
+{
+  "spec": "S05",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Header pressure is measured, and its setpoint is entered by the operator, both as raw counts 0 to 1023 over the same span. Raise the deviation alarm when the measured pressure differs from the setpoint by more than 50 counts in either direction.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PressureDeviation with exactly this interface:\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:29:04+00:00",
+  "latency_s": 5.76,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 5.76
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 332,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 620,
+    "output_tokens_details": {
+      "thinking_tokens": 206
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  DEV_LIMIT : DINT := 50;   (* allowed deviation in raw counts *)\nEND_VAR\nVAR\n  diff : DINT;              (* signed deviation, computed in DINT to avoid INT overflow *)\nEND_VAR\n\n(* Both signals share the same raw span, so they can be compared directly in counts.\n   The subtraction is done in DINT so out-of-range raw values cannot overflow INT. *)\ndiff := INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw);\n\n(* Alarm when |PV - SP| > 50 counts, in either direction *)\ndev_alarm := (diff > DEV_LIMIT) OR (diff < -DEV_LIMIT);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3N5suRMggkeNeiG2WD",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS4QgKEAgUGAI4AUIIdGhpbmtpbmcSDFVpLll8VK18Cp6NBhoMkbOaxX+FF+I835+VIjAWnsf82qe4zkVc+GyQqBL7vxCyqXmc16kSen/lmEr4uQsHA10zJqHVXEd3VwT6pKcq/gfcPaoErKv/dMB4rnB+MJUsq6PzqaYHf/0bo3tgEM/FFRKiaDOe2NJ0onD1lOu39q42ow5jFovWR2iHyGt0u9LXqZ5/sJ0ce9ZQG8LGxV5YJHlgFMxKQ6fsy11kpCqAHwfegIzTqJqCjH9arWm0uSzDHo6WCda3y8+fywBDANPueZ0uOLrhWdh4yOHMir+yitdNURQHovgjXTfQEuxIYIdhbJCudCEZM/lUN/AxvRs1WrZq03xFQUETVP90BgeHt/6vdeDjhDaOvKNtlqUKJUVVAV1GNLaM1itZ83ndhPrPan1JpYU5+D+xyi6GFbFWf1cfnC1aneRU3TPqjo269xZJ3faufXyxExrII++G82Xs0d1sDhsxcLNLAoKtrMiX23wZA0jhiYoZPbglDDMKKYp8hf3uhgT5qWr/iaqZ1hunsW4BIZJVYaTvdSB+SWA5CpKDjLx2/T9qCvj+3G/lz7PTq7/ayVmrffJgtLLuPYt/3fHJDm6ZL8AmYRNbjs8TnJV1+hJyWdABaCbfLftP9vzDyiwhJbhDS4oSAP9OJdTtAFQLzpklmeMmbkxWYoSNVndry+2gT7lojzHI8hS53OY+Aa7nqVKyIfZNI6/alhGCrtX4eVbDlWsakbRtWMM7zyWCjt3m8SGhRQRvsyi/xCkNWgilfr04fALckzo0z3ppdO16dR6TwKzPzx7ggHVwreXzZcEOjfc3aJFsb4qa22zUU0eqrQwpOh5BM2QloBn9Rg7iqRf+khjJ0AecpTS4/dtnvuBczYGg7U0uninQLpHYnpkXuCE8Cdcwuvqib0zYtV9jjdcQwStXKi50ux3i+75k8fu0WTIwLpqGnks/0sy4egAqtP6baQNCGNM/S7+mAFlALRDe3JRoGRKhRU6im7+S7K5mJJmBRJQ5CuNuS0lFdxFZTN6cd3b7wVW6W4r2KomXqEHFQoDruGjc/bXwbm8ivkPYZZp5AA0yOj+Q5LZhXpbNt5gDgUk9tegH+GLFw3fwZH74p9LMJR3iqnWE6yUlsVzN2xqM9xuixY7XDNcYT7jvSt0qb8UNVGJltJv8x6YYZwy5NiXuBoumxx540uEsRcwdQoZEZAqifJ4k5cx5MQlYW4YHQqgofbN0oJrpbzFBYgOPXo24hIg2krPQQfNLwATKwTiniaOJbUN8dIlcziA4FWtRY+bJr7fn2CBxFsf1QXBSqlZSE5Q7f1bRydzoC+YxpeGW1h/vyVo7IHMRooeRPZygyWkadLCQGzcGDNgQfG+E7KyRI2GYt6GQ8U/jjseZyCQ4C5vUdywtyR4ACTjTKaufRhfHco023nvYlxeeEU0CKMCXGb4rnvo4HtcqygvKlnTj2OuvI9TOJhgB"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  DEV_LIMIT : DINT := 50;   (* allowed deviation in raw counts *)\nEND_VAR\nVAR\n  diff : DINT;              (* signed deviation, computed in DINT to avoid INT overflow *)\nEND_VAR\n\n(* Both signals share the same raw span, so they can be compared directly in counts.\n   The subtraction is done in DINT so out-of-range raw values cannot overflow INT. *)\ndiff := INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw);\n\n(* Alarm when |PV - SP| > 50 counts, in either direction *)\ndev_alarm := (diff > DEV_LIMIT) OR (diff < -DEV_LIMIT);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 332,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 620,
+      "output_tokens_details": {
+        "thinking_tokens": 206
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

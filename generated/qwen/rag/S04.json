@@ -1,0 +1,72 @@
+{
+  "spec": "S04",
+  "model_key": "qwen",
+  "model_requested": "qwen3.8-max",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION GEO_TO_DEG : REAL\nVAR_INPUT\n\tD : INT;\n\tM : INT;\n\tSEC : REAL;\nEND_VAR\n\n(*\nversion 1.0\t22. jan. 2009\nprogrammer \thugo\ntested by\t\toscat\n\nthis function converts degrees, minutes seconds to decimal degrees.\n\n*)\nGEO_TO_DEG := INT_TO_REAL(D) + INT_TO_REAL(M) * 0.016666666666667 + sec * 0.00027777777777778;\n\n(* revision histroy\nhm\t22. jan. 2009\trev 1.0\n\toriginal release\n\n*)\nEND_FUNCTION\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION TEMP_NI : REAL\nVAR_INPUT\n\tRes : REAL;\n\tR0 : REAL;\nEND_VAR\n\n(*\nversion 1.5\t10. mar. 2009\nprogrammer \thugo\ntested by\t\ttobias\n\nthis function returns the temperature for a nickel sensor in a range from -60..+180 \u00b0C *)\nTEMP_NI := (SQRT(0.30085225 - 2.66E-3 * (R0 - Res)) - 0.5485) * 751.8796992;\n\nEND_FUNCTION\n```\n\nNow the task:\n\nThe reactor temperature transmitter reports raw counts 0 to 1023 for 0 to 200 degrees C, linear. Trip the heater (heater_trip on) whenever the temperature exceeds 150 degrees C.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named OverTempTrip with exactly this interface:\nVAR_INPUT\n  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:42:53+00:00",
+  "latency_s": 29.39,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 29.39
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "qwen3.8-max",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 603,
+    "total_tokens": 1692,
+    "completion_tokens": 1089,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 603
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 973,
+      "text_tokens": 1089
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\nVAR\n    temp_c : REAL;\nEND_VAR\n\ntemp_c := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_c > 150.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-af8106ea-637d-9e09-9f55-68dda4520cd0",
+    "object": "chat.completion",
+    "created": 1792024944,
+    "model": "qwen3.8-max",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "We need answer user's request: produce IEC 61131-3 Structured Text FUNCTION_BLOCK OverTempTrip with exact interface. Need likely simple scaling and trip when temp exceeds 150 C. Need consider raw counts 0-1023 for 0-200 linear. Called once per scan 100ms but no debounce specified. Could just compute temp real and heater_trip := temp > 150.0. Need output only code block. Need ensure syntax valid IEC 61131-3 ST. Could include VAR local temp. Need exact interface: FUNCTION_BLOCK OverTempTrip VAR_INPUT temp_raw : INT; END_VAR VAR_OUTPUT heater_trip : BOOL; END_VAR. Maybe clamp? If raw beyond range? Not specified. Could convert: temp := INT_TO_REAL(temp_raw) * 200.0 / 1023.0. If temp_raw negative? Could clamp to 0? But exact task maybe simple. Need trip whenever exceeds 150. If raw counts integer threshold: 150C corresponds counts = 150/200*1023 = 767.25, so raw >= 768 exceeds? Let's check: raw 767 gives 149.902? 767*200/1023=149.902? 768=150.1466, so >150. Using real comparison okay. Could implement without local real? heater_trip := INT_TO_REAL(temp_raw) > (150.0 * 1023.0 / 200.0); But easier with temp. Need maybe hysteresis? No. The scan cycle 100ms irrelevant. Need only complete FUNCTION_BLOCK in single ```iecst code block. No explanations. Ensure no references to OSCAT needed.\n\nNeed think about potential edge: raw counts 0 to 1023 for 0 to 200 degrees linear. If using 1024 divisor? Typically ADC 0-1023 represents full scale; 1023 corresponds 200. So divisor 1023. If counts 0-1023 inclusive, yes. If 10-bit ADC often 0-1023 maps 0 to full scale, divisor 1023 for endpoints, or 1024? The wording says raw counts 0 to 1023 for 0 to 200 degrees C, linear. That implies 1023=200. Use 1023. If use 1024, 1023 ~199.8. But likely 1023.\n\nNeed maybe use LIMIT to handle out-of-range? Could do temp := INT_TO_REAL(LIMIT(0, temp_raw, 1023)) * 200.0 / 1023.0; But LIMIT with INT? LIMIT(0, temp_raw, 1023) returns INT? In IEC, LIMIT can be overloaded. But unnecessary. If temp_raw negative, negative temp no trip. If high >1023, may trip. Fine.\n\nNeed exact interface maybe no extra VAR? It's allowed. Could use VAR temp : REAL; END_VAR. Need ensure comments okay. Return only code block. Use `END_FUNCTION_BLOCK`.\n\nPotential issue: Some IEC ST requires `(* ... *)` comments okay. Use real literals `200.0`, `1023.0`, `150.0`.\n\nLet's craft:\n```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\nVAR\n    temp_c : REAL;\nEND_VAR\n\ntemp_c := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_c > 150.0;\n\nEND_FUNCTION_BLOCK\n```\n\nCould use `>=`? Task says exceeds 150, so strictly >. Since raw integer cannot exactly 150 if divisor 1023, no matter. If raw counts threshold maybe 768. Good.\n\nNeed final only code block. Ensure no extra text.",
+          "content": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\nVAR\n    temp_c : REAL;\nEND_VAR\n\ntemp_c := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_c > 150.0;\n\nEND_FUNCTION_BLOCK\n```"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 603,
+      "total_tokens": 1692,
+      "completion_tokens": 1089,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 603
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 973,
+        "text_tokens": 1089
+      }
+    }
+  }
+}

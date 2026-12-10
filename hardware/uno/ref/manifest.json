@@ -1,0 +1,383 @@
+{
+ "batch": "ref",
+ "programs": [
+  {
+   "index": 0,
+   "program": "human/ref/S01",
+   "id": "S01_human_ref",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 1,
+   "program": "human/ref/S02",
+   "id": "S02_human_ref",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2051,
+   "L": 1
+  },
+  {
+   "index": 2,
+   "program": "human/ref/S03",
+   "id": "S03_human_ref",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 3,
+   "program": "human/ref/S04",
+   "id": "S04_human_ref",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1025,
+   "L": 1
+  },
+  {
+   "index": 4,
+   "program": "human/ref/S05",
+   "id": "S05_human_ref",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 5,
+   "program": "human/ref/S06",
+   "id": "S06_human_ref",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 6,
+   "program": "human/ref/S07",
+   "id": "S07_human_ref",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 7,
+   "program": "human/ref/S08",
+   "id": "S08_human_ref",
+   "spec": "S08",
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "scans": 249,
+   "L": 1
+  },
+  {
+   "index": 8,
+   "program": "human/ref/S09",
+   "id": "S09_human_ref",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 9,
+   "program": "human/ref/S10",
+   "id": "S10_human_ref",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 10,
+   "program": "human/ref/S11",
+   "id": "S11_human_ref",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 11,
+   "program": "human/ref/S12",
+   "id": "S12_human_ref",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 12,
+   "program": "human/ref/S13",
+   "id": "S13_human_ref",
+   "spec": "S13",
+   "inputs": [
+    [
+     "left_pb",
+     "BOOL"
+    ],
+    [
+     "right_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "press_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 240,
+   "L": 12
+  },
+  {
+   "index": 13,
+   "program": "human/ref/S14",
+   "id": "S14_human_ref",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 14,
+   "program": "human/ref/S15",
+   "id": "S15_human_ref",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 15,
+   "program": "human/v1/S01",
+   "id": "S01_human_v1",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  }
+ ],
+ "flash_bytes_programs": 8612,
+ "ram_bytes_programs": 524
+}

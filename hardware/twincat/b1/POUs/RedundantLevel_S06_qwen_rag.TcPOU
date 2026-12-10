@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="RedundantLevel_S06_qwen_rag" Id="{d9c1f04d-e113-5efa-ae2f-c7b6650f778a}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK RedundantLevel_S06_qwen_rag
+VAR_INPUT
+  a_raw : INT;
+  b_raw : INT;
+END_VAR
+VAR_OUTPUT
+  high_alarm : BOOL;
+  disagree_alarm : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[high_alarm := ((INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) * 0.5) >= (0.90 * 1023.0);
+disagree_alarm := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) > (0.05 * 1023.0);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

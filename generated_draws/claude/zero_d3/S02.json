@@ -1,0 +1,82 @@
+{
+  "spec": "S02",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 3,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Pump P-102 draws from tank T-102. The level transmitter reports raw counts 0 to 1023 for 0 to 100% level. The pump may run only while the operator run command is on and the tank level is above 10%. If the level falls to 10% or below, the pump must stop.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpDryRun with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:22:12+00:00",
+  "latency_s": 9.21,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 9.21
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 319,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1026,
+    "output_tokens_details": {
+      "thinking_tokens": 273
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpDryRun\n(* Pump P-102 dry-run protection for tank T-102.\n   Level transmitter: 0..1023 raw counts = 0..100 % level (linear).\n   The pump may run only while run_cmd is TRUE and level > 10 %.\n   At 10 % or below the pump stops.\n   Fail-safe: a raw value outside 0..1023 is treated as an invalid\n   signal and the pump is stopped.\n   Called once per scan (100 ms). *)\n\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\n\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\n\nVAR CONSTANT\n  RAW_MIN        : INT  := 0;\n  RAW_MAX        : INT  := 1023;\n  LEVEL_LOW_PCT  : REAL := 10.0;   (* dry-run trip limit, % *)\nEND_VAR\n\nVAR\n  level_pct    : REAL;   (* scaled level, % *)\n  signal_valid : BOOL;   (* raw value within transmitter span *)\nEND_VAR\n\n(* --- Signal validation --- *)\nsignal_valid := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n(* --- Scaling (REAL math avoids INT overflow of raw*100) --- *)\nIF signal_valid THEN\n  level_pct := (INT_TO_REAL(level_raw - RAW_MIN) * 100.0)\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\nELSE\n  level_pct := 0.0;   (* treat invalid signal as empty tank *)\nEND_IF;\n\n(* --- Permissive logic ---\n   Run only with operator command AND valid signal AND level strictly\n   above 10 %. Level <= 10 % (or invalid signal) forces the pump off. *)\npump_run := run_cmd\n            AND signal_valid\n            AND (level_pct > LEVEL_LOW_PCT);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2qRKqR6o5K3xfkYfkt",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS3wkKEAgUGAI4AUIIdGhpbmtpbmcSDF3CkMijHQHcblo5jBoMoiYv3ub0hE4kiCw1IjCIVnBxGRPuXdYqNSdkeqNkhoHOwDUnqc/rhaiXKLcOr3LXhqtaA29R2nGcHSSB02Aq/AjImLMhAykcz7fD5+8I8IAjsxCx4+JIGQZc9YJagb/MCcZgazH0nkXUV4iB1/j7YCZym2U3orlcnxvq/2kFee5SUdBSNeiGtkTsAmrTbRUmHxMl7dcwTiWncGosFKrd5/ZbT4odYN4drGF/FREu271vlUxZ9+52tHGB6ka5w9uisLLsZv1gBqfVP9UWz0nokRZ97eD02tdZANEPeevHGUAmXc9htzMwm+S1NOl6p0GRhVCFedBQbSJABZZOV9F9Ua60XojwQVU7cWnl347ueB4A0Wrq21xu6TSHgqj1qd96yNjM9+Bi8YE/lgvnblUI9Kezz8HKazhxGWcqQHZixdwW8sgbhq9RNy6JoP536NBzvXnDrZ8Xk3SUhYHNpws504Ghnpd9wxHWp/+Enca8P7+nzgGMD3PfHJtdSovr2+bfMogTxGi/GsLXkRzVZo1PRKgVlKBhoXP3/ZBm38HUbE9HbERfrV/VgL7zrcLHnhL5r/CnyNZ7ikyhKca7nQLM/+/UM34agxj0U9FrimqwzH11gBTIhfaYr5iprSop5XgDlKtcjEoghUK03DApb0lNlsLxtiX1Krgbvofb13DrQVcRkI+qDc+tibIYHD7HfjX/T+/ylh6BZIgwCHrqBAfup3JwA+BSXpUd2PeiD3ZxP+OS6c9subjLvrcK0/4RmvS1OasnfN5VimJeHliKpJmZ2LNn0cyq6oBZNP5pkPQumk0tZD1olPCDxxQFSQrgLVgqNO2MU+qk0jALF4AB1sbJCNBFQgncFuAgsdXqvBf7wFAXrMWCwfbWAEsCTqgrpn40jAr8PBJgPooLy1jppAAVuoryjQM94JC/7e+hqA5YnglVCECEya7Qkcu6Jfm2r8Lf231YVawViA7gO7+Cj1RMTHAkHG3Q4Lx7VjXlgRnsfN6XkoscjeFoL+oxVInQCIO95z/bbQCeQd+ECowOYcJjlXgyXOLAOow4Jn25quO2aZCcf6+4/F6Nwgw+hhUP/1EcA964qZvrXxZjDCZxNqBaVcsGhvyEBRNVPJlSXRGZ7KVdhdNZtbNlweea4jS8AU2qQ9MVxNsw2NQtHjiTJwdUX+C4coUwEFEBGnsOnB4GE4Xi9BwVgA2tPZADU5bXpYRRtKCODScYm/ZJkHVhxIoJlegZvH8emA7slfTEWOu9XnBgdilWbfUNXlM5dIOkLBPCJnxFENIm74fHl0+JWN0kyPg17GKOTJAvbOkbHR+jV/rPUb2RlhRFUPMFpZC7xEFtI3Qr7k02qc5TgT984peivPWT4nVx2sG+myMxviE8Ovwy/NiLwBge/s/zkM+s8b1uNOC6dHUySyKs98npdY/UhjQITAfyTrbsWkRJCcExAcuW+WpgZVO6GQIQ+dYvm+CS+vfIvcIzHn3F1NSs+WFjpUW24V2sPaQzkzhAKlnZgTW3gWcLaEQeP4Xu1JF0oWX0ACE/0UPgAg1rdmlhPik+A0OuSj361uJZHWf2y4+tNDhosnP/SThEBMtu4aq9stPw9OLkPiKeKCdE5Yh7/xgB"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpDryRun\n(* Pump P-102 dry-run protection for tank T-102.\n   Level transmitter: 0..1023 raw counts = 0..100 % level (linear).\n   The pump may run only while run_cmd is TRUE and level > 10 %.\n   At 10 % or below the pump stops.\n   Fail-safe: a raw value outside 0..1023 is treated as an invalid\n   signal and the pump is stopped.\n   Called once per scan (100 ms). *)\n\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\n\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\n\nVAR CONSTANT\n  RAW_MIN        : INT  := 0;\n  RAW_MAX        : INT  := 1023;\n  LEVEL_LOW_PCT  : REAL := 10.0;   (* dry-run trip limit, % *)\nEND_VAR\n\nVAR\n  level_pct    : REAL;   (* scaled level, % *)\n  signal_valid : BOOL;   (* raw value within transmitter span *)\nEND_VAR\n\n(* --- Signal validation --- *)\nsignal_valid := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n(* --- Scaling (REAL math avoids INT overflow of raw*100) --- *)\nIF signal_valid THEN\n  level_pct := (INT_TO_REAL(level_raw - RAW_MIN) * 100.0)\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\nELSE\n  level_pct := 0.0;   (* treat invalid signal as empty tank *)\nEND_IF;\n\n(* --- Permissive logic ---\n   Run only with operator command AND valid signal AND level strictly\n   above 10 %. Level <= 10 % (or invalid signal) forces the pump off. *)\npump_run := run_cmd\n            AND signal_valid\n            AND (level_pct > LEVEL_LOW_PCT);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 319,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1026,
+      "output_tokens_details": {
+        "thinking_tokens": 273
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

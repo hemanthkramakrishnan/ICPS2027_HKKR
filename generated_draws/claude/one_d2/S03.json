@@ -1,0 +1,82 @@
+{
+  "spec": "S03",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "draw": 2,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nA flowmeter on the fill line reports the volume added during each scan as a raw count from 0 to 1023 units. Accumulate the total volume added since the last reset. When the total reaches 50,000 units, turn batch_done on. The reset input clears the total and turns batch_done off.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named FlowTotalizer with exactly this interface:\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:11:20+00:00",
+  "latency_s": 6.29,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 6.29
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 599,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 691,
+    "output_tokens_details": {
+      "thinking_tokens": 162
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK FlowTotalizer\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nVAR\n  total     : DINT := 0;      (* DINT: 50,000 exceeds the INT range *)\n  increment : DINT;\nEND_VAR\nVAR CONSTANT\n  BATCH_LIMIT : DINT := 50000;\n  RAW_MAX     : DINT := 1023;\nEND_VAR\n\n  IF reset THEN\n    (* Reset has priority: clear the total and the batch flag *)\n    total := 0;\n    batch_done := FALSE;\n  ELSE\n    (* Clamp the raw input to the valid range 0..1023 *)\n    increment := INT_TO_DINT(flow_raw);\n    IF increment < 0 THEN\n      increment := 0;\n    ELSIF increment > RAW_MAX THEN\n      increment := RAW_MAX;\n    END_IF;\n\n    (* Accumulate, saturating well below DINT overflow *)\n    IF total <= (DINT#2000000000 - increment) THEN\n      total := total + increment;\n    END_IF;\n\n    (* Latch batch_done once the target is reached *)\n    IF total >= BATCH_LIMIT THEN\n      batch_done := TRUE;\n    END_IF;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ21bBqEpbek6RdBCTEX",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSzgcKEAgUGAI4AUIIdGhpbmtpbmcSDHmpA9w3Iqu9LZ1TbxoMjAzbFbAerfJiBGGTIjDJvfQfmn1ZkwfUDMS3RnoubtyzHiY94Q8kdraHdgqPFMBdIH/cL+PRWIM+y3/yw9Yq6waBn3RMCenWldBUHUc5SVCW7yRN0riQHKlRs7UHpi/giXevyMg56AY68sUbhAzOe41UsvyTLLkChDTNfZbLRKXcgifAtaglACG4uWzAHpcCaUI75YGCJ8UYy9LiRZYIHY0u6v3n6kDnlT63om2FjIVrQ0lCj1snIkeUhPj/TVq/v0/JeaRC6P6Z8hw4bGVKy8brF+oXA1RLTwYeRE0lxtbEKVUkuIAbsifBjJHSg445iV28YklR4F7PDY099v8v1Zu3QaJEi8he/nQxves8AgGGUP0JKcHFC/vlaK2kS2ohPui1oxB+KBGVB4pG2cjYZb4y37771WleU9qskPhFi8ee1ZxCo4TiWErKSlwaCH/GospVu3lZMlVj6JZ5MepDTVJY2J+HjOYhNbOTSxP/RQDaHDP9lvAqcFMCwp9cQpmMjBd3Oy7nRdv7tvsbX6gJvttWatMnnfsSdZ8w1SMvM0QzrvL6Hlj7KRgKRPlhbJ9mgUJuFBoFRvW5ZKQuTLtDjSC+nezfOzaOJ9gN2WqqvVzogwqVdq/9ROu73jg1eYIZSdeM4iKdbsHlzPUmT/GPdJcT0dJ0VZH4m5AmweShAnfros2IVfLvYSQlBWfPPV0LI63iZjN7phjchn315DXL0a+xgi53CAiNhgi3Sxb57hGoR8OwFtmtfghgGU5dzaolZtSAe24x+59gfmBlwGvGXWmDrxWmhGmLTgd1z3hTDOvdfbpuW3LboPtGASfDEeh1zuQUM8mcHGub3PQ7GzMR/WnxdzInLD033I99FKpptB63uja95mdj1dUptIQDk/5frnOECbQ1WA4B8i+XlHTXoLewfu/e+JlUyuGVAPXarzW5QjtZnHOZ8A8YdB6fTfOfsDwUQuyv45r6hTO6khqFwdKQQF4XAjNiSjR5E8kZ5k8x6Uezmwow8Ym7/p3BkizDFg0kieVj828vG9Iuy5B+FOAt+VBtG8JvuQYU5Rvfapk2jLGjCJRqyTQsSpzytmxvQ3lcY52O8oPisPTjdIjQHYkE5KqrAkowdLqg+nnO8o3I8/YYQgmU+x9QvqR7BC/XdYoqBkaJXTYF7t8ZdK9pdI160McZ7SFUOLB/zZ1e6m1bPHgEKZiJvDVTSs3r+cyEgvNHsYj6zgMFgziRgA7pdm5Hi/AXC+taK0on/xgB"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK FlowTotalizer\nVAR_INPUT\n  flow_raw : INT;  (* raw counts 0-1023 units per scan *)\n  reset : BOOL;\nEND_VAR\nVAR_OUTPUT\n  batch_done : BOOL;\nEND_VAR\nVAR\n  total     : DINT := 0;      (* DINT: 50,000 exceeds the INT range *)\n  increment : DINT;\nEND_VAR\nVAR CONSTANT\n  BATCH_LIMIT : DINT := 50000;\n  RAW_MAX     : DINT := 1023;\nEND_VAR\n\n  IF reset THEN\n    (* Reset has priority: clear the total and the batch flag *)\n    total := 0;\n    batch_done := FALSE;\n  ELSE\n    (* Clamp the raw input to the valid range 0..1023 *)\n    increment := INT_TO_DINT(flow_raw);\n    IF increment < 0 THEN\n      increment := 0;\n    ELSIF increment > RAW_MAX THEN\n      increment := RAW_MAX;\n    END_IF;\n\n    (* Accumulate, saturating well below DINT overflow *)\n    IF total <= (DINT#2000000000 - increment) THEN\n      total := total + increment;\n    END_IF;\n\n    (* Latch batch_done once the target is reached *)\n    IF total >= BATCH_LIMIT THEN\n      batch_done := TRUE;\n    END_IF;\n  END_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 599,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 691,
+      "output_tokens_details": {
+        "thinking_tokens": 162
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

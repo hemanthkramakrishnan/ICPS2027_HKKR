@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="OverTempTrip_S04_human_ref" Id="{e23643c4-ab3d-54b4-8e8b-d12f4c149b91}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK OverTempTrip_S04_human_ref
+VAR_INPUT
+  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)
+END_VAR
+VAR_OUTPUT
+  heater_trip : BOOL;
+END_VAR
+VAR CONSTANT
+  raw_min : INT := 0;
+  raw_max : INT := 1023;
+  engg_min : REAL := 0.0;
+  engg_max : REAL := 200.0;
+  trip_temp : REAL := 150.0;
+END_VAR
+VAR
+  temp_degC : REAL;
+  signal_bad : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[signal_bad := (temp_raw < raw_min) OR (temp_raw > RAW_MAX);
+temp_degC := (INT_TO_REAL(temp_raw - raw_min) / INT_TO_REAL(raw_max - raw_min)) * (engg_max - engg_min) + engg_min;
+heater_trip := signal_bad OR temp_degC > trip_temp;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

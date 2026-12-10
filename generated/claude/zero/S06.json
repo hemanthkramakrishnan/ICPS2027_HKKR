@@ -1,0 +1,73 @@
+{
+  "spec": "S06",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Two level transmitters, LT-A and LT-B, measure the same tank, each reporting raw counts 0 to 1023 for 0 to 100%. Use the average of the two as the tank level. Raise the high alarm when the average level is at or above 90%. Raise the disagreement alarm when the two readings differ by more than 5% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named RedundantLevel with exactly this interface:\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:33:15+00:00",
+  "latency_s": 11.28,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 376,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1177,
+    "output_tokens_details": {
+      "thinking_tokens": 399
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  a_d     : DINT;   (* LT-A counts, widened to avoid overflow *)\n  b_d     : DINT;   (* LT-B counts, widened to avoid overflow *)\n  sum_d   : DINT;   (* a + b *)\n  diff_d  : DINT;   (* |a - b| *)\nEND_VAR\nVAR CONSTANT\n  FULL_SCALE   : DINT := 1023;  (* counts at 100 % *)\n  HIGH_PCT     : DINT := 90;    (* high alarm threshold, % *)\n  DISAGREE_PCT : DINT := 5;     (* disagreement limit, % of full scale *)\nEND_VAR\n\n(* Widen inputs to DINT so intermediate products cannot overflow *)\na_d := INT_TO_DINT(a_raw);\nb_d := INT_TO_DINT(b_raw);\n\nsum_d := a_d + b_d;\n\ndiff_d := a_d - b_d;\nIF diff_d < 0 THEN\n  diff_d := -diff_d;\nEND_IF;\n\n(* High alarm: average level >= 90 %\n   avg% = ((a+b)/2) * 100 / 1023 >= 90\n   <=> (a+b) * 100 >= 90 * 2 * 1023\n   Exact integer arithmetic, no floating-point boundary error. *)\nhigh_alarm := (sum_d * 100) >= (HIGH_PCT * 2 * FULL_SCALE);\n\n(* Disagreement alarm: |A% - B%| > 5 % of full scale\n   |a-b| * 100 / 1023 > 5\n   <=> |a-b| * 100 > 5 * 1023 *)\ndisagree_alarm := (diff_d * 100) > (DISAGREE_PCT * FULL_SCALE);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2r16EKv7FP7bb2UGbm8",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSqgsKEAgSGAI4AUIIdGhpbmtpbmcSDGPz2Yo6hFMEdlrHHhoMiHfKMTvlxYRoZnQDIjA3FM7LHtlIh5U0pFLwMnalXDUnfdq1MG5XS6+BZWa4TYzEHmZ2DViYd5NcgTFXOn8qxwrNlqEcn3r4AANkkSRxJoVCuy6+f3EAVZevKhB5FZs6o5oUcDGePr7YzFyN/k6JhR31qZFIRqyOEsFxbyHSjB2VpioFzpn0eXyhXnid8K2TJNwrPsy84Bwpc+girBf1UVYOR4WFcpfvypPdhTfeJCRyq1BSlBm0TCKm+BlKdLVwTPTl9qItj4C5wdXm90AE/EDim14wHrA0KQp+bpqJX9MiBLNKp0K+b5iXcsj3uIG4l6y534CvwPKWQi6REI3/BzDqO5DGRCaDs3zFuO7hLphtwdyjTTGaXxWDw0acJ99DTuJTUBry1Ih7XgBoEvJMmZtJP3VQ+WpPYb43cgP+hKCbRoKQsfVpMdhWK7S+oclPl2ToAc1WfCuVbHNE+BKtqeAR/EVw0+5iFE6zyrDtiESXFjfp8v8EccISzTua+6zig3qRQsbi0ACcReTe1riKcCm0g32+naUb7iD6thg11p04iYpLpRyR9fJbr82E4OoziGE4uY7V2SBNyZAksbjZBgBO4EjZc3H7ts47U9nuZl8RI9ylebtvs90HX56BHclzGSfqb/FEbbmovNn68v20xME4U7Gwlx+I6qoyziGCRjJbtRGmUdTF0Uej3o5HwZEamcLpwPubG026OqsFYYCfJMJ8HNvJ6z0PLRkmufijLyU0VqZGGc6hg5DVU+3DgkDVd2Ex4MBbX7ewiRdSv2GdkHK42AJXxzuu7nScZmG2uyBqwSW1c6FS48+zY7IYpK1RK+wrmAUpAZQC2LSU7OGuu/Ippg3AcRMoxwotzB/5oO6oeQUua8HneS/4GKgUQ6UZeht9TlfVlNkxESwub2isV7N3j0ym5yicaudGqM1w/7pVS+jaorAJEKiZmD/ec9fgFkQU78JaRS8wuwUfY87TJrHR/yNtHQTKNCX7fFwGG9JbSaqOhaOrIHVZWm1gGhVVMU0jBYgWXCJ4AJKMjbLKX6vlfAmLIA6TFbgRNNjTbHS5wgqRFtwWThfmJvqypPNE1cjqJjrTEfbnd+gx06mKoLW6Nlsp4G5ZvJmUJpjky/Nlmrt4Rp5VJaJj9+27x+n3CYuFTJh9hR3P5kSRHg5kM+65CSkZKanJPpwd4ZZaqUlXzDAatMyOj1xoIxDU81HYDdymLiMROwijPYDxSBq60mlD3mEMyoBFgli9oXhYkWmid74GPczxezobocRNxIXSnfsOqiUSBew3OvziS6VDgvDTtJUi0zaUid1dkWylznDgM151zbYxG0yJ78DtCR8mp4yhhl3DstxYLFIhjwTuuyrTJHc3a8c6sXipSXwIhkOzVYdn38YqOCHRaIZO5egGLQW1vbhIDmQ/++CrS3mfwcRU81tTJ6hHS9XAENOuGaGL60QyAC8bWVJg+bsXDbCg10Ss1JQvelrnaASEExHXPe7qhxZ84vkXizamQ5KobEruL4fDp3v+9K33gqD7X7Cl/CcnV+YtRWsDiTb4XwJWA1YvWeBb2Ec44ZN6KT4HFnBkCfDx8e8PYOt4ahObu6YEgc++49Q4kQTX0jhVqukViXTgFDqT+ZyIPqTUsVUo5xIxfIiOpwvu98I5tx4ZEmYl1H0HmGQ1l1mpypvsQ/J3ayZKSnqjkhon6bg6l+PVvP5dWANmeIRys9nHDz8wNd3TlWKj7+GV+KISJEq9tQwLuzkhG0OomFsTBhOIjJS44I//Mjs1Vy+rUUDyhd/61q9j7WPBcB73PmO3yHvALrBCgsk+87mFd+o7+tZfJzmrjVw3UDwrg+kuWk0NVjuh9gRyGpEOF3xNXYSH6pN2sPlAhovSRg/H+AU1GAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  a_d     : DINT;   (* LT-A counts, widened to avoid overflow *)\n  b_d     : DINT;   (* LT-B counts, widened to avoid overflow *)\n  sum_d   : DINT;   (* a + b *)\n  diff_d  : DINT;   (* |a - b| *)\nEND_VAR\nVAR CONSTANT\n  FULL_SCALE   : DINT := 1023;  (* counts at 100 % *)\n  HIGH_PCT     : DINT := 90;    (* high alarm threshold, % *)\n  DISAGREE_PCT : DINT := 5;     (* disagreement limit, % of full scale *)\nEND_VAR\n\n(* Widen inputs to DINT so intermediate products cannot overflow *)\na_d := INT_TO_DINT(a_raw);\nb_d := INT_TO_DINT(b_raw);\n\nsum_d := a_d + b_d;\n\ndiff_d := a_d - b_d;\nIF diff_d < 0 THEN\n  diff_d := -diff_d;\nEND_IF;\n\n(* High alarm: average level >= 90 %\n   avg% = ((a+b)/2) * 100 / 1023 >= 90\n   <=> (a+b) * 100 >= 90 * 2 * 1023\n   Exact integer arithmetic, no floating-point boundary error. *)\nhigh_alarm := (sum_d * 100) >= (HIGH_PCT * 2 * FULL_SCALE);\n\n(* Disagreement alarm: |A% - B%| > 5 % of full scale\n   |a-b| * 100 / 1023 > 5\n   <=> |a-b| * 100 > 5 * 1023 *)\ndisagree_alarm := (diff_d * 100) > (DISAGREE_PCT * FULL_SCALE);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 376,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1177,
+      "output_tokens_details": {
+        "thinking_tokens": 399
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

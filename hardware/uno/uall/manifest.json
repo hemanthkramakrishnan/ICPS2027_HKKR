@@ -1,0 +1,1583 @@
+{
+ "batch": "uall",
+ "programs": [
+  {
+   "index": 0,
+   "program": "gpt/zero/S01",
+   "id": "S01_gpt_zero",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 1,
+   "program": "claude/one/S02",
+   "id": "S02_claude_one",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2049,
+   "L": 1
+  },
+  {
+   "index": 2,
+   "program": "claude/rag/S02",
+   "id": "S02_claude_rag",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2049,
+   "L": 1
+  },
+  {
+   "index": 3,
+   "program": "gpt/rag/S02",
+   "id": "S02_gpt_rag",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2048,
+   "L": 1
+  },
+  {
+   "index": 4,
+   "program": "claude/one/S03",
+   "id": "S03_claude_one",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 5,
+   "program": "claude/rag/S03",
+   "id": "S03_claude_rag",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 6,
+   "program": "claude/zero/S03",
+   "id": "S03_claude_zero",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 7,
+   "program": "deepseek/one/S03",
+   "id": "S03_deepseek_one",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 8,
+   "program": "deepseek/rag/S03",
+   "id": "S03_deepseek_rag",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 9,
+   "program": "gpt/one/S03",
+   "id": "S03_gpt_one",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1000,
+   "L": 50
+  },
+  {
+   "index": 10,
+   "program": "qwen/one/S03",
+   "id": "S03_qwen_one",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 11,
+   "program": "qwen/rag/S03",
+   "id": "S03_qwen_rag",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 12,
+   "program": "qwen/zero/S03",
+   "id": "S03_qwen_zero",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1050,
+   "L": 50
+  },
+  {
+   "index": 13,
+   "program": "claude/one/S04",
+   "id": "S04_claude_one",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1025,
+   "L": 1
+  },
+  {
+   "index": 14,
+   "program": "claude/rag/S04",
+   "id": "S04_claude_rag",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1025,
+   "L": 1
+  },
+  {
+   "index": 15,
+   "program": "claude/zero/S04",
+   "id": "S04_claude_zero",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1025,
+   "L": 1
+  },
+  {
+   "index": 16,
+   "program": "deepseek/one/S04",
+   "id": "S04_deepseek_one",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 17,
+   "program": "claude/one/S05",
+   "id": "S05_claude_one",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 18,
+   "program": "claude/rag/S05",
+   "id": "S05_claude_rag",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 19,
+   "program": "deepseek/one/S05",
+   "id": "S05_deepseek_one",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 20,
+   "program": "deepseek/rag/S05",
+   "id": "S05_deepseek_rag",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 21,
+   "program": "deepseek/zero/S05",
+   "id": "S05_deepseek_zero",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 22,
+   "program": "gpt/one/S05",
+   "id": "S05_gpt_one",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 23,
+   "program": "gpt/zero/S05",
+   "id": "S05_gpt_zero",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 24,
+   "program": "qwen/one/S05",
+   "id": "S05_qwen_one",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 25,
+   "program": "qwen/zero/S05",
+   "id": "S05_qwen_zero",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 26,
+   "program": "deepseek/one/S06",
+   "id": "S06_deepseek_one",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 27,
+   "program": "qwen/rag/S06",
+   "id": "S06_qwen_rag",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 28,
+   "program": "claude/one/S07",
+   "id": "S07_claude_one",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 29,
+   "program": "claude/rag/S07",
+   "id": "S07_claude_rag",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 30,
+   "program": "claude/zero/S07",
+   "id": "S07_claude_zero",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 31,
+   "program": "deepseek/one/S07",
+   "id": "S07_deepseek_one",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 32,
+   "program": "deepseek/rag/S07",
+   "id": "S07_deepseek_rag",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 33,
+   "program": "gpt/one/S07",
+   "id": "S07_gpt_one",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 34,
+   "program": "gpt/rag/S07",
+   "id": "S07_gpt_rag",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1626,
+   "L": 1
+  },
+  {
+   "index": 35,
+   "program": "gpt/zero/S07",
+   "id": "S07_gpt_zero",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 36,
+   "program": "qwen/zero/S07",
+   "id": "S07_qwen_zero",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 37,
+   "program": "deepseek/one/S08",
+   "id": "S08_deepseek_one",
+   "spec": "S08",
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "scans": 250,
+   "L": 1
+  },
+  {
+   "index": 38,
+   "program": "claude/one/S09",
+   "id": "S09_claude_one",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 39,
+   "program": "gpt/one/S09",
+   "id": "S09_gpt_one",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 40,
+   "program": "gpt/rag/S09",
+   "id": "S09_gpt_rag",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 41,
+   "program": "qwen/rag/S09",
+   "id": "S09_qwen_rag",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 42,
+   "program": "deepseek/one/S10",
+   "id": "S10_deepseek_one",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 43,
+   "program": "qwen/rag/S10",
+   "id": "S10_qwen_rag",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 44,
+   "program": "claude/one/S11",
+   "id": "S11_claude_one",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 45,
+   "program": "claude/rag/S11",
+   "id": "S11_claude_rag",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 46,
+   "program": "claude/zero/S11",
+   "id": "S11_claude_zero",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 47,
+   "program": "deepseek/one/S11",
+   "id": "S11_deepseek_one",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 48,
+   "program": "gpt/one/S11",
+   "id": "S11_gpt_one",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 49,
+   "program": "gpt/rag/S11",
+   "id": "S11_gpt_rag",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 50,
+   "program": "gpt/zero/S11",
+   "id": "S11_gpt_zero",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 51,
+   "program": "qwen/one/S11",
+   "id": "S11_qwen_one",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 52,
+   "program": "qwen/rag/S11",
+   "id": "S11_qwen_rag",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 53,
+   "program": "qwen/zero/S11",
+   "id": "S11_qwen_zero",
+   "spec": "S11",
+   "inputs": [
+    [
+     "fill_req",
+     "BOOL"
+    ],
+    [
+     "sensor_fault",
+     "BOOL"
+    ],
+    [
+     "resume_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 184,
+   "L": 8
+  },
+  {
+   "index": 54,
+   "program": "claude/one/S12",
+   "id": "S12_claude_one",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 55,
+   "program": "gpt/one/S12",
+   "id": "S12_gpt_one",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 56,
+   "program": "qwen/zero/S12",
+   "id": "S12_qwen_zero",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 57,
+   "program": "claude/one/S14",
+   "id": "S14_claude_one",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 126,
+   "L": 6
+  },
+  {
+   "index": 58,
+   "program": "claude/rag/S14",
+   "id": "S14_claude_rag",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 126,
+   "L": 6
+  },
+  {
+   "index": 59,
+   "program": "claude/zero/S14",
+   "id": "S14_claude_zero",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 126,
+   "L": 6
+  },
+  {
+   "index": 60,
+   "program": "gpt/zero/S14",
+   "id": "S14_gpt_zero",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 61,
+   "program": "claude/one/S15",
+   "id": "S15_claude_one",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 126,
+   "L": 6
+  },
+  {
+   "index": 62,
+   "program": "claude/rag/S15",
+   "id": "S15_claude_rag",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 126,
+   "L": 6
+  },
+  {
+   "index": 63,
+   "program": "claude/zero/S15",
+   "id": "S15_claude_zero",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 126,
+   "L": 6
+  },
+  {
+   "index": 64,
+   "program": "qwen/rag/S15",
+   "id": "S15_qwen_rag",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 126,
+   "L": 6
+  }
+ ],
+ "flash_bytes_programs": 22230,
+ "ram_bytes_programs": 524
+}

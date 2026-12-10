@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FlowTotalizer_S03_qwen_zero" Id="{1e95d356-6d9a-5f3d-8e7d-f8d21c7077a4}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FlowTotalizer_S03_qwen_zero
+VAR_INPUT
+    flow_raw : INT;  (* raw counts 0-1023 units per scan *)
+    reset    : BOOL;
+END_VAR
+VAR_OUTPUT
+    batch_done : BOOL;
+END_VAR
+VAR
+    total : DINT := 0;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF reset THEN
+    total := 0;
+    batch_done := FALSE;
+ELSE
+    IF flow_raw > 0 THEN
+        total := total + INT_TO_DINT(flow_raw);
+    END_IF;
+
+    batch_done := (total >= 50000);
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

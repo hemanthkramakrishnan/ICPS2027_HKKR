@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="PumpStartDelay_S09_gpt_rag" Id="{942f5fec-49f6-500f-839f-54fbe7800343}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PumpStartDelay_S09_gpt_rag
+VAR_INPUT
+    start_pb : BOOL;
+    stop_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+    pump_run : BOOL;
+END_VAR
+VAR
+    start_delay : TON;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[start_delay(
+    IN := start_pb AND NOT stop_pb AND NOT pump_run,
+    PT := T#5s
+);
+
+IF stop_pb THEN
+    pump_run := FALSE;
+ELSIF start_delay.Q THEN
+    pump_run := TRUE;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

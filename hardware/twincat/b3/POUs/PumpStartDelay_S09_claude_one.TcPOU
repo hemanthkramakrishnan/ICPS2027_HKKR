@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="PumpStartDelay_S09_claude_one" Id="{7e870733-3c5d-5164-87fa-b547361c7810}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PumpStartDelay_S09_claude_one
+VAR_INPUT
+  start_pb : BOOL;
+  stop_pb  : BOOL;
+END_VAR
+VAR_OUTPUT
+  pump_run : BOOL;
+END_VAR
+VAR
+  startDelay : TON;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[  (* Start delay: start_pb must be held continuously for 5 s.
+     Releasing start_pb or pressing stop_pb resets the timer. *)
+  startDelay(IN := start_pb AND NOT stop_pb, PT := T#5s);
+
+  (* Seal-in latch with stop priority *)
+  IF stop_pb THEN
+    pump_run := FALSE;
+  ELSIF startDelay.Q THEN
+    pump_run := TRUE;
+  END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

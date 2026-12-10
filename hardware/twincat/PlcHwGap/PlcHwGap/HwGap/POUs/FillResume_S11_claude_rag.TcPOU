@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FillResume_S11_claude_rag" Id="{7117a07b-0672-517d-bc3b-1a688cb31711}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FillResume_S11_claude_rag
+VAR_INPUT
+  fill_req : BOOL;
+  sensor_fault : BOOL;
+  resume_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+  fill_valve : BOOL;
+END_VAR
+VAR
+  blocked : BOOL := FALSE;       (* TRUE = fault occurred, waiting for operator resume *)
+  resume_prev : BOOL := FALSE;   (* previous state of resume_pb for edge detection *)
+  resume_edge : BOOL := FALSE;   (* rising edge of resume_pb *)
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* Rising edge detection on resume push button, so a button held
+   down during the fault cannot cause an automatic restart *)
+resume_edge := resume_pb AND NOT resume_prev;
+resume_prev := resume_pb;
+
+IF NOT fill_req THEN
+  (* Fill request removed: cancel any pending resume *)
+  blocked := FALSE;
+ELSIF sensor_fault THEN
+  (* Fault active while filling is requested: latch block *)
+  blocked := TRUE;
+ELSIF blocked AND resume_edge THEN
+  (* Fault cleared and operator acknowledged: allow filling again *)
+  blocked := FALSE;
+END_IF;
+
+(* Valve open only when requested, no fault present and not blocked *)
+fill_valve := fill_req AND NOT sensor_fault AND NOT blocked;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

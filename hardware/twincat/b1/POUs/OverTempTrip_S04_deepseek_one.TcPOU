@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="OverTempTrip_S04_deepseek_one" Id="{e2db1f93-00cc-51e8-81b0-35add549e8b9}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK OverTempTrip_S04_deepseek_one
+VAR_INPUT
+  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)
+END_VAR
+VAR_OUTPUT
+  heater_trip : BOOL;
+END_VAR
+VAR
+  temp_real : REAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[  temp_real := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;
+  heater_trip := temp_real > 150.0;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

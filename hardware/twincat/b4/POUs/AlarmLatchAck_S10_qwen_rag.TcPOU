@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="AlarmLatchAck_S10_qwen_rag" Id="{b00b30d4-0050-585b-bbf5-08c6267abe54}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK AlarmLatchAck_S10_qwen_rag
+VAR_INPUT
+    hp_switch : BOOL;
+    ack_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+    hp_alarm : BOOL;
+END_VAR
+VAR
+    init : BOOL := FALSE;
+    ack_last : BOOL;
+    ack_rise : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT init THEN
+    init := TRUE;
+    ack_last := ack_pb;
+END_IF;
+
+ack_rise := ack_pb AND NOT ack_last;
+
+IF hp_switch THEN
+    hp_alarm := TRUE;
+ELSIF ack_rise THEN
+    hp_alarm := FALSE;
+END_IF;
+
+ack_last := ack_pb;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

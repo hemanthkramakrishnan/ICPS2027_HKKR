@@ -1,0 +1,85 @@
+{
+  "spec": "S02",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "rag",
+  "draw": 2,
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK M_D\nVAR_INPUT\n\tstart : BOOL;\n\tstop : BOOL;\n\ttmax : TIME := t#10d;\n\trst: BOOL;\nEND_VAR\nVAR_OUTPUT\n\tPT : TIME;\n\tET : TIME;\n\trun : BOOL;\nEND_VAR\nVAR\n\tedge : BOOL;\n\tT0 : TIME;\n\ttx: TIME;\n\tstartup: BOOL;\nEND_VAR\n\n(*\n\tversion 1.2\t27. feb. 2009\n\tprogrammer \thugo\n\ttested BY\toscat\n\nm_d measures the time between a rising edge on start to a rising edge on stop and returs the last measured value on the output PT.\na second output ET is starting from 0 at the rising edge of start and is counting up until the rising edge of stop occurs.\nthe asynchronous input rst can reset the outputs at any time.\ntmax defines a timeout wich is the maximum measurable time between start and stop, if this time is exceeded the outputs will stay at 0.\n*)\n(* check for rst input *)\nIF rst OR et >= tmax THEN\n\tpt := t#0ms;\n\tet := t#0ms;\n\tstartup := FALSE;\n\trun := FALSE;\nEND_IF;\n\n(* avoid timers to start when input is true at startup *)\nIF NOT startup THEN\n\tedge := start;\n\tstartup := TRUE;\nEND_IF;\n\n(* read system timer *)\ntx := DWORD_TO_TIME(T_PLC_MS());\n\n(* detect rising edge on start *)\nIF start AND NOT edge AND NOT stop THEN\n\tt0 := tx;\n\trun := TRUE;\n\tpt := t#0s;\nELSIF stop AND run THEN\n\tpt := et;\n\trun := FALSE;\nEND_IF;\nedge := start;\nIF run THEN et := tx - t0; END_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK FT_INT\nVAR_INPUT\n\tIN : REAL;\n\tK : REAL := 1;\n\tRUN : BOOL := TRUE;\n\tRST : BOOL;\n\tOUT_MIN : REAL := -1E37;\n\tOUT_MAX : REAL := 1E37;\nEND_VAR\nVAR_OUTPUT\n\tOUT : REAL;\n\tLIM : BOOL;\nEND_VAR\nVAR\n\tINTeg : INTEGRATE;\nEND_VAR\n\n(*\nversion 2.2\t10. mar. 2009\nprogrammer \thugo\ntested by\t\toscat\n\nFT_int is an integrator with input IN and factor K.\nintegration is only done while run = true, if run is false integration is stopped and the out remains at the last value.\nif run is left unconnected, run is considered true by the function block.\nthe output ET will display the total integration time from last reset.\nthe out_min and out_max values can be set to ,imit the output value range. \nthe default for K is 1.\n\n \n*)\nIF rst THEN\n\tout := 0.0;\nELSE\n\tinteg(X := IN, E := RUN, K := K, Y := out);\nEND_IF;\n\n(* limit the outputs *)\nIF out >= OUT_MAX THEN\n\tout := out_max;\n\tLIM := TRUE;\nELSIF out <= out_min THEN\n\tout := out_min;\n\tlim := TRUE;\nELSE\n\tlim := FALSE;\nEND_IF;\n\n(*\nhm 13.12.2006\trev 1.1\n\tchanged to \"trapezregel\" which increases accuracy\n\tbefore out := out + in * time new: out := out + (in + in_last) / 2 * time\n\nhm 15.1.2007\t\trev 1.2\n\tadded default for k to be 1.\n\nhm\t15.9.2007\t\trev 1.3\n\treplaced time() with T_PLC_US for compatibility and performance reason\n\tincreased internal accuracy to microseconds\n\nhm 29. oct 2007\t\trev 1.4\n\tchanged code so int will not be called is time difference is 0 to increase accuracy on systems\n\twith cycle times below 1ms\n\nhm\t2. dec 2007\t \trev 1.5\n\tchanged code for better performance\n\nhm\t5. jan 2008\t\trev 1.6\n\tfurther improvements in performance\n\nhm\t8. feb 2008\t\trev 1.7\n\tdeleted limits +/- 1000 now limit is the range of real\n\tadded variables out1 and out2 to extend the resolution\n\tcorrected an error with elapsed time\n\tdeleted unusfull output ET\n\nhm\t13. mar 2008\trev 1.8\n\tchanged preset value out_min to -1e37.\n\tstop integrator at the limits.\n\nhm\t16. mar 2008\trev 1.9\n\tadded type conversion to avoid warning under codesys 3.0\n\nhm\t2. jun. 2008\trev 2.0\n\trewritten with clear code\n\tlimits can now be set without run\n\nhm\t3. nov. 2008\trev 2.1\n\toptimized code using INTEGRATE and LIMX\n\nhm\t10. mar. 2009\trev 2.2\n\tremoved nested comments\n*)\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nPump P-102 draws from tank T-102. The level transmitter reports raw counts 0 to 1023 for 0 to 100% level. The pump may run only while the operator run command is on and the tank level is above 10%. If the level falls to 10% or below, the pump must stop.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpDryRun with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:11:07+00:00",
+  "latency_s": 6.86,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 6.86
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 2108,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 775,
+    "output_tokens_details": {
+      "thinking_tokens": 179
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  level_pct   : REAL;   (* scaled tank level 0..100 % *)\n  sensor_ok   : BOOL;   (* raw value within valid span *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN     : INT  := 0;\n  RAW_MAX     : INT  := 1023;\n  LOW_LIMIT   : REAL := 10.0;  (* % - pump allowed only strictly above this *)\nEND_VAR\n\n(* Validate raw signal: out-of-span counts are treated as a transmitter\n   fault and handled fail-safe (pump stopped). *)\nsensor_ok := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n(* Linear scaling 0..1023 counts -> 0..100 % *)\nIF sensor_ok THEN\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\nELSE\n  level_pct := 0.0;\nEND_IF;\n\n(* Dry-run protection: run only with operator command AND level above 10 %.\n   At 10 % or below (or on sensor fault) the pump is stopped. *)\npump_run := run_cmd AND sensor_ok AND (level_pct > LOW_LIMIT);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ1zZxso8t1xDMfQJk92",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS4QcKEAgUGAI4AUIIdGhpbmtpbmcSDOTz4mfynrQxFT994xoMWtjyFJ36zj49BZW3IjAZHa7D3O5Df+ikgXoIdiWsUwIvnWlCP5DdXzH5ncloc6ic1Fw5ACb1VlIO2PebqLYq/gYQyBUYHDkxdVNCixclqfEYFDesnuSnPSBmBj3DK/Td563AeuFk4WQ59A0cCWIdreHNBM4TcjiuMKtJejzQF+2Z7W14xrv9U7Wh8QWxei2ITtvEwhiqLSbZWguZSSwxo0kzfiC3sVCCmO/ZXKOTkUOaT90srYT9uzs4IF1XxZYBQ7ob2ZWJAaewfAlctnnjkhiMue4MqM+3ylU446aFduH2fcvbHaTk52bIa6R3p550vq9c1f5xgPXTsYd7Iegttd6HdGCXp7IphI8xIsH7P4KovCPJctbm0iOrS2du0tKABaHr3jixWkBvyQ/Kx+a0H3Kpuy9aF7+ZpoUcT7EBW7POKP5RtGn0IgLKSlmxi9L0rzCRJg47tSWDsOXZ8kP855w49UVpifNJYUOleuNiTNcetA0CJmyBuLwXHb46DLn6haGKoV/yrVPHgXzcCaNM36gfijoniLuYh5tkoYMcGfp4l7VlA2d6miQe3wsWZVTcHpJEFP32KBC90TM8GHbPfguMmzWA7234G17xeXdc8eX9LmgOkGohLhP7LcNWPa3+5kDsvN7WrXjS6g//U80QH1UCCT5U2mMGcnqy81uSA54RUuHLewIUoyZ0IWuKMnJa2cA6oDmfofhDDh2XNV4ocqheUFhWuuJ5fcHc0ZFVpH3h5sju4kdQDo//+44Phsh+bIxVPBgm/lckmbIRzJIMKR4XqhaSMg9xt0w9DU/qBJIDmqhHbljoUDtIEAuaLUAlJ8tepTMoISblWK760YtxP0bZ5/Oq1w/+u0HKVq/zSGoYl9aADXbCiy8OslCSo1qNi70oEBwIP0Ftpr68sx+qbn0FMaqCjcZwNpJOxMrqi1IfCsO5Z8dFY70vhxV/LzqLCKSGYxyVpZYLnlnCPpFgxgoDGAsIeqCpK38jaXy3UmtVI9HZL+clrFS/NuiosdnHvHid/WkznRKsVAghXmLnBDYUePpjaUKLPw7IkkPyQNApMX+DvvNVcGCwEVudnmDETB9DJD12M1ZVWOVnCbY61NALsQZUkXEUbX3WHvcUprI8eRCaozw9hBlAMUahzAnQllFS3H5ruUTaAYGQJOoVyIYhJbMJIlv4eITpZpEvSVtqgEUJV9jAtLO9tlTI58yMbqyqbUn8omxw8zPdY9gE2GWcexlhFerVGvWUBCcyajBaVkRBsNt6gCm8AurMFA4YAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpDryRun\nVAR_INPUT\n  run_cmd : BOOL;\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  level_pct   : REAL;   (* scaled tank level 0..100 % *)\n  sensor_ok   : BOOL;   (* raw value within valid span *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN     : INT  := 0;\n  RAW_MAX     : INT  := 1023;\n  LOW_LIMIT   : REAL := 10.0;  (* % - pump allowed only strictly above this *)\nEND_VAR\n\n(* Validate raw signal: out-of-span counts are treated as a transmitter\n   fault and handled fail-safe (pump stopped). *)\nsensor_ok := (level_raw >= RAW_MIN) AND (level_raw <= RAW_MAX);\n\n(* Linear scaling 0..1023 counts -> 0..100 % *)\nIF sensor_ok THEN\n  level_pct := INT_TO_REAL(level_raw - RAW_MIN) * 100.0\n               / INT_TO_REAL(RAW_MAX - RAW_MIN);\nELSE\n  level_pct := 0.0;\nEND_IF;\n\n(* Dry-run protection: run only with operator command AND level above 10 %.\n   At 10 % or below (or on sensor fault) the pump is stopped. *)\npump_run := run_cmd AND sensor_ok AND (level_pct > LOW_LIMIT);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 2108,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 775,
+      "output_tokens_details": {
+        "thinking_tokens": 179
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

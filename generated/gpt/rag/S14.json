@@ -1,0 +1,83 @@
+{
+  "spec": "S14",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION FILL : STRING(STRING_LENGTH)\nVAR_INPUT\n\tC : BYTE;\n\tL : INT;\nEND_VAR\nVAR\n\ti: INT;\n\tsx: STRING(1);\nEND_VAR\n\n(*\nversion 1.1\t17. dec. 2008\nprogrammer \thugo\ntested by\t\ttobias\n\nthe function fill creates a string at length L of characters C.\n\n*)\nSx := CHR_TO_STRING(c);\n(* limit L to maximum 80 characters the length of a standard string *)\nL := LIMIT(0,L,STRING_LENGTH);\n(* create a string of characters to be connected to str *)\nFOR i := 1 TO 8 DO\n\tFILL := CONCAT(FILL,FILL);\n\tIF L.7 THEN FILL := CONCAT(FILL,Sx); END_IF;\n\tL := SHL(L,1);\nEND_FOR;\n\n(* revision histroy\nhm\t29. mar. 2008\trev 1.0\n\toriginal release\n\nhm\t17. dec. 2008\trev 1.1\n\tchanged function chr to chr_to_string\n\n*)\nEND_FUNCTION\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK DRIVER_4C\nVAR_INPUT\n\tIN : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\tTimeout : TIME;\n\tSX : ARRAY[1..7] OF BYTE := 1,3,7,15;\nEND_VAR\nVAR_OUTPUT\n\tSN : INT;\n\tQ0 : BOOL;\n\tQ1 : BOOL;\n\tQ2 : BOOL;\n\tQ3 : BOOL;\nEND_VAR\nVAR\n\toff : TON;\n\tedge: BOOL;\nEND_VAR\n\n(*\nversion 1.0\t23. mar. 2009\nprogrammer \thugo\ntested by\ttobias\n\ndriver_4C is a multi purpose driver.\na rising edge on in switches from S0 state S1 and the next edge to state S2 and so on.\nin state S0 all outputs Q are FALSE.\nThe stet of the Outputs in any state S? is configurable with setup variables.\nThe variables S1..S5 define the states, while the sequence is terminated when a state Variable S? = 0.\nThe lower bits 0..3 of the state vars S? are corresponding to the Outputs Q0..Q3\n\n*)\nIF RST OR off.Q THEN\n\tSN := 0;\nELSIF IN AND NOT edge THEN\n\tSN := SN + 1;\n\tIF SN > 7 OR SX[SN] = 0 THEN SN := 0; END_IF;\nEND_IF;\nedge := in;\nIF SN > 0 THEN\n\tQ0 := SX[SN].0;\n\tQ1 := SX[SN].1;\n\tQ2 := SX[SN].2;\n\tQ3 := SX[SN].3;\nELSE\n\tQ0 := FALSE;\n\tQ1 := FALSE;\n\tQ2 := FALSE;\n\tQ3 := FALSE;\nEND_IF;\n\n(* maximaum timeout *)\nIF timeout > t#0s THEN off(in := SN > 0, PT := Timeout); END_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nFill valve FV-114 keeps tank T-114 between 40% and 60%. The level transmitter reports raw counts 0 to 1023 for 0 to 100%. Open the valve when the level falls below 40%. Close it when the level rises above 60%. Between 40% and 60%, keep the valve in its previous state.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named LevelHysteresis with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:24:03+00:00",
+  "latency_s": 6.55,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 6.55
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 877,
+    "completion_tokens": 190,
+    "total_tokens": 1067,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 59,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\n\n(* 40% = 409.2 counts; 60% = 613.8 counts. *)\nIF level_raw <= 409 THEN\n  fill_valve := TRUE;\nELSIF level_raw >= 614 THEN\n  fill_valve := FALSE;\nEND_IF;\n(* Otherwise retain the previous valve state. *)\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EZ3YDEUMrLwTP44G4mk5hVLa7ajjM",
+    "object": "chat.completion",
+    "created": 1792023837,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\n\n(* 40% = 409.2 counts; 60% = 613.8 counts. *)\nIF level_raw <= 409 THEN\n  fill_valve := TRUE;\nELSIF level_raw >= 614 THEN\n  fill_valve := FALSE;\nEND_IF;\n(* Otherwise retain the previous valve state. *)\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 877,
+      "completion_tokens": 190,
+      "total_tokens": 1067,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 59,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

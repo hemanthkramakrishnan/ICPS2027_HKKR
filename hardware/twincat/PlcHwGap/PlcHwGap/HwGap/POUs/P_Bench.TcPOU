@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="P_Bench" Id="{6a0d3f8e-2c1b-4e57-9b0a-3f1e2d4c5b6a}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM P_Bench
+(* Bench questions. Every operand is a variable, so the compiler cannot work the answer out in advance.
+   Q1: how wide is intermediate integer math?   Q2: what happens when a result too big for an INT is stored?
+   Q3: what does division by zero do?  Q3a = REAL, Q3b = integer. Each runs only when its own
+       arm flag is set TRUE online, so you can tell which one (if any) stops the PLC. *)
+VAR
+  a : INT := 1000;
+  b : INT := 100;
+  big : INT := 32767;
+  dbig : DINT := 70000;
+  ten : DINT := 10;
+  zero : DINT := 0;
+  (* Q1 *)
+  q1_div_store : INT;     (* a*b/1000 -> 100 if 32-bit intermediate, -31 if 16-bit *)
+  q1_dint_store : DINT;   (* a*b stored to DINT -> 100000 if 32-bit, -31072 if 16-bit *)
+  q1_compare : BOOL;      (* (a*b) > 32767, never stored -> TRUE if 32-bit *)
+  (* Q2 *)
+  q2_inc : INT;           (* 32767 + 1 -> -32768 if it wraps, 32767 if it saturates *)
+  q2_mul_store : INT;     (* a*b stored to INT -> -31072 if it wraps, 32767 if it saturates *)
+  q2_conv : INT;          (* DINT_TO_INT(70000) -> 4464 if it wraps *)
+  (* Q3a: REAL division by zero *)
+  q3a_armed : BOOL;       (* set TRUE online, after Q1 and Q2 are read *)
+  q3a_ran : BOOL;         (* set just before dividing: TRUE with q3a_after FALSE = the division stopped the PLC *)
+  q3a_result : REAL;
+  q3a_after : BOOL;
+  (* Q3b: integer division by zero (restart the PLC first if Q3a stopped it) *)
+  q3b_armed : BOOL;
+  q3b_ran : BOOL;
+  q3b_result : DINT;
+  q3b_after : BOOL;
+  size_int : UDINT;
+  bBenchDone : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[q1_div_store := a * b / 1000;
+q1_dint_store := a * b;
+q1_compare := (a * b) > 32767;
+q2_inc := big + 1;
+q2_mul_store := a * b;
+q2_conv := DINT_TO_INT(dbig);
+size_int := SIZEOF(a);
+bBenchDone := TRUE;
+IF q3a_armed AND NOT q3a_ran THEN
+  q3a_ran := TRUE;
+  q3a_result := DINT_TO_REAL(ten) / DINT_TO_REAL(zero);
+  q3a_after := TRUE;
+END_IF
+IF q3b_armed AND NOT q3b_ran THEN
+  q3b_ran := TRUE;
+  q3b_result := ten / zero;
+  q3b_after := TRUE;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

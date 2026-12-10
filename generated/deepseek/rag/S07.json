@@ -1,0 +1,73 @@
+{
+  "spec": "S07",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK BAR_GRAPH\nVAR_INPUT\n\tX : REAL;\n\trst : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\ttrigger_Low : REAL;\n\ttrigger_High : REAL;\n\tAlarm_low : BOOL;\n\tAlarm_high : BOOL;\n\tlog_scale : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tLOW, Q1, Q2, Q3, Q4, Q5, Q6, HIGH : BOOL;\n\tAlarm : BOOL;\n\tStatus : BYTE;\nEND_VAR\nVAR\n\tinit : BOOL;\n\tT1, T2, T3, T4, T5 : REAL;\nEND_VAR\nVAR_TEMP\n\ttemp : REAL;\nEND_VAR\n\n(*\n\tversion 1.2\t6 jan 2008\n\tprogrammer \thugo\n\ttested BY\thans\n\nbar graph is a muti window comparator which displays an analog input signal on 8 digital outputs.\nonly one output is active a any given time depending on the value of the input signal.\nthe output can be of linear or logarithmic scale.\n\n*)\nIF NOT init THEN\n\tinit := TRUE;\n\tIF log_scale THEN\n\t\ttemp := EXP(LN(Trigger_high / Trigger_low) * 0.166666666666666666666);\n\t\tT1 := trigger_low * temp;\n\t\tT2 := T1 * temp;\n\t\tT3 := T2 * temp;\n\t\tT4 := T3 * temp;\n\t\tT5 := T4 * temp;\n\tELSE\n\t\ttemp := (trigger_high - trigger_low) * 0.142857142;\n\t\tT1 := trigger_low + temp;\n\t\tT2 := T1 + temp;\n\t\tT3 := T2 + temp;\n\t\tT4 := T3 + temp;\n\t\tT5 := T4 + temp;\n\tEND_IF;\nEND_IF;\n\n(* clear outputs before checking *)\nQ1 := FALSE;\nQ2 := FALSE;\nQ3 := FALSE;\nQ4 := FALSE;\nQ5 := FALSE;\nQ6 := FALSE;\nstatus := 110;\n\n(* low, high and alarm can only be cleared with rst depending on alarm_low and alarm_high *)\nIF NOT alarm_low THEN low := FALSE; END_IF;\nIF NOT alarm_high THEN high := FALSE; END_IF;\nIF rst THEN\n\talarm := FALSE;\n\tlow := FALSE;\n\thigh := FALSE;\nEND_IF;\n\n(* check and set outputs *)\nIF X < trigger_low THEN\n\tLow := TRUE;\n\tstatus := 111;\n\tIF alarm_low THEN\n\t\talarm := TRUE;\n\t\tstatus := 1;\n\tEND_IF;\nELSIF X < T1 THEN\n\tQ1 := TRUE;\nELSIF x < t2 THEN\n\tQ2 := TRUE;\nELSIF x < t3 THEN\n\tQ3 := TRUE;\nELSIF x < T4 THEN\n\tQ4 := TRUE;\nELSIF x < T5 THEN\n\tq5 := TRUE;\nELSIF x < trigger_high THEN\n\tq6 := TRUE;\nELSE\n\thigh := TRUE;\n\tstatus := 112;\n\tIF alarm_high THEN\n\t\talarm := TRUE;\n\t\tstatus := 2;\n\tEND_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION BAND_B : BYTE\nVAR_INPUT\n\tX : BYTE;\n\tB : BYTE;\nEND_VAR\n\n(*\nversion 1.0\t21. Nov. 2008\nprogrammer \thugo\ntested by\toscat\n\nBAND_B will limit X to B <= X <= 255-B. while X < B the resulkt will be 0 and while X > 255-B the output will be 255\notherwise the result = X.\n\n*)\nIF X < B THEN\n\tBAND_B := 0;\nELSIF X > BYTE#255-B THEN\n\tBAND_B := 255;\nELSE\n\tBAND_B := X;\nEND_IF;\n\nEND_FUNCTION\n```\n\nNow the task:\n\nTwo feed flows, FA and FB, are measured as raw counts 0 to 1023. The blend ratio FA divided by FB must stay between 0.40 and 0.60. Raise the ratio alarm when the ratio is outside that band. If FB is zero the ratio cannot be computed, so raise the ratio alarm.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named BlendRatio with exactly this interface:\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:28:44+00:00",
+  "latency_s": 18.28,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 18.28
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 1209,
+    "completion_tokens": 1218,
+    "total_tokens": 2427,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1039
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1209
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  ratio : REAL;\nEND_VAR\n\nIF fb_raw = 0 THEN\n  ratio_alarm := TRUE;\nELSE\n  ratio := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw);\n  IF ratio < 0.40 OR ratio > 0.60 THEN\n    ratio_alarm := TRUE;\n  ELSE\n    ratio_alarm := FALSE;\n  END_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "0bd80cb6-4858-413f-8c4a-679390928910",
+    "object": "chat.completion",
+    "created": 1792024106,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  ratio : REAL;\nEND_VAR\n\nIF fb_raw = 0 THEN\n  ratio_alarm := TRUE;\nELSE\n  ratio := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw);\n  IF ratio < 0.40 OR ratio > 0.60 THEN\n    ratio_alarm := TRUE;\n  ELSE\n    ratio_alarm := FALSE;\n  END_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with only complete FUNCTION_BLOCK in single ```iecst code block. Need implement BlendRatio. Inputs fa_raw, fb_raw INT raw counts 0-1023. Ratio FA/FB must stay between 0.40 and 0.60. If outside band raise ratio_alarm. If FB zero ratio cannot computed, raise alarm. Called every 100ms.\n\nWe need write IEC 61131-3 ST. Interface exactly: VAR_INPUT fa_raw: INT; fb_raw: INT; END_VAR VAR_OUTPUT ratio_alarm: BOOL; END_VAR. Need FUNCTION_BLOCK BlendRatio.\n\nNeed consider data types. fa_raw/fb_raw counts 0-1023 linear over stated span, likely flow units proportional? Ratio FA divided by FB of raw counts? Since FB zero. Need compare ratio to 0.40 and 0.60. With INT counts. Use REAL to avoid integer division. Also handle FB=0 raise alarm. Also what if inputs maybe negative? stated raw counts 0-1023, but inputs INT; maybe no negative. Could clamp? We just use as is. Need maybe ensure fb_raw <=0? If zero raise. If negative? Not specified, but ratio cannot? Probably not needed. But robust: FB <=0? Task says If FB is zero ratio cannot be computed, raise alarm. If negative weird, but not spec. Could treat if fb_raw = 0. Since FB raw count 0-1023, only 0 issue. But if negative? maybe no. Use IF fb_raw = 0 THEN alarm TRUE; ELSE ratio := INT_TO_REAL(fa_raw)/INT_TO_REAL(fb_raw); IF ratio < 0.40 OR ratio > 0.60 THEN alarm TRUE ELSE FALSE. Need avoid latched? Output ratio_alarm is BOOL. \"Raise ratio alarm when outside band. If FB is zero ... raise ratio alarm.\" It's per scan. Should output true/false each scan based on inputs. Need not latch. Use bool.\n\nNeed ensure no division by zero. We do IF fb_raw = 0 THEN ratio_alarm := TRUE; ELSE ... END_IF.\n\nPotential issue: INT_TO_REAL conversion syntax varies. IEC 61131-3 standard: INT_TO_REAL(fa_raw). Some systems use DINT_TO_REAL? INT_TO_REAL is standard. Use. Or may use fa_raw * 1.0. But standard functions: INT_TO_REAL. Use.\n\nNeed maybe \"ratio cannot be computed if FB is zero\" but if fa_raw and fb_raw = 0? ratio undefined. alarm true.\n\nShould we consider if FA/FB both in counts, ratio dimensionless. okay.\n\nNeed return complete FUNCTION_BLOCK only. Could include comments? probably okay. Need not include references. So final:\n\n```\nFUNCTION_BLOCK BlendRatio\nVAR_INPUT\n  fa_raw : INT;\n  fb_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  ratio_alarm : BOOL;\nEND_VAR\nVAR\n  ratio : REAL;\nEND_VAR\n\nIF fb_raw = 0 THEN\n  ratio_alarm := TRUE;\nELSE\n  ratio := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw);\n  IF ratio < 0.40 OR ratio > 0.60 THEN\n    ratio_alarm := TRUE;\n  ELSE\n    ratio_alarm := FALSE;\n  END_IF;\nEND_IF;\nEND_FUNCTION_BLOCK\n```\n\nNeed check if using OR is okay. Use OR with REAL. Good. Variables: ratio. Maybe need ensure ratio computation if fa_raw maybe negative? not specified. Could if fb_raw = 0. Good.\n\nPotential edge: FB zero, ratio_alarm true. But if ratio FA/FB could be valid? no.\n\nHowever maybe if raw counts 0 to 1023 represents flow, but FA/FB ratio between 0.40 and 0.60. Could calculate using ints? but no.\n\nCould there be signal noise causing intermittent alarm? Called 100ms, no requirement.\n\nNeed consider \"Raise the ratio alarm when the ratio is outside that band.\" So if within band alarm false. Yes.\n\nNeed not include VAR_TEMP? no.\n\nNeed include semicolons. Good.\n\nDouble-check IEC 61131-3: function block declaration with VAR ... END_VAR. Code after declarations. The standard function INT_TO_REAL may be called INT_TO_REAL. Some systems: INT_TO_REAL is okay for INT. Or maybe use WORD? Use INT_TO_REAL.\n\nCould simply write:\n```\nratio := fa_raw / fb_raw; \n```\nBut integer division wrong. Need REAL.\n\nAlternative:\n```\nratio := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw);\n```\nIf system doesn't support INT_TO_REAL? It should. OSCAT library uses no INT_TO_REAL maybe. But standard.\n\nNeed final only code block with iecst."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1209,
+      "completion_tokens": 1218,
+      "total_tokens": 2427,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1039
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1209
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

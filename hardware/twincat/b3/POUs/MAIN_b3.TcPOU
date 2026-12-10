@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="MAIN_b3" Id="{9be556de-26f1-5575-a654-6381ea37f650}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN_b3
+VAR
+  bBusy : BOOL;
+  bAllDone : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* Runs the tests one after another. Each line stands alone: to drop a program that does not
+   compile, delete its line here and exclude its two POUs from the build. *)
+bBusy := FALSE;
+IF NOT bBusy AND NOT P_S02_gpt_rag.bDone THEN P_S02_gpt_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S03_deepseek_one.bDone THEN P_S03_deepseek_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S03_gpt_one.bDone THEN P_S03_gpt_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S04_claude_zero.bDone THEN P_S04_claude_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S06_deepseek_one.bDone THEN P_S06_deepseek_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_claude_zero.bDone THEN P_S07_claude_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_deepseek_rag.bDone THEN P_S07_deepseek_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_gpt_rag.bDone THEN P_S07_gpt_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_qwen_zero.bDone THEN P_S07_qwen_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S09_claude_one.bDone THEN P_S09_claude_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S10_deepseek_one.bDone THEN P_S10_deepseek_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_claude_zero.bDone THEN P_S11_claude_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S14_claude_one.bDone THEN P_S14_claude_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S14_claude_zero.bDone THEN P_S14_claude_zero(); bBusy := TRUE; END_IF
+bAllDone := NOT bBusy;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

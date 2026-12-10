@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="P_S15_claude_one" Id="{d165d15f-3331-5519-8c67-303e0d519d1e}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM P_S15_claude_one
+VAR CONSTANT
+  L : DINT := 6;   (* scans per sequence *)
+  M : DINT := 126;   (* scans in total = 21 sequences x 6 *)
+END_VAR
+VAR
+  fb : ARRAY[0..20] OF AveragedAlarm_S15_claude_one;   (* fresh instance per sequence *)
+  k : DINT := 0;
+  i : DINT;
+  bDone : BOOL;
+  aIn_level_raw : ARRAY[0..125] OF INT := [8001, 8192, 5632, -30017, 0, 0, 784, 630, 755, 509, 771, 758, 789, 492, 268, 818, 785, 832, 564, 781, 322, 40, 796, 757, 463, 497, 776, 757, 784, 409, 421, 412, 720, 484, 790, 661, 122, 782, 480, 792, 774, 561, 483, 469, 563, 484, 543, 497, 581, 582, 809, 633, 788, 560, 874, 786, 320, 388, 426, 437, 432, 568, 148, 770, 386, 422, 800, 782, 473, 715, 776, 773, 583, 420, 491, 748, 333, 671, 899, 228, 775, 759, 423, 579, 527, 405, 698, 579, 618, 569, 775, 591, 417, 280, 740, 413, 580, 760, 859, 425, 773, 591, 456, 600, 427, 799, 492, 387, 770, 631, 659, 755, 653, 495, 599, 779, 755, 752, 361, 604, 753, 804, 787, 430, 589, 491];
+  aOut_high_alarm : ARRAY[0..125] OF BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bDone THEN
+  i := k / L;
+  fb[i](level_raw := aIn_level_raw[k]);
+  aOut_high_alarm[k] := fb[i].high_alarm;
+  k := k + 1;
+  bDone := k >= M;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

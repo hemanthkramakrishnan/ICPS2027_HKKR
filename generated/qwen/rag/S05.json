@@ -1,0 +1,72 @@
+{
+  "spec": "S05",
+  "model_key": "qwen",
+  "model_requested": "qwen3.8-max",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION DIFFER : BOOL\nVAR_INPUT\n\tin1 : REAL;\n\tin2 : REAL;\n\tX : REAL;\nEND_VAR\n\n(*\nversion 1.1\t16 mar 2008\nprogrammer \thugo\ntested by\t\ttobias\n\nthis function checks if in1 differs more then x from in2\nthe output is true if abs(in1-in2) > X\n\n*)\nDIFFER := ABS(in1 - in2) > X;\n\nEND_FUNCTION\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK METER\nVAR_INPUT\n\tM1, M2 : REAL;\n\tI1, I2 : BOOL;\n\tD : REAL := 1.0;\n\tRST : BOOL;\nEND_VAR\nVAR_IN_OUT\n\tMX : REAL;\nEND_VAR\nVAR\n\tMR : REAL2;\n\tMX1, MX2 : REAL; (* current consumption value on M1 and M2 *)\n\ttx: DWORD;\n\tlast: DWORD;\n\ttc: REAL;\n\tinit: BOOL;\nEND_VAR\n\n(*\n\tversion 1.4\t8. mar. 2009\n\tprogrammer \toscat\n\ttested BY\toscat\n\nMETER measures usage of power or similar values the output MX is the sum of the inputs over time.\nMX := sum over time of (I1 * P1 + I2 * P2)/D.\na simple example is the consumption counter for a 2 stage oil burner where stage 1 is 10KW and stage 2 is 20KW.\nI1 and I2 decide which value is accounted for, I1 = True only counts P1, I2 is True counts P2 \nand I1 and I2 is true counts P1 and P2.\nthe meter can be used for all kind of consumption meters. P1 and P2 can change on the fly.\n\n*)\n(* measure the last cycle time and make sure we onle execute once every millisecond *)\ntx := T_PLC_MS();\nIF NOT init THEN\n\tinit := TRUE;\n\tlast := tx;\n\tmr.RX := mx;\n\tmr.R1 := 0.0;\nELSIF tx = last THEN\n\tRETURN;\nELSE\n\ttc := DWORD_TO_REAL(tx - last) * 0.001;\nEND_IF;\nlast := tx;\n\n(* reset *)\nIF rst THEN\n\tmr.R1 := 0.0;\n\tmr.RX := 0.0;\nELSE\n\t(* current consumption measurement *)\n\tIF I1 THEN MX1 := M1; ELSE MX1 := 0.0; END_IF;\n\tIF I2 THEN MX2 := M2; ELSE MX2 := 0.0; END_IF;\n\t(* add up the current values in a double real *)\n\tMR := R2_ADD(MR,(SEL(I1,0.0,mx1) + SEL(I2, 0.0, mx2)) / D * TC);\n\t(* set the current output value *)\n\tMX := mr.RX;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nHeader pressure is measured, and its setpoint is entered by the operator, both as raw counts 0 to 1023 over the same span. Raise the deviation alarm when the measured pressure differs from the setpoint by more than 50 counts in either direction.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PressureDeviation with exactly this interface:\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:43:14+00:00",
+  "latency_s": 21.47,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 21.47
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "qwen3.8-max",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 984,
+    "total_tokens": 1804,
+    "completion_tokens": 820,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 984
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 707,
+      "text_tokens": 820
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\n\ndev_alarm := ABS(INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw)) > 50;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-6fcce7d9-33dc-9c17-8b56-0201050a240e",
+    "object": "chat.completion",
+    "created": 1792024973,
+    "model": "qwen3.8-max",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "We need answer user's request. Need produce final only code block. Need think through implementation. User wants FUNCTION_BLOCK PressureDeviation with inputs pv_raw INT, sp_raw INT, output dev_alarm BOOL. Called once per scan 100ms. Raise deviation alarm when measured differs from setpoint by more than 50 counts either direction. Simple: dev_alarm := ABS(pv_raw - sp_raw) > 50; But careful INT arithmetic and ABS. In IEC 61131-3 ABS for INT returns INT? Difference within -1023..1023 safe. Could convert to INT or DINT. Use DINT to avoid overflow? INT range enough but fine. Need exactly interface. Could include no extra vars? We can implement with local diff? Interface exactly means only those VAR_INPUT/OUTPUT? We can include VAR? likely okay? They said exactly this interface probably no extra external vars. We can just compute. Need single ```iecst code block. Need maybe use DIFFER reference? But not necessary. Could do: dev_alarm := ABS(INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw)) > 50; But ABS for DINT? Standard has overloaded. Or use SEL? Simpler: dev_alarm := ABS(pv_raw - sp_raw) > 50; In ST, ABS on INT maybe okay. Some compilers require conversion? To be robust, use DINT: dev_alarm := ABS(INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw)) > 50; But then > 50 compares DINT with literal, okay. However some IEC compilers require literal DINT? fine. Could also do: dev_alarm := (pv_raw > sp_raw + 50) OR (pv_raw < sp_raw - 50); But sp_raw +/- 50 could overflow? sp_raw 0..1023 so safe within INT. But if invalid raw maybe not. Use DINT safer. Need no timing/debounce? The block called once per scan 100ms. Task says raise alarm when differs by more than 50 counts. No filter specified. So immediate. Could include hysteresis? No. Deviation alarm true when condition true. Ensure complete FUNCTION_BLOCK ... END_FUNCTION_BLOCK. Maybe include comments. Return only code block. Need not mention. Ensure language tag iecst. Final:\n```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;\n  sp_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\n\ndev_alarm := ABS(INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw)) > 50;\n\nEND_FUNCTION_BLOCK\n```\nNeed consider if ABS is available for DINT in IEC 61131-3 standard? Yes. Some require DINT_TO_? no. Could avoid ABS: diff := ...; dev_alarm := diff > 50 OR diff < -50; Need local var? Could do inline: dev_alarm := (INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw) > 50) OR (INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw) < -50); But verbose. ABS fine. If exact interface no extra VAR. Good.",
+          "content": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\n\ndev_alarm := ABS(INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw)) > 50;\n\nEND_FUNCTION_BLOCK\n```"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 984,
+      "total_tokens": 1804,
+      "completion_tokens": 820,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 984
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 707,
+        "text_tokens": 820
+      }
+    }
+  }
+}

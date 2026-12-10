@@ -1,0 +1,1179 @@
+{
+ "batch": "x2",
+ "programs": [
+  {
+   "index": 0,
+   "program": "claude/rag/S01",
+   "id": "S01_claude_rag",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 1,
+   "program": "deepseek/one/S01",
+   "id": "S01_deepseek_one",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 2,
+   "program": "deepseek/zero/S01",
+   "id": "S01_deepseek_zero",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 3,
+   "program": "gpt/rag/S01",
+   "id": "S01_gpt_rag",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 4,
+   "program": "qwen/rag/S01",
+   "id": "S01_qwen_rag",
+   "spec": "S01",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 5,
+   "program": "deepseek/one/S02",
+   "id": "S02_deepseek_one",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2048,
+   "L": 1
+  },
+  {
+   "index": 6,
+   "program": "deepseek/zero/S02",
+   "id": "S02_deepseek_zero",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2048,
+   "L": 1
+  },
+  {
+   "index": 7,
+   "program": "gpt/zero/S02",
+   "id": "S02_gpt_zero",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2048,
+   "L": 1
+  },
+  {
+   "index": 8,
+   "program": "qwen/rag/S02",
+   "id": "S02_qwen_rag",
+   "spec": "S02",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 2048,
+   "L": 1
+  },
+  {
+   "index": 9,
+   "program": "deepseek/zero/S03",
+   "id": "S03_deepseek_zero",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1000,
+   "L": 50
+  },
+  {
+   "index": 10,
+   "program": "gpt/zero/S03",
+   "id": "S03_gpt_zero",
+   "spec": "S03",
+   "inputs": [
+    [
+     "flow_raw",
+     "INT"
+    ],
+    [
+     "reset",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "batch_done",
+     "BOOL"
+    ]
+   ],
+   "scans": 1000,
+   "L": 50
+  },
+  {
+   "index": 11,
+   "program": "deepseek/zero/S04",
+   "id": "S04_deepseek_zero",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 12,
+   "program": "gpt/rag/S04",
+   "id": "S04_gpt_rag",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 13,
+   "program": "qwen/one/S04",
+   "id": "S04_qwen_one",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 14,
+   "program": "qwen/zero/S04",
+   "id": "S04_qwen_zero",
+   "spec": "S04",
+   "inputs": [
+    [
+     "temp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "heater_trip",
+     "BOOL"
+    ]
+   ],
+   "scans": 1024,
+   "L": 1
+  },
+  {
+   "index": 15,
+   "program": "gpt/rag/S05",
+   "id": "S05_gpt_rag",
+   "spec": "S05",
+   "inputs": [
+    [
+     "pv_raw",
+     "INT"
+    ],
+    [
+     "sp_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "dev_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 16,
+   "program": "claude/one/S06",
+   "id": "S06_claude_one",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 17,
+   "program": "claude/zero/S06",
+   "id": "S06_claude_zero",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 18,
+   "program": "deepseek/zero/S06",
+   "id": "S06_deepseek_zero",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 19,
+   "program": "gpt/rag/S06",
+   "id": "S06_gpt_rag",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 20,
+   "program": "qwen/one/S06",
+   "id": "S06_qwen_one",
+   "spec": "S06",
+   "inputs": [
+    [
+     "a_raw",
+     "INT"
+    ],
+    [
+     "b_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ],
+    [
+     "disagree_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 21,
+   "program": "qwen/one/S07",
+   "id": "S07_qwen_one",
+   "spec": "S07",
+   "inputs": [
+    [
+     "fa_raw",
+     "INT"
+    ],
+    [
+     "fb_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "ratio_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 1625,
+   "L": 1
+  },
+  {
+   "index": 22,
+   "program": "claude/rag/S08",
+   "id": "S08_claude_rag",
+   "spec": "S08",
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "scans": 249,
+   "L": 1
+  },
+  {
+   "index": 23,
+   "program": "deepseek/rag/S08",
+   "id": "S08_deepseek_rag",
+   "spec": "S08",
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "scans": 249,
+   "L": 1
+  },
+  {
+   "index": 24,
+   "program": "gpt/one/S08",
+   "id": "S08_gpt_one",
+   "spec": "S08",
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "scans": 249,
+   "L": 1
+  },
+  {
+   "index": 25,
+   "program": "gpt/zero/S08",
+   "id": "S08_gpt_zero",
+   "spec": "S08",
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "scans": 249,
+   "L": 1
+  },
+  {
+   "index": 26,
+   "program": "qwen/rag/S08",
+   "id": "S08_qwen_rag",
+   "spec": "S08",
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "scans": 249,
+   "L": 1
+  },
+  {
+   "index": 27,
+   "program": "claude/rag/S09",
+   "id": "S09_claude_rag",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 28,
+   "program": "deepseek/one/S09",
+   "id": "S09_deepseek_one",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 29,
+   "program": "deepseek/zero/S09",
+   "id": "S09_deepseek_zero",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 30,
+   "program": "qwen/one/S09",
+   "id": "S09_qwen_one",
+   "spec": "S09",
+   "inputs": [
+    [
+     "start_pb",
+     "BOOL"
+    ],
+    [
+     "stop_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "pump_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 1200,
+   "L": 60
+  },
+  {
+   "index": 31,
+   "program": "claude/one/S10",
+   "id": "S10_claude_one",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 32,
+   "program": "claude/zero/S10",
+   "id": "S10_claude_zero",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 33,
+   "program": "deepseek/zero/S10",
+   "id": "S10_deepseek_zero",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 34,
+   "program": "gpt/rag/S10",
+   "id": "S10_gpt_rag",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 35,
+   "program": "qwen/one/S10",
+   "id": "S10_qwen_one",
+   "spec": "S10",
+   "inputs": [
+    [
+     "hp_switch",
+     "BOOL"
+    ],
+    [
+     "ack_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "hp_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 160,
+   "L": 8
+  },
+  {
+   "index": 36,
+   "program": "claude/rag/S12",
+   "id": "S12_claude_rag",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 37,
+   "program": "deepseek/one/S12",
+   "id": "S12_deepseek_one",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 38,
+   "program": "gpt/rag/S12",
+   "id": "S12_gpt_rag",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 39,
+   "program": "qwen/one/S12",
+   "id": "S12_qwen_one",
+   "spec": "S12",
+   "inputs": [
+    [
+     "run_cmd",
+     "BOOL"
+    ],
+    [
+     "guard_closed",
+     "BOOL"
+    ],
+    [
+     "estop_active",
+     "BOOL"
+    ],
+    [
+     "downstream_full",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "conv_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 16,
+   "L": 1
+  },
+  {
+   "index": 40,
+   "program": "claude/one/S13",
+   "id": "S13_claude_one",
+   "spec": "S13",
+   "inputs": [
+    [
+     "left_pb",
+     "BOOL"
+    ],
+    [
+     "right_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "press_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 240,
+   "L": 12
+  },
+  {
+   "index": 41,
+   "program": "claude/zero/S13",
+   "id": "S13_claude_zero",
+   "spec": "S13",
+   "inputs": [
+    [
+     "left_pb",
+     "BOOL"
+    ],
+    [
+     "right_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "press_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 240,
+   "L": 12
+  },
+  {
+   "index": 42,
+   "program": "gpt/rag/S13",
+   "id": "S13_gpt_rag",
+   "spec": "S13",
+   "inputs": [
+    [
+     "left_pb",
+     "BOOL"
+    ],
+    [
+     "right_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "press_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 240,
+   "L": 12
+  },
+  {
+   "index": 43,
+   "program": "qwen/zero/S13",
+   "id": "S13_qwen_zero",
+   "spec": "S13",
+   "inputs": [
+    [
+     "left_pb",
+     "BOOL"
+    ],
+    [
+     "right_pb",
+     "BOOL"
+    ]
+   ],
+   "outputs": [
+    [
+     "press_run",
+     "BOOL"
+    ]
+   ],
+   "scans": 240,
+   "L": 12
+  },
+  {
+   "index": 44,
+   "program": "deepseek/rag/S14",
+   "id": "S14_deepseek_rag",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 45,
+   "program": "gpt/rag/S14",
+   "id": "S14_gpt_rag",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 46,
+   "program": "qwen/rag/S14",
+   "id": "S14_qwen_rag",
+   "spec": "S14",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "fill_valve",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 47,
+   "program": "deepseek/rag/S15",
+   "id": "S15_deepseek_rag",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 48,
+   "program": "gpt/rag/S15",
+   "id": "S15_gpt_rag",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  },
+  {
+   "index": 49,
+   "program": "qwen/one/S15",
+   "id": "S15_qwen_one",
+   "spec": "S15",
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "scans": 120,
+   "L": 6
+  }
+ ],
+ "flash_bytes_programs": 15530,
+ "ram_bytes_programs": 524
+}

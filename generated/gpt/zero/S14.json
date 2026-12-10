@@ -1,0 +1,74 @@
+{
+  "spec": "S14",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Fill valve FV-114 keeps tank T-114 between 40% and 60%. The level transmitter reports raw counts 0 to 1023 for 0 to 100%. Open the valve when the level falls below 40%. Close it when the level rises above 60%. Between 40% and 60%, keep the valve in its previous state.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named LevelHysteresis with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:31:23+00:00",
+  "latency_s": 8.08,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 196,
+    "completion_tokens": 269,
+    "total_tokens": 465,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 121,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n    level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    fill_valve : BOOL;\nEND_VAR\n\nIF level_raw <= 409 THEN\n    (* Strictly below 40%: level_raw < 409.2 counts. *)\n    fill_valve := TRUE;\nELSIF level_raw >= 614 THEN\n    (* Strictly above 60%: level_raw > 613.8 counts. *)\n    fill_valve := FALSE;\nEND_IF;\n(* Otherwise, retain the previous valve state. *)\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EZ0r6UQC2it5kJj7WCW8j4XmsNTx2",
+    "object": "chat.completion",
+    "created": 1792013476,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK LevelHysteresis\nVAR_INPUT\n    level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    fill_valve : BOOL;\nEND_VAR\n\nIF level_raw <= 409 THEN\n    (* Strictly below 40%: level_raw < 409.2 counts. *)\n    fill_valve := TRUE;\nELSIF level_raw >= 614 THEN\n    (* Strictly above 60%: level_raw > 613.8 counts. *)\n    fill_valve := FALSE;\nEND_IF;\n(* Otherwise, retain the previous valve state. *)\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 196,
+      "completion_tokens": 269,
+      "total_tokens": 465,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 121,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

@@ -1,0 +1,53 @@
+{
+ "batch": "pilot",
+ "nBatch": 1,
+ "cycle_ms": 100,
+ "main": "MAIN_pilot",
+ "programs": [
+  {
+   "program": "gpt/zero/S01",
+   "id": "S01_gpt_zero",
+   "prg": "P_S01_gpt_zero",
+   "fb": "TankHighAlarm_S01_gpt_zero",
+   "spec": "S01",
+   "M": 1024,
+   "L": 1,
+   "inputs": [
+    [
+     "level_raw",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "high_alarm",
+     "BOOL"
+    ]
+   ],
+   "minutes": 1.7
+  },
+  {
+   "program": "deepseek/one/S08",
+   "id": "S08_deepseek_one",
+   "prg": "P_S08_deepseek_one",
+   "fb": "ValveOutput_S08_deepseek_one",
+   "spec": "S08",
+   "M": 250,
+   "L": 1,
+   "inputs": [
+    [
+     "demand_pct",
+     "INT"
+    ]
+   ],
+   "outputs": [
+    [
+     "valve_out",
+     "INT"
+    ]
+   ],
+   "minutes": 0.4
+  }
+ ],
+ "total_minutes": 2.1
+}

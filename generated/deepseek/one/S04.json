@@ -1,0 +1,64 @@
+{
+  "spec": "S04",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nThe reactor temperature transmitter reports raw counts 0 to 1023 for 0 to 200 degrees C, linear. Trip the heater (heater_trip on) whenever the temperature exceeds 150 degrees C.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named OverTempTrip with exactly this interface:\nVAR_INPUT\n  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:37:53+00:00",
+  "latency_s": 8.17,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 408,
+    "completion_tokens": 909,
+    "total_tokens": 1317,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 795
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 152
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nVAR\n  temp_real : REAL;\nEND_VAR\n\n  temp_real := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\n  heater_trip := temp_real > 150.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "8a3989a0-b5ce-4046-a916-98aa9801e14a",
+    "object": "chat.completion",
+    "created": 1792013866,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nVAR\n  temp_real : REAL;\nEND_VAR\n\n  temp_real := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\n  heater_trip := temp_real > 150.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer IEC 61131-3 ST function block. Need obey. Need implement OverTempTrip with exact interface. Input temp_raw INT 0..1023 maps 0..200 C linear. Trip heater_trip on whenever temperature exceeds 150 C. Called once per scan 100ms. Need output maybe only heater_trip. Need compute temp real maybe. Need consider raw counts and linear scaling: temp_C := INT_TO_REAL(temp_raw) * 200.0 / 1023.0. Trip if temp_C > 150.0. Could avoid real by compare raw to threshold counts: 150/200*1023 = 767.25. Exceeds 150 C means raw > 767.25, integer raw thresholds: since raw int, raw > 767.25 => raw >= 768? Let's compute 150/200 * 1023 = 0.75*1023 = 767.25. If raw = 767, temp = 767/1023*200 = 149.951... not exceed. raw=768 => 150.146... exceeds. So heater_trip := temp_raw > 767? But INT raw could be >767? 768. But using integer compare directly `heater_trip := temp_raw > 767;` OK. But maybe better compute REAL to be clear. What if raw counts 0 to 1023 for 0 to 200 linear. Then threshold count = 150/200 * 1023 = 767.25. \"exceeds 150\" only raw counts integer. Need > 767.25. So if INT, `temp_raw > 767` because 767 is not greater than 767.25. However if raw=768 yes. But if raw can be 1023. All good.\n\nNeed maybe include REAL calculation: temp_real := INT_TO_REAL(temp_raw) * 200.0 / 1023.0; heater_trip := temp_real > 150.0. This is safer for calibration/readability. Need VAR temp_real : REAL; maybe. But exactly interface: only input/output specified? It says exactly this interface VAR_INPUT temp_raw, VAR_OUTPUT heater_trip. It doesn't forbid internal VAR. Need complete FUNCTION_BLOCK. Use `VAR temp_real : REAL; END_VAR`. Output assignment. Need avoid unused? Fine.\n\nNeed ensure code in single ```iecst block. No explanation. Need produce complete.\n\nLet's craft:\n\n```\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nVAR\n  temp_real : REAL;\nEND_VAR\n  temp_real := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\n  heater_trip := temp_real > 150.0;\nEND_FUNCTION_BLOCK\n```\n\nNeed maybe note raw counts 0..1023 for 0..200 C. Use real. If raw negative? It says 0..1023, but input INT could negative. If negative, real negative not trip. OK.\n\nCould also implement with threshold raw compare: `heater_trip := temp_raw > 767;` But need maybe counts to temp conversion. User asks \"reports raw counts ... linear. Trip whenever temp exceeds 150.\" Better compute temp real. The threshold raw compare might be accepted but real conversion is clearer. Need ensure no overflow? INT_TO_REAL ok.\n\nPotential issue: `temp_raw` INT range -32768..32767; if out of range could compute >200, but OK.\n\nNeed return only code block. Final answer with iecst code block."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 408,
+      "completion_tokens": 909,
+      "total_tokens": 1317,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 795
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 152
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

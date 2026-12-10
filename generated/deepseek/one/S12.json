@@ -1,0 +1,64 @@
+{
+  "spec": "S12",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nConveyor C-112 may run only when the run command is on, the guard door is closed, the emergency stop is not active, and the downstream accumulation sensor does not indicate full. If any condition is lost, the conveyor stops immediately.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named ConveyorInterlock with exactly this interface:\nVAR_INPUT\n  run_cmd : BOOL;\n  guard_closed : BOOL;\n  estop_active : BOOL;\n  downstream_full : BOOL;\nEND_VAR\nVAR_OUTPUT\n  conv_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:45:39+00:00",
+  "latency_s": 3.81,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 425,
+    "completion_tokens": 392,
+    "total_tokens": 817,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 296
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 169
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK ConveyorInterlock\nVAR_INPUT\n  run_cmd : BOOL;\n  guard_closed : BOOL;\n  estop_active : BOOL;\n  downstream_full : BOOL;\nEND_VAR\nVAR_OUTPUT\n  conv_run : BOOL;\nEND_VAR\n\nconv_run := run_cmd AND guard_closed AND NOT estop_active AND NOT downstream_full;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "b50f1558-b80a-4b44-8674-1c4f3733f188",
+    "object": "chat.completion",
+    "created": 1792014335,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK ConveyorInterlock\nVAR_INPUT\n  run_cmd : BOOL;\n  guard_closed : BOOL;\n  estop_active : BOOL;\n  downstream_full : BOOL;\nEND_VAR\nVAR_OUTPUT\n  conv_run : BOOL;\nEND_VAR\n\nconv_run := run_cmd AND guard_closed AND NOT estop_active AND NOT downstream_full;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with IEC 61131-3 ST function block. Need only complete function block in single ```iecst code block. Need satisfy interface exactly. Need implement conveyor runs only when run_cmd on, guard closed, estop not active, downstream not full. If any condition lost stops immediately. no latch? The description: \"may run only when run command is on, guard door closed, estop not active, downstream accumulation sensor does not indicate full. If any condition is lost, conveyor stops immediately.\" So conv_run := run_cmd AND guard_closed AND NOT estop_active AND NOT downstream_full. Since called every scan. Need function block named ConveyorInterlock. Interface exact. Could include VAR? no need. Return code block. Ensure no extra text.\n\nNeed craft answer with only IEC ST code block. Use T#? no. Need no semicolon after END_FUNCTION_BLOCK? Usually okay. Need code:\n```\nFUNCTION_BLOCK ConveyorInterlock\nVAR_INPUT\n  run_cmd : BOOL;\n  guard_closed : BOOL;\n  estop_active : BOOL;\n  downstream_full : BOOL;\nEND_VAR\nVAR_OUTPUT\n  conv_run : BOOL;\nEND_VAR\n\nconv_run := run_cmd AND guard_closed AND NOT estop_active AND NOT downstream_full;\n\nEND_FUNCTION_BLOCK\n```\nNeed maybe output assignment in code. Return exactly."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 425,
+      "completion_tokens": 392,
+      "total_tokens": 817,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 296
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 169
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

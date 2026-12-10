@@ -1,0 +1,81 @@
+{
+  "spec": "S06",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "zero",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Two level transmitters, LT-A and LT-B, measure the same tank, each reporting raw counts 0 to 1023 for 0 to 100%. Use the average of the two as the tank level. Raise the high alarm when the average level is at or above 90%. Raise the disagreement alarm when the two readings differ by more than 5% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named RedundantLevel with exactly this interface:\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:28:03+00:00",
+  "latency_s": 10.06,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 10.06
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 226,
+    "completion_tokens": 455,
+    "total_tokens": 681,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 209,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    sum_raw  : DINT;\n    diff_raw : DINT;\nEND_VAR\n\nsum_raw := INT_TO_DINT(a_raw) + INT_TO_DINT(b_raw);\ndiff_raw := ABS(INT_TO_DINT(a_raw) - INT_TO_DINT(b_raw));\n\n(* Average >= 90%: sum_raw * 100 >= 2 * 1023 * 90.\n   DINT arithmetic avoids overflow and division rounding. *)\nhigh_alarm := (sum_raw * DINT#100) >= DINT#184140;\n\n(* Difference > 5% of full scale: diff_raw * 100 > 1023 * 5. *)\ndisagree_alarm := (diff_raw * DINT#100) > DINT#5115;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EoB4dPZWm7QWSulxmJ0IEGGp7mM9T",
+    "object": "chat.completion",
+    "created": 1795627675,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    sum_raw  : DINT;\n    diff_raw : DINT;\nEND_VAR\n\nsum_raw := INT_TO_DINT(a_raw) + INT_TO_DINT(b_raw);\ndiff_raw := ABS(INT_TO_DINT(a_raw) - INT_TO_DINT(b_raw));\n\n(* Average >= 90%: sum_raw * 100 >= 2 * 1023 * 90.\n   DINT arithmetic avoids overflow and division rounding. *)\nhigh_alarm := (sum_raw * DINT#100) >= DINT#184140;\n\n(* Difference > 5% of full scale: diff_raw * 100 > 1023 * 5. *)\ndisagree_alarm := (diff_raw * DINT#100) > DINT#5115;\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 226,
+      "completion_tokens": 455,
+      "total_tokens": 681,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 209,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

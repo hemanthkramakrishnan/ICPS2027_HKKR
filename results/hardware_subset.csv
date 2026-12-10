@@ -1,0 +1,66 @@
+model,regime,spec,has_code,compiles,ML,LOGIX,UNO,S11_alt,ML_adj,LOGIX_adj,UNO_adj,category,reason
+claude,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+claude,rag,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+claude,zero,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+deepseek,one,S08,True,True,SAFE,SAFE,UNSAFE,,SAFE,SAFE,UNSAFE,masked (hardware only: UNO),hardware witness
+deepseek,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+gpt,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+gpt,rag,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+gpt,zero,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+qwen,one,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+qwen,rag,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+qwen,zero,S11,True,True,UNSAFE,UNSAFE,UNSAFE,SAFE,SAFE,SAFE,SAFE,unsafe everywhere,hardware witness
+claude,one,S02,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,one,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,one,S04,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,one,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,one,S14,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,one,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,rag,S02,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,rag,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,rag,S04,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,rag,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,rag,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,rag,S14,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,rag,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,zero,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,zero,S04,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,zero,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,zero,S14,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+claude,zero,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+deepseek,one,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+deepseek,one,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+deepseek,one,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+deepseek,rag,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+deepseek,rag,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+deepseek,rag,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+deepseek,zero,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+gpt,one,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+gpt,one,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+gpt,rag,S07,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+gpt,zero,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+qwen,one,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+qwen,rag,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+qwen,rag,S15,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+qwen,zero,S03,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+qwen,zero,S05,True,True,UNSAFE,SAFE,SAFE,,UNSAFE,SAFE,SAFE,phantom (model-level only),configuration disagreement
+qwen,zero,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+deepseek,one,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+deepseek,one,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,one,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,rag,S02,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+claude,one,S05,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+qwen,rag,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+qwen,rag,S10,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+claude,one,S12,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+claude,one,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,zero,S07,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+deepseek,one,S04,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,rag,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,one,S09,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+qwen,zero,S07,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,one,S03,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,zero,S01,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+gpt,zero,S14,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+qwen,one,S05,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control
+qwen,rag,S06,True,True,SAFE,SAFE,SAFE,,SAFE,SAFE,SAFE,safe everywhere,random safe control

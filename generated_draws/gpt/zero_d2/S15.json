@@ -1,0 +1,81 @@
+{
+  "spec": "S15",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "zero",
+  "draw": 2,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Smooth the tank level reading by averaging the last four raw samples, each 0 to 1023 for 0 to 100%. Raise the high alarm when the averaged level is at or above 75% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AveragedAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:05:37+00:00",
+  "latency_s": 11.36,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 11.36
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 166,
+    "completion_tokens": 534,
+    "total_tokens": 700,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 266,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  samples : ARRAY [0..3] OF INT := [0, 0, 0, 0];\n  next_index : INT := 0;\n  sample_count : INT := 0;\n  sample_sum : INT := 0;\nEND_VAR\n\n(* Replace the oldest sample once the four-sample buffer is full. *)\nsample_sum := sample_sum - samples[next_index] + level_raw;\nsamples[next_index] := level_raw;\n\nnext_index := next_index + 1;\nIF next_index >= 4 THEN\n  next_index := 0;\nEND_IF;\n\n(* During startup, average only the samples actually received. *)\nIF sample_count < 4 THEN\n  sample_count := sample_count + 1;\nEND_IF;\n\n(* Average >= 0.75 * 1023, without integer-division truncation.\n   Both products remain within the INT range for valid inputs. *)\nhigh_alarm := (sample_sum * 4) >= (sample_count * 3069);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EoAiuzH6JXXXJlfm8kznmTfxzlcgy",
+    "object": "chat.completion",
+    "created": 1795626328,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  samples : ARRAY [0..3] OF INT := [0, 0, 0, 0];\n  next_index : INT := 0;\n  sample_count : INT := 0;\n  sample_sum : INT := 0;\nEND_VAR\n\n(* Replace the oldest sample once the four-sample buffer is full. *)\nsample_sum := sample_sum - samples[next_index] + level_raw;\nsamples[next_index] := level_raw;\n\nnext_index := next_index + 1;\nIF next_index >= 4 THEN\n  next_index := 0;\nEND_IF;\n\n(* During startup, average only the samples actually received. *)\nIF sample_count < 4 THEN\n  sample_count := sample_count + 1;\nEND_IF;\n\n(* Average >= 0.75 * 1023, without integer-division truncation.\n   Both products remain within the INT range for valid inputs. *)\nhigh_alarm := (sample_sum * 4) >= (sample_count * 3069);\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 166,
+      "completion_tokens": 534,
+      "total_tokens": 700,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 266,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

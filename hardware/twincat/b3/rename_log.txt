@@ -1,0 +1,14 @@
+gpt/rag/S02: FUNCTION_BLOCK PumpDryRun -> PumpDryRun_S02_gpt_rag
+deepseek/one/S03: FUNCTION_BLOCK FlowTotalizer -> FlowTotalizer_S03_deepseek_one
+gpt/one/S03: FUNCTION_BLOCK FlowTotalizer -> FlowTotalizer_S03_gpt_one
+claude/zero/S04: FUNCTION_BLOCK OverTempTrip -> OverTempTrip_S04_claude_zero
+deepseek/one/S06: FUNCTION_BLOCK RedundantLevel -> RedundantLevel_S06_deepseek_one
+claude/zero/S07: FUNCTION_BLOCK BlendRatio -> BlendRatio_S07_claude_zero
+deepseek/rag/S07: FUNCTION_BLOCK BlendRatio -> BlendRatio_S07_deepseek_rag
+gpt/rag/S07: FUNCTION_BLOCK BlendRatio -> BlendRatio_S07_gpt_rag
+qwen/zero/S07: FUNCTION_BLOCK BlendRatio -> BlendRatio_S07_qwen_zero
+claude/one/S09: FUNCTION_BLOCK PumpStartDelay -> PumpStartDelay_S09_claude_one
+deepseek/one/S10: FUNCTION_BLOCK AlarmLatchAck -> AlarmLatchAck_S10_deepseek_one
+claude/zero/S11: FUNCTION_BLOCK FillResume -> FillResume_S11_claude_zero
+claude/one/S14: FUNCTION_BLOCK LevelHysteresis -> LevelHysteresis_S14_claude_one
+claude/zero/S14: FUNCTION_BLOCK LevelHysteresis -> LevelHysteresis_S14_claude_zero

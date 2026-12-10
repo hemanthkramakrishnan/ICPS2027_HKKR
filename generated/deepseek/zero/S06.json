@@ -1,0 +1,64 @@
+{
+  "spec": "S06",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Two level transmitters, LT-A and LT-B, measure the same tank, each reporting raw counts 0 to 1023 for 0 to 100%. Use the average of the two as the tank level. Raise the high alarm when the average level is at or above 90%. Raise the disagreement alarm when the two readings differ by more than 5% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named RedundantLevel with exactly this interface:\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:38:16+00:00",
+  "latency_s": 9.34,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 309,
+    "completion_tokens": 1281,
+    "total_tokens": 1590,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1067
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 309
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  avg_pct : REAL;\n  diff_pct : REAL;\nEND_VAR\n\navg_pct := ((INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0) / 1023.0 * 100.0;\ndiff_pct := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) / 1023.0 * 100.0;\n\nhigh_alarm := avg_pct >= 90.0;\ndisagree_alarm := diff_pct > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "d20c4817-a650-44ce-907e-3dd37a8ffad4",
+    "object": "chat.completion",
+    "created": 1792013887,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  avg_pct : REAL;\n  diff_pct : REAL;\nEND_VAR\n\navg_pct := ((INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0) / 1023.0 * 100.0;\ndiff_pct := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) / 1023.0 * 100.0;\n\nhigh_alarm := avg_pct >= 90.0;\ndisagree_alarm := diff_pct > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer IEC 61131-3 ST function block RedundantLevel. Need compute average level from two raw counts 0-1023 for 0-100%. High alarm when average level >=90%. Disagreement when two readings differ by more than 5% of full scale. Need exactly interface. Called once per scan. Need return only complete function block in single ```iecst. Need be careful about types, conversion. Raw counts INT 0..1023 linear over 0-100%. Average of two as tank level. We can compute percent average = (a_raw + b_raw) / 2 / 1023 * 100.0. Or compare thresholds in counts. High alarm: average percent >=90 -> average counts >= 0.9*1023 = 920.7? Since raw counts integer. If avg >= 920.7. Average of two ints maybe real. Need use REAL. Disagreement: difference more than 5% of full scale. 5% FS = 0.05*1023 = 51.15 counts. Difference >51.15. Use ABS(a-b) > 51.15. Could use REAL. Need avoid division integer. Need exact interface only.\n\nImplement:\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;\n  b_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  avg_real : REAL;\n  diff_real : REAL;\n  avg_pct : REAL;\nEND_VAR\n\navg_real := (INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0;\navg_pct := avg_real / 1023.0 * 100.0;\nhigh_alarm := avg_pct >= 90.0;\ndiff_real := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw));\ndisagree_alarm := diff_real > (0.05 * 1023.0);\n\nNeed consider if a_raw/b_raw invalid? Not specified. No need. We can just use.\n\nQuestion says \"Use the average of the two as the tank level.\" Could be average raw then to percent; linear so equivalent. High alarm at average level at or above 90%. Since 90% of 0-1023 = 920.7? Actually full scale 0 to 1023 corresponds 0 to 100%, so percent = count / 1023 * 100. 90% corresponds count = 0.9*1023 = 920.7. If average count >= 920.7. Difference > 5% FS = >51.15. Use constants.\n\nNeed return only code. Could use REAL constants. Need maybe include VAR_TEMP? Not needed.\n\nPotential issue: \"two readings differ by more than 5% of full scale\" differ in percent, not counts. Difference percent = ABS(a_raw-b_raw)/1023*100 > 5.0. Equivalent diff_real > 51.15. Good.\n\nNeed exactly interface. Could also avoid VAR by direct expressions? Outputs only. But internal variables in VAR okay? Function block interface exactly VAR_INPUT, VAR_OUTPUT. Extra VAR allowed? The prompt says exactly this interface for inputs/outputs. It doesn't say no internal vars. Function block can have VAR. We need \"Return only complete FUNCTION_BLOCK\". We can include VAR.\n\nPotential issue around ABS on REAL? In IEC 61131-3, ABS can overload INT, REAL. Use ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)). Good.\n\nNeed maybe use DINT? Not needed.\n\nLet's craft complete ST.\n\n```\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nVAR\n  avg_pct : REAL;\n  diff_pct : REAL;\nEND_VAR\n\navg_pct := ((INT_TO_REAL(a_raw) + INT_TO_REAL(b_raw)) / 2.0) / 1023.0 * 100.0;\ndiff_pct := ABS(INT_TO_REAL(a_raw) - INT_TO_REAL(b_raw)) / 1023.0 * 100.0;\n\nhigh_alarm := avg_pct >= 90.0;\ndisagree_alarm := diff_pct > 5.0;\n\nEND_FUNCTION_BLOCK\n```\n\nThis uses percentage difference. Good.\n\nNeed maybe mention \"called once per scan\" no edge detection needed, combinational.\n\nEnsure syntax: END_FUNCTION_BLOCK is usually correct? IEC 61131-3 uses END_FUNCTION_BLOCK. Alternative: END_FUNCTION_BLOCK. Good.\n\nNeed code block with ```iecst. Final answer only code block."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 309,
+      "completion_tokens": 1281,
+      "total_tokens": 1590,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1067
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 309
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

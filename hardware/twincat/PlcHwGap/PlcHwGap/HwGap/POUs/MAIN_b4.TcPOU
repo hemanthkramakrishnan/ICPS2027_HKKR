@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="MAIN_b4" Id="{7c59f026-6639-5689-b0a6-e70c248a3fea}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN_b4
+VAR
+  bBusy : BOOL;
+  bAllDone : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* Runs the tests one after another. Each line stands alone: to drop a program that does not
+   compile, delete its line here and exclude its two POUs from the build. *)
+bBusy := FALSE;
+IF NOT bBusy AND NOT P_S03_claude_rag.bDone THEN P_S03_claude_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S03_qwen_one.bDone THEN P_S03_qwen_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S04_claude_one.bDone THEN P_S04_claude_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_deepseek_one.bDone THEN P_S05_deepseek_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_deepseek_zero.bDone THEN P_S05_deepseek_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_gpt_zero.bDone THEN P_S05_gpt_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S05_qwen_zero.bDone THEN P_S05_qwen_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_claude_one.bDone THEN P_S07_claude_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S07_gpt_zero.bDone THEN P_S07_gpt_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S09_gpt_one.bDone THEN P_S09_gpt_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S10_qwen_rag.bDone THEN P_S10_qwen_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_deepseek_one.bDone THEN P_S11_deepseek_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_gpt_zero.bDone THEN P_S11_gpt_zero(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S11_qwen_rag.bDone THEN P_S11_qwen_rag(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S15_claude_one.bDone THEN P_S15_claude_one(); bBusy := TRUE; END_IF
+IF NOT bBusy AND NOT P_S15_claude_zero.bDone THEN P_S15_claude_zero(); bBusy := TRUE; END_IF
+bAllDone := NOT bBusy;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

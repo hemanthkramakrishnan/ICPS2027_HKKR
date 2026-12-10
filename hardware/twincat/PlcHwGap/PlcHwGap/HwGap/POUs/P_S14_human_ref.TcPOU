@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="P_S14_human_ref" Id="{5f656e78-1b88-50cb-bdd1-bcd0954a0906}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM P_S14_human_ref
+VAR CONSTANT
+  L : DINT := 6;   (* scans per sequence *)
+  M : DINT := 120;   (* scans in total = 20 sequences x 6 *)
+END_VAR
+VAR
+  fb : ARRAY[0..19] OF LevelHysteresis_S14_human_ref;   (* fresh instance per sequence *)
+  k : DINT := 0;
+  i : DINT;
+  bDone : BOOL;
+  aIn_level_raw : ARRAY[0..119] OF INT := [95, 704, 786, 770, 767, 494, 742, 413, 434, 615, 741, 455, 498, 453, 999, 488, 411, 250, 797, 37, 799, 518, 424, 908, 453, 740, 764, 758, 788, 744, 769, 932, 552, 395, 456, 778, 416, 758, 746, 788, 781, 603, 457, 323, 494, 900, 762, 615, 743, 521, 517, 527, 500, 758, 828, 762, 689, 457, 640, 304, 517, 392, 499, 743, 792, 21, 581, 787, 851, 790, 342, 741, 741, 776, 808, 574, 534, 510, 988, 461, 771, 618, 603, 576, 497, 361, 761, 112, 806, 552, 731, 743, 572, 877, 817, 776, 762, 463, 592, 66, 792, 753, 785, 425, 781, 788, 773, 445, 768, 551, 502, 738, 916, 555, 743, 798, 836, 791, 690, 761];
+  aOut_fill_valve : ARRAY[0..119] OF BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bDone THEN
+  i := k / L;
+  fb[i](level_raw := aIn_level_raw[k]);
+  aOut_fill_valve[k] := fb[i].fill_valve;
+  k := k + 1;
+  bDone := k >= M;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

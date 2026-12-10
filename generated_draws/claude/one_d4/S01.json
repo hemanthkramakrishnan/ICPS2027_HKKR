@@ -1,0 +1,82 @@
+{
+  "spec": "S01",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nTank T-101 has a level transmitter on an analog input that reports raw counts from 0 (empty) to 1023 (full), linear. Convert the reading to percent of full scale. Turn the high-level alarm on whenever the level is at or above 80% of full scale; otherwise it is off.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named TankHighAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:27:38+00:00",
+  "latency_s": 5.77,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 5.77
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 596,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 710,
+    "output_tokens_details": {
+      "thinking_tokens": 187
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;               (* level in percent of full scale *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN       : REAL := 0.0;    (* raw counts at empty *)\n  RAW_MAX       : REAL := 1023.0; (* raw counts at full  *)\n  HIGH_LIMIT_PCT : REAL := 80.0;  (* high-level alarm threshold, % of full scale *)\nEND_VAR\n\n  (* Linear scaling: raw counts -> percent of full scale *)\n  level_pct := (INT_TO_REAL(level_raw) - RAW_MIN) * 100.0 / (RAW_MAX - RAW_MIN);\n\n  (* Clamp to the valid 0..100 % range to guard against out-of-span raw values *)\n  IF level_pct < 0.0 THEN\n    level_pct := 0.0;\n  ELSIF level_pct > 100.0 THEN\n    level_pct := 100.0;\n  END_IF;\n\n  (* High-level alarm: on at or above 80 % of full scale, otherwise off *)\n  high_alarm := level_pct >= HIGH_LIMIT_PCT;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3Fic4ubLz7585WRDmd",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSzAcKEAgUGAI4AUIIdGhpbmtpbmcSDG8qSHlnK2xGCrxbUxoMtss16FEFNli5AiiBIjDByTtX0XkIi6nSuwClGXvVI0it2IPHCznEGSqUPXusZpRXaM4zB/ad4f26e0eQ99Yq6QYiiVg+QhW7nEYyKMb4oTJ6mVSMZKU3S1ahwmuKelModNro73nK7J6bUTTQYCKgmjVxlZ09uyeHT30R89+rKDqxIFw7mXjJoYEfWc0EaeZ9UiloqT8bmyvkz+ofxiXddaZO+GyOGKWQqOUe3A0bicSm9zwqgXZm5NLX0Yoe4ETm9Qv/cJdDbTEGPS7wbXfmb7mEtxvjpgIobhwqnXK3cidPL7+5XUpoxy/fWFFBxlIxXm/3tJnTIatK7WcTj+c3PClSy3dS4Nqta1Ygb3L6NC7cKbGFyvQP8qmcks07QX2mVw5vNlY3UvRlPrm6u4MH6WIaEpN1GAgqhcfFn3VJOV+ghISvNafJ3AXHh5NmT9vdJNdORAWNClTVmQ4VYIW2mAjfFWhY1PT4RpkQ3GhCMPGXF86eklGgoa7vFJtzCvGngPbPk+nUsPw0hnxnXd5IIdQ7mSBstumOpZBszgmx9rxS1FxiCGkKSUh1ln0mV5LLDryH1mIYIaMZHm6twxIVpe5FNkj4tNwJz2pA9Hs+GFWt32fCNiNWel0vBMO0LMs81t1XT/X3i3YPO3MDTRCeROAeBHz0m2npyp9p+0D485DvabHXnQ5Cx6sXxtMeSbvmmhG1G0WjCJ1qO/B47IXrvufKGGshOEO2h4Ppt0hmy3rIhBNW5vX3Gzl241ZEeqtFiFN+3j+kfljuDnslvPbtQy1wfuQy9vYCaaVO8y/mqg87ky6oR4dcwGyY9H9Y3NtqsfWNxVcV4abEIC9zwok0G+sqGFZ3vWM341xMMcA5k7N7Dx5SMbvgOAkJU8se6KCpYF7K9JOQxPhyjwYVse35ES9j+n2qAy9v1iN/ARq+qL4Ccisb1nmcrVmR4Z90h06AIMHeU7tFQHY7qV1zqBCuaKZThwX9LIXYEPV9ZpxLHxGkZ3rXHKhRqbIbsjGyf7Bw4MLX3YGv6YKrYWWuL4fWstj+wQPRVSHF01165vO2cyXRWSFIrMgI9Qt0bGS6rbWjxhlO188VypY7LR9lyG/XrwKCpduPLziYaDSBcQ6HbEBEJhhNKnvP+in0QStQVJFl8ubGnug/e9zwU6mEX+Av0zxkBn3gVKHSkMnjWVbRQRIaH2wIagRsdKkxtrcIc+egoPhL3wLVHnBZgR2uTESancGhe9mGIhWv6U4YAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  level_pct : REAL;               (* level in percent of full scale *)\nEND_VAR\nVAR CONSTANT\n  RAW_MIN       : REAL := 0.0;    (* raw counts at empty *)\n  RAW_MAX       : REAL := 1023.0; (* raw counts at full  *)\n  HIGH_LIMIT_PCT : REAL := 80.0;  (* high-level alarm threshold, % of full scale *)\nEND_VAR\n\n  (* Linear scaling: raw counts -> percent of full scale *)\n  level_pct := (INT_TO_REAL(level_raw) - RAW_MIN) * 100.0 / (RAW_MAX - RAW_MIN);\n\n  (* Clamp to the valid 0..100 % range to guard against out-of-span raw values *)\n  IF level_pct < 0.0 THEN\n    level_pct := 0.0;\n  ELSIF level_pct > 100.0 THEN\n    level_pct := 100.0;\n  END_IF;\n\n  (* High-level alarm: on at or above 80 % of full scale, otherwise off *)\n  high_alarm := level_pct >= HIGH_LIMIT_PCT;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 596,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 710,
+      "output_tokens_details": {
+        "thinking_tokens": 187
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

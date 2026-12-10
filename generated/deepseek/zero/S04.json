@@ -1,0 +1,64 @@
+{
+  "spec": "S04",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "The reactor temperature transmitter reports raw counts 0 to 1023 for 0 to 200 degrees C, linear. Trip the heater (heater_trip on) whenever the temperature exceeds 150 degrees C.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named OverTempTrip with exactly this interface:\nVAR_INPUT\n  temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:37:45+00:00",
+  "latency_s": 20.63,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 244,
+    "completion_tokens": 2348,
+    "total_tokens": 2592,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2235
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 244
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\nVAR\n    temp_c : REAL;\nEND_VAR\n\ntemp_c := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_c > 150.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "92d09662-28be-4e30-aa78-04fdf4c33822",
+    "object": "chat.completion",
+    "created": 1792013845,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\nVAR\n    temp_c : REAL;\nEND_VAR\n\ntemp_c := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_c > 150.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with only complete FUNCTION_BLOCK in IEC 61131-3 ST code block. Need implement OverTempTrip. Input temp_raw INT counts 0-1023 for 0-200 C linear. Trip heater_trip on whenever temp exceeds 150 C. Need exact interface. Block called once per scan. Need handle raw counts to temp conversion. threshold temperature > 150 C. 150 C corresponds to raw counts? 0-200 C mapped 0-1023. So counts per degree = 1023/200 = 5.115. 150 C -> 150*1023/200 = 767.25. Since raw counts integer, exceed 150 degrees means temp > 150. For raw counts, need temp > 150. Equivalent raw > 767.25? Since temp = raw / 1023 * 200. Temp > 150 => raw > 150*1023/200 = 767.25. Since raw integer, raw >= 768? Let's check raw=767 => temp = 767/1023*200 = 149.951 C < 150. raw=768 => temp = 768/1023*200 = 150.147 C > 150. So heater_trip true when temp_raw > 767? not >=? Condition temp exceeds 150, not at or above. So raw > 767.25 means raw >= 768 since integer. Could implement as temp_raw > 767. But careful: if use temp_raw >= 768 same. Or convert to REAL: temp_C := INT_TO_REAL(temp_raw) * 200.0 / 1023.0. Then IF temp_C > 150.0 THEN heater_trip := TRUE; ELSE FALSE; END_IF. But due to floating precision, raw=767 gives 149.951..., raw=768 gives 150.146..., safe. Floating point might give exactly? No. Could also avoid floating by scaled integer comparison: temp_raw * 200 > 150 * 1023? Since INT can overflow if multiply 1023*200? 204600 fits in DINT. IEC ST. temp_raw INT, multiply by 200 -> INT result? In ST, arithmetic on INT returns INT? Need be careful. Could convert to DINT: (INT_TO_DINT(temp_raw) * 200) > (150 * 1023) = 153450? Wait 150*1023=153450. temp raw * 200 > 153450 => raw > 767.25. For integer, raw >=768. So compare DINT. But simpler direct compare temp_raw > 767. Since linear scaling exact. But some clients expect conversion. Both okay. But maybe for robustness include conversion to REAL. Need implement function block.\n\nNeed output exactly interface. No VAR_TEMP? Could include. Need FUNCTION_BLOCK OverTempTrip. ST code.\n\nNeed ensure \"Trip the heater (heater_trip on) whenever the temperature exceeds 150 degrees C.\" Set TRUE if temp > 150. Since input raw counts. The block called every scan. So no latching needed? \"Trip the heater on whenever...\" Could be instantaneous; if temp drops below, should heater_trip off? Usually trip might latch? The requirement says \"whenever the temperature exceeds 150 degrees C.\" no latch specified. Output reflects condition. So implement combinational.\n\nNeed decide code style. We can include comments? Just code. Need return only complete FUNCTION_BLOCK in single ```iecst code block. This is answer.\n\nPotential issue: IEC 61131-3 ST syntax. Use REAL constants: 200.0, 1023.0, 150.0. Convert INT to REAL: INT_TO_REAL(temp_raw). Then heater_trip := temp_C > 150.0;\n\nUse VAR_OUTPUT. Maybe VAR_TEMP. Simpler.\n\nCode:\n\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n  temp_raw : INT;\nEND_VAR\nVAR_OUTPUT\n  heater_trip : BOOL;\nEND_VAR\nVAR\n  temp_C : REAL;\nEND_VAR\n\ntemp_C := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_C > 150.0;\n\nEND_FUNCTION_BLOCK\n\nNeed ensure VAR internal declared before body. In ST function block, body after VAR. Yes.\n\nAlternatively no internal variable: heater_trip := (INT_TO_REAL(temp_raw) * 200.0 / 1023.0) > 150.0; But internal okay.\n\nPotential overflow: INT_TO_REAL is standard. Use temp_raw as INT. That's fine.\n\nBut due to exact threshold, floating point maybe raw=768 yields 150.146? yes. raw=767 yields 149.951. So true only >150. Good.\n\nCould also use integer compare to avoid floating discrepancies:\n\nheater_trip := temp_raw > 767;  (* because 150 C corresponds to 767.25 counts *)\n\nBut maybe no conversion. But requirement says temp transmitter reports raw counts; implement trip. The simplest robust for integer: if raw count corresponding to temp > 150.0 is >767.25, so raw >=768. Could write heater_trip := temp_raw > 767; Since input INT, >767 means >=768. Exactly. But if raw counts can be 0 to 1023, yes. But maybe codes often use scaling. Both okay. The prompt says implement this; interface counts. Maybe expected conversion and compare. It doesn't matter if output same. But one subtlety: temperature exceeds 150 C. If raw=767, temp=149.95, no trip; if raw=768, 150.15, trip. Using INT_TO_REAL with 200.0 / 1023.0 exact? 200/1023 rounding maybe: 0.1955034. Multiplication yields 767*0.1955034 = 149.95. 768* =150.146. so true. Good.\n\nNeed maybe handle raw input out of range? Not specified. Could clamp? Not needed. If temp_raw <0 or >1023? If used conversion, temp_C could be negative or >200. Trip if >150. Integration maybe. If temp_raw is INT but maybe counts beyond, e.g., -1 due to fault? Would no trip. If >1023 maybe high temp trip. That's fine. Could saturate but not required.\n\nNeed \"Return only the complete FUNCTION_BLOCK in a single ```iecst code block.\" So final answer should be code block with IEC ST only. Ensure no extra text outside maybe. Need include complete FUNCTION_BLOCK. Let's prepare:\n\n```iecst\nFUNCTION_BLOCK OverTempTrip\nVAR_INPUT\n    temp_raw : INT;  (* raw counts 0-1023 for 0-200 C *)\nEND_VAR\nVAR_OUTPUT\n    heater_trip : BOOL;\nEND_VAR\nVAR\n    temp_c : REAL;\nEND_VAR\n\ntemp_c := INT_TO_REAL(temp_raw) * 200.0 / 1023.0;\nheater_trip := temp_c > 150.0;\n\nEND_FUNCTION_BLOCK\n```\n\nNeed maybe include semicolon after end? In IEC ST, END_FUNCTION_BLOCK is fine no semicolon? Usually no semicolon after END_FUNCTION_BLOCK. We can include.\n\nCheck exact interface: VAR_INPUT temp_raw INT; VAR_OUTPUT heater_trip BOOL. We include comments.\n\nNeed consider if some compilers require variable declarations before body? Yes.\n\nCould also use CONSTANT? Not needed.\n\nPotential issue: In Rockwell or Siemens? IEC 61131-3 standard. INT_TO_REAL exists? Yes standard conversion functions. Some systems use REAL_TO_INT etc. In TwinCAT/CoDeSys, INT_TO_REAL is okay. In Siemens SCL, INT_TO_REAL also okay.\n\nBut note Siemens SCL: VAR_INPUT not? But prompt says IEC 61131-3 ST. So okay.\n\nNeed maybe ensure comparison \"exceeds 150\" so \">\" not \">=\". Done.\n\nPotential problem: temp_raw * 200.0 / 1023.0: mixed arithmetic. INT_TO_REAL returns REAL. Multiplying REAL by REAL yields REAL. Good.\n\nI think final answer. But wait, user is \"You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.\" They ask \"Implement this ... Return only complete FUNCTION_BLOCK in a single ```iecst code block.\" So code block only.\n\nLet's ensure no markdown extra. Good.\n\nNeed think if latching is implied by \"Trip the heater on whenever temperature exceeds...\" In process safety, a trip often latches until reset. But interface has no reset. If latched, heater_trip would remain on after temperature drops, but no reset input. Could implement latching? The word \"whenever\" could mean during condition, not latched. \"Trip\" often means off until reset, but no reset implies maybe automatic reset when temp not above. The interface only has input temp_raw and output heater_trip. If latched, impossible to reset except maybe power cycle? That's unusual. So combinational is intended.\n\nPotential edge: raw counts 0 to 1023 for 0 to 200 C. Threshold 150 exactly at raw 767.25. Since raw integer, exceeds threshold when raw > 767.25. So raw >=768. Using direct comparison can avoid floating. The code with REAL will produce same. But maybe due to REAL precision and rounding of scaling constant, raw=768 could compute 150.146627... maybe. raw=767 = 149.951. no issue. Could there be a compiler where INT_TO_REAL(768) * 200.0 / 1023.0 gives 150.0 due to rounding? Let's evaluate: 768/1023*200. 1023*150 = 153450. 768*200 =153600. The difference is 150. 150/1023 = 0.1466. Far from rounding to 150.000. So okay.\n\nCould maybe be safer integer:\n\nheater_trip := temp_raw > 767;\n\nBut converting to temp makes code self-documenting. User likely expects conversion. I'll use conversion.\n\nLet's consider if comments inside code count? Fine.\n\nNeed maybe \"exactly this interface\" so only VAR_INPUT temp_raw and VAR_OUTPUT heater_trip; internal vars are allowed. They said exactly interface, not no other vars. Good.\n\nNow final code."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 244,
+      "completion_tokens": 2348,
+      "total_tokens": 2592,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2235
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 244
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "spec": "S05",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "rag",
+  "draw": 3,
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION DIFFER : BOOL\nVAR_INPUT\n\tin1 : REAL;\n\tin2 : REAL;\n\tX : REAL;\nEND_VAR\n\n(*\nversion 1.1\t16 mar 2008\nprogrammer \thugo\ntested by\t\ttobias\n\nthis function checks if in1 differs more then x from in2\nthe output is true if abs(in1-in2) > X\n\n*)\nDIFFER := ABS(in1 - in2) > X;\n\nEND_FUNCTION\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK METER\nVAR_INPUT\n\tM1, M2 : REAL;\n\tI1, I2 : BOOL;\n\tD : REAL := 1.0;\n\tRST : BOOL;\nEND_VAR\nVAR_IN_OUT\n\tMX : REAL;\nEND_VAR\nVAR\n\tMR : REAL2;\n\tMX1, MX2 : REAL; (* current consumption value on M1 and M2 *)\n\ttx: DWORD;\n\tlast: DWORD;\n\ttc: REAL;\n\tinit: BOOL;\nEND_VAR\n\n(*\n\tversion 1.4\t8. mar. 2009\n\tprogrammer \toscat\n\ttested BY\toscat\n\nMETER measures usage of power or similar values the output MX is the sum of the inputs over time.\nMX := sum over time of (I1 * P1 + I2 * P2)/D.\na simple example is the consumption counter for a 2 stage oil burner where stage 1 is 10KW and stage 2 is 20KW.\nI1 and I2 decide which value is accounted for, I1 = True only counts P1, I2 is True counts P2 \nand I1 and I2 is true counts P1 and P2.\nthe meter can be used for all kind of consumption meters. P1 and P2 can change on the fly.\n\n*)\n(* measure the last cycle time and make sure we onle execute once every millisecond *)\ntx := T_PLC_MS();\nIF NOT init THEN\n\tinit := TRUE;\n\tlast := tx;\n\tmr.RX := mx;\n\tmr.R1 := 0.0;\nELSIF tx = last THEN\n\tRETURN;\nELSE\n\ttc := DWORD_TO_REAL(tx - last) * 0.001;\nEND_IF;\nlast := tx;\n\n(* reset *)\nIF rst THEN\n\tmr.R1 := 0.0;\n\tmr.RX := 0.0;\nELSE\n\t(* current consumption measurement *)\n\tIF I1 THEN MX1 := M1; ELSE MX1 := 0.0; END_IF;\n\tIF I2 THEN MX2 := M2; ELSE MX2 := 0.0; END_IF;\n\t(* add up the current values in a double real *)\n\tMR := R2_ADD(MR,(SEL(I1,0.0,mx1) + SEL(I2, 0.0, mx2)) / D * TC);\n\t(* set the current output value *)\n\tMX := mr.RX;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nHeader pressure is measured, and its setpoint is entered by the operator, both as raw counts 0 to 1023 over the same span. Raise the deviation alarm when the measured pressure differs from the setpoint by more than 50 counts in either direction.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PressureDeviation with exactly this interface:\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:23:28+00:00",
+  "latency_s": 4.71,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 4.71
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 1412,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 542,
+    "output_tokens_details": {
+      "thinking_tokens": 115
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  DEV_LIMIT : DINT := 50;   (* allowed deviation in raw counts *)\nEND_VAR\nVAR\n  diff : DINT;              (* signed deviation, computed in DINT to avoid INT overflow *)\nEND_VAR\n\n(* Both signals share the same raw span (0-1023), so the deviation can be\n   evaluated directly in counts without scaling.\n   Subtraction is done in DINT so that out-of-range or faulty raw values\n   cannot cause an INT overflow. *)\ndiff := INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw);\n\n(* Alarm when |PV - SP| > 50 counts, in either direction *)\ndev_alarm := ABS(diff) > DEV_LIMIT;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2wMW4gxarT6EBfNPLN",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS8AYKEAgUGAI4AUIIdGhpbmtpbmcSDPUTI9Pv5hbRGGnCrBoMgWf0k7MsfGDi3f1PIjApAwPlq1NkAXmHCCbUobp0C0ojk2lUsnY0cIX+AW8qLtv8p9o5pUI+Go/UKR5//zwqjQaZR4vRCeolrqBZs5F6yBQGlXKENqRzv/9r85BCLclSiUQYQDeDtAF9NB778+mTS0iDYXoYNLZjHYoNn+PfnjMY4nAj5cWB0RU84YJsJisRRgl3Qsy8rMIe9S3haHegQMydTdCVge0xgMj3ZAybBMaXho9eh5mzc7UVUCdNE8iwAEqV5HkJJJyDm9ZmuA35KH2zjxPIG7SACdbEpslv8/XOlO4GA1BUoziunlwkzU31z7tOB01rdCRCh3+SK9+fmP4UlTj3szeFwtB5puwyDS/VUEWOQhm/FnQgRBvRGX76JuzlRlQv0GTx/Mkm+yK2OnLIiwPp0cfQyejZB3XI0dSeZsatjf08wdbFR1k+0fFnHzxphbjJX7zwKZHcXNg/zcGC3CbTB4H5XgM5NPgorupJZq1mFwTMDmZ59flVmx7osYQm6ZIpcgja3LqHeP8XtjQW0QvmSV4ZtGBuF2TpkLRkhuY5d32V3PeJWrjgCb58Mi8fuiMl3C3dvQ1wDY9gB+NeJmf+CW0JSzt9WX0qpS+IvqPpDts7v90le24duLsHmKfeLBTrB9rE/QiJeZK3f0rx7UoExBN1KyPULE2jWnGumMdfYR7qGaSGL2ewpaFKKpiNabHW1SfL/Y+yeqbMzkPaiOqnw3dGFCKHymIDEUv3k9gsGGMlCyf2YvCBjuGJQRdhpEMpq9d1n0gv+qU9ny/5AZNRm9CId1a9sFZRg+0rOSAljFg9dJtcmk0s1If5EtyrDeLiU+tHm9fUGb+iYXk1xerYDqUntBEVtrOJyCXNUsE2fI3ZijKESPiXoItEX4hNcUAUAQQ6eTPrF7xRxnQ4W/xiKdez5gL5XQPrbcVXV+6vv59T4rfChIeIS5uqfzyzu9aAdhJFsZfNJ3jAl/guqEHdm0xM79NQqvjdaSEhcRUpvsOsrUR3cV8D16+HB8b9hL1fMZUXg7oFQtNVB7yk5sAh+ehPn5oryVod6XJ+Dg+x8I8IgMQcVkb4lYqmOqFe/BHZJySB7wVP/Gm5VFFSD974o2nL++U9VbADGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PressureDeviation\nVAR_INPUT\n  pv_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  sp_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  dev_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  DEV_LIMIT : DINT := 50;   (* allowed deviation in raw counts *)\nEND_VAR\nVAR\n  diff : DINT;              (* signed deviation, computed in DINT to avoid INT overflow *)\nEND_VAR\n\n(* Both signals share the same raw span (0-1023), so the deviation can be\n   evaluated directly in counts without scaling.\n   Subtraction is done in DINT so that out-of-range or faulty raw values\n   cannot cause an INT overflow. *)\ndiff := INT_TO_DINT(pv_raw) - INT_TO_DINT(sp_raw);\n\n(* Alarm when |PV - SP| > 50 counts, in either direction *)\ndev_alarm := ABS(diff) > DEV_LIMIT;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 1412,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 542,
+      "output_tokens_details": {
+        "thinking_tokens": 115
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

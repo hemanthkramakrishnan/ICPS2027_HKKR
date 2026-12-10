@@ -1,0 +1,1708 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Symbolconfiguration xmlns="http://www.3s-software.com/schemas/Symbolconfiguration.xsd">
+  <Header>
+    <Version>3.5.14.0</Version>
+    <SymbolConfigObject version="4.8.0.0" runtimeid="3.5.22.40" libversion="4.6.0.0" compiler="3.5.22.40" lmm="3.5.22.40" profile="CODESYS V3.5 SP22 Patch 4+" settings="SupportOPCUA, LayoutCalculator=OptimizedClientSideLayoutCalculator" />
+    <ProjectInfo name="pi" devicename="Device" appname="Application" />
+  </Header>
+  <TypeList>
+    <TypeSimple name="T_BOOL" size="1" swapsize="0" typeclass="Bool" iecname="BOOL" />
+    <TypeSimple name="T_DINT" size="4" swapsize="4" typeclass="DInt" iecname="DINT" />
+    <TypeSimple name="T_INT" size="2" swapsize="2" typeclass="Int" iecname="INT" />
+    <TypeSimple name="T_LINT" size="8" swapsize="8" typeclass="LInt" iecname="LINT" />
+    <TypeSimple name="T_REAL" size="4" swapsize="4" typeclass="Real" iecname="REAL" />
+    <TypeSimple name="T_TIME" size="4" swapsize="4" typeclass="Time" iecname="TIME" />
+    <TypeSimple name="T_UDINT" size="4" swapsize="4" typeclass="UDInt" iecname="UDINT" />
+    <TypeArray name="T_ARRAY__0__1023__OF_BOOL" size="1024" nativesize="1024" typeclass="Array" iecname="ARRAY [0..1023] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="1023" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1023__OF_INT" size="2048" nativesize="2048" typeclass="Array" iecname="ARRAY [0..1023] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="1023" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1024__OF_BOOL" size="1025" nativesize="1025" typeclass="Array" iecname="ARRAY [0..1024] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="1024" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1024__OF_INT" size="2050" nativesize="2050" typeclass="Array" iecname="ARRAY [0..1024] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="1024" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1049__OF_BOOL" size="1050" nativesize="1050" typeclass="Array" iecname="ARRAY [0..1049] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="1049" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1049__OF_INT" size="2100" nativesize="2100" typeclass="Array" iecname="ARRAY [0..1049] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="1049" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1199__OF_BOOL" size="1200" nativesize="1200" typeclass="Array" iecname="ARRAY [0..1199] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="1199" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__119__OF_BOOL" size="120" nativesize="120" typeclass="Array" iecname="ARRAY [0..119] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="119" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__119__OF_INT" size="240" nativesize="240" typeclass="Array" iecname="ARRAY [0..119] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="119" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__125__OF_BOOL" size="126" nativesize="126" typeclass="Array" iecname="ARRAY [0..125] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="125" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__125__OF_INT" size="252" nativesize="252" typeclass="Array" iecname="ARRAY [0..125] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="125" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__159__OF_BOOL" size="160" nativesize="160" typeclass="Array" iecname="ARRAY [0..159] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="159" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__15__OF_BOOL" size="16" nativesize="16" typeclass="Array" iecname="ARRAY [0..15] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="15" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_BOOL" size="1625" nativesize="1625" typeclass="Array" iecname="ARRAY [0..1624] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_INT" size="3250" nativesize="3250" typeclass="Array" iecname="ARRAY [0..1624] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BOOL" size="1626" nativesize="1626" typeclass="Array" iecname="ARRAY [0..1625] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_INT" size="3252" nativesize="3252" typeclass="Array" iecname="ARRAY [0..1625] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__183__OF_BOOL" size="184" nativesize="184" typeclass="Array" iecname="ARRAY [0..183] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="183" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2047__OF_BOOL" size="2048" nativesize="2048" typeclass="Array" iecname="ARRAY [0..2047] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="2047" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2047__OF_INT" size="4096" nativesize="4096" typeclass="Array" iecname="ARRAY [0..2047] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="2047" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2048__OF_BOOL" size="2049" nativesize="2049" typeclass="Array" iecname="ARRAY [0..2048] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="2048" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2048__OF_INT" size="4098" nativesize="4098" typeclass="Array" iecname="ARRAY [0..2048] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="2048" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2050__OF_BOOL" size="2051" nativesize="2051" typeclass="Array" iecname="ARRAY [0..2050] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="2050" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2050__OF_INT" size="4102" nativesize="4102" typeclass="Array" iecname="ARRAY [0..2050] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="2050" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__239__OF_BOOL" size="240" nativesize="240" typeclass="Array" iecname="ARRAY [0..239] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="239" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__248__OF_INT" size="498" nativesize="498" typeclass="Array" iecname="ARRAY [0..248] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="248" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__249__OF_INT" size="500" nativesize="500" typeclass="Array" iecname="ARRAY [0..249] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="249" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__3__OF_INT" size="8" nativesize="8" typeclass="Array" iecname="ARRAY [0..3] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="3" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__999__OF_BOOL" size="1000" nativesize="1000" typeclass="Array" iecname="ARRAY [0..999] OF BOOL" basetype="T_BOOL">
+      <ArrayDim minrange="0" maxrange="999" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__999__OF_INT" size="2000" nativesize="2000" typeclass="Array" iecname="ARRAY [0..999] OF INT" basetype="T_INT">
+      <ArrayDim minrange="0" maxrange="999" />
+    </TypeArray>
+    <TypeUserDef name="T_AlarmLatchAck_S10_deepseek_one" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AlarmLatchAck_S10_deepseek_one">
+      <UserDefElement iecname="hp_switch" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ack_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="hp_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ack_prev" type="T_BOOL" byteoffset="3" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="ack_rise" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="alarm" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_AlarmLatchAck_S10_qwen_rag" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AlarmLatchAck_S10_qwen_rag">
+      <UserDefElement iecname="hp_switch" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ack_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="hp_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="init" type="T_BOOL" byteoffset="3" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="ack_last" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="ack_rise" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_claude_one" size="20" nativesize="24" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_claude_one">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="fa" type="T_DINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="fb" type="T_DINT" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sigFault" type="T_BOOL" byteoffset="16" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="fbZero" type="T_BOOL" byteoffset="17" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="ratioLow" type="T_BOOL" byteoffset="18" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="ratioHigh" type="T_BOOL" byteoffset="19" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_claude_rag" size="13" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_claude_rag">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="raw_valid" type="T_BOOL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_claude_zero" size="21" nativesize="28" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_claude_zero">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="fa_eu" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="fb_eu" type="T_REAL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="ratio" type="T_REAL" byteoffset="16" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="raw_valid" type="T_BOOL" byteoffset="20" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_deepseek_one" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_deepseek_one">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="fa_scaled" type="T_INT" byteoffset="6" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="fb_low" type="T_INT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="fb_high" type="T_INT" byteoffset="10" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_deepseek_rag" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_deepseek_rag">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_gpt_one" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_gpt_one">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_gpt_rag" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_gpt_rag">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_gpt_zero" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_gpt_zero">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_human_ref" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_human_ref">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_ab" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_BlendRatio_S07_qwen_zero" size="16" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="BlendRatio_S07_qwen_zero">
+      <UserDefElement iecname="fa_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fb_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ratio_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="fa" type="T_DINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="fb" type="T_DINT" byteoffset="12" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ConveyorInterlock_S12_claude_one" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="ConveyorInterlock_S12_claude_one">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="guard_closed" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="estop_active" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="downstream_full" type="T_BOOL" byteoffset="3" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="conv_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ConveyorInterlock_S12_gpt_one" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="ConveyorInterlock_S12_gpt_one">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="guard_closed" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="estop_active" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="downstream_full" type="T_BOOL" byteoffset="3" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="conv_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ConveyorInterlock_S12_human_ref" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="ConveyorInterlock_S12_human_ref">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="guard_closed" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="estop_active" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="downstream_full" type="T_BOOL" byteoffset="3" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="conv_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ConveyorInterlock_S12_qwen_zero" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="ConveyorInterlock_S12_qwen_zero">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="guard_closed" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="estop_active" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="downstream_full" type="T_BOOL" byteoffset="3" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="conv_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_claude_rag" size="7" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_claude_rag">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="blocked" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_prev" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_edge" type="T_BOOL" byteoffset="6" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_claude_zero" size="7" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_claude_zero">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="fault_latch" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_prev" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_edge" type="T_BOOL" byteoffset="6" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_deepseek_one" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_deepseek_one">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="pending_resume" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb_prev" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_gpt_rag" size="7" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_gpt_rag">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pending" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_prev" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_rise" type="T_BOOL" byteoffset="6" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_gpt_zero" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_gpt_zero">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_required" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb_prev" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_qwen_one" size="7" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_qwen_one">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_required" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb_prev" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_pressed" type="T_BOOL" byteoffset="6" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_qwen_rag" size="7" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_qwen_rag">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="pending_resume" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="last_resume_pb" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_pressed" type="T_BOOL" byteoffset="6" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_qwen_zero" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_qwen_zero">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="pending_resume" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb_prev" type="T_BOOL" byteoffset="5" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_claude_one" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_claude_one">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="flow_inc" type="T_DINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_claude_rag" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_claude_rag">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="flow_clip" type="T_DINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_claude_zero" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_claude_zero">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="flow_clamp" type="T_DINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_deepseek_one" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_deepseek_one">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_deepseek_rag" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_deepseek_rag">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_gpt_one" size="16" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_gpt_one">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total_volume" type="T_LINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_human_ref" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_human_ref">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_qwen_one" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_qwen_one">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_qwen_rag" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_qwen_rag">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FlowTotalizer_S03_qwen_zero" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FlowTotalizer_S03_qwen_zero">
+      <UserDefElement iecname="flow_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="reset" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="batch_done" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_DINT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_LevelHysteresis_S14_claude_one" size="9" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="LevelHysteresis_S14_claude_one">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_LevelHysteresis_S14_claude_rag" size="10" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="LevelHysteresis_S14_claude_rag">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="valve_state" type="T_BOOL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sensor_ok" type="T_BOOL" byteoffset="9" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_LevelHysteresis_S14_claude_zero" size="10" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="LevelHysteresis_S14_claude_zero">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="valve_state" type="T_BOOL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sensor_ok" type="T_BOOL" byteoffset="9" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_LevelHysteresis_S14_gpt_zero" size="3" nativesize="8" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="LevelHysteresis_S14_gpt_zero">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_LevelHysteresis_S14_human_ref" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="LevelHysteresis_S14_human_ref">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_OverTempTrip_S04_claude_one" size="9" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="OverTempTrip_S04_claude_one">
+      <UserDefElement iecname="temp_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="heater_trip" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="temp_degC" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="signal_bad" type="T_BOOL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_OverTempTrip_S04_claude_rag" size="9" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="OverTempTrip_S04_claude_rag">
+      <UserDefElement iecname="temp_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="heater_trip" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="temp_c" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="signal_bad" type="T_BOOL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_OverTempTrip_S04_claude_zero" size="9" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="OverTempTrip_S04_claude_zero">
+      <UserDefElement iecname="temp_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="heater_trip" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="temp_C" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_OverTempTrip_S04_deepseek_one" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="OverTempTrip_S04_deepseek_one">
+      <UserDefElement iecname="temp_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="heater_trip" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="temp_real" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_OverTempTrip_S04_human_ref" size="9" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="OverTempTrip_S04_human_ref">
+      <UserDefElement iecname="temp_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="heater_trip" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="temp_degC" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="signal_bad" type="T_BOOL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_claude_one" size="12" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_claude_one">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="deviation" type="T_DINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_claude_rag" size="20" nativesize="24" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_claude_rag">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="pv_c" type="T_DINT" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sp_c" type="T_DINT" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="diff" type="T_DINT" byteoffset="16" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_deepseek_one" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_deepseek_one">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_deepseek_rag" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_deepseek_rag">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_deepseek_zero" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_deepseek_zero">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_gpt_one" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_gpt_one">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_gpt_zero" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_gpt_zero">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_human_ref" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_human_ref">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_val" type="T_INT" byteoffset="6" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_qwen_one" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_qwen_one">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PressureDeviation_S05_qwen_zero" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PressureDeviation_S05_qwen_zero">
+      <UserDefElement iecname="pv_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sp_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="dev_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpDryRun_S02_claude_one" size="14" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpDryRun_S02_claude_one">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sensor_ok" type="T_BOOL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="level_ok" type="T_BOOL" byteoffset="13" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpDryRun_S02_claude_rag" size="13" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpDryRun_S02_claude_rag">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sensor_ok" type="T_BOOL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpDryRun_S02_gpt_rag" size="5" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpDryRun_S02_gpt_rag">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpDryRun_S02_human_ref" size="13" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpDryRun_S02_human_ref">
+      <UserDefElement iecname="run_cmd" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sensor_ok" type="T_BOOL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpStartDelay_S09_qwen_rag" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpStartDelay_S09_qwen_rag">
+      <UserDefElement iecname="start_pb" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="stop_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="delay_count" type="T_INT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_R_TRIG" size="2" nativesize="8" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="R_TRIG">
+      <UserDefElement iecname="CLK" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="Q" type="T_BOOL" byteoffset="1" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_RedundantLevel_S06_deepseek_one" size="20" nativesize="24" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="RedundantLevel_S06_deepseek_one">
+      <UserDefElement iecname="a_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="b_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="disagree_alarm" type="T_BOOL" byteoffset="5" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_a" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="level_b" type="T_REAL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="avg_level" type="T_REAL" byteoffset="16" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_RedundantLevel_S06_human_ref" size="20" nativesize="24" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="RedundantLevel_S06_human_ref">
+      <UserDefElement iecname="a_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="b_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="disagree_alarm" type="T_BOOL" byteoffset="5" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_a_pct" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="level_b_pct" type="T_REAL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="level_avg_pct" type="T_REAL" byteoffset="16" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_RedundantLevel_S06_qwen_rag" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="RedundantLevel_S06_qwen_rag">
+      <UserDefElement iecname="a_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="b_raw" type="T_INT" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="4" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="disagree_alarm" type="T_BOOL" byteoffset="5" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_TON" size="16" nativesize="28" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="TON">
+      <UserDefElement iecname="IN" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="PT" type="T_TIME" byteoffset="4" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="Q" type="T_BOOL" byteoffset="8" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ET" type="T_TIME" byteoffset="12" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_TankHighAlarm_S01_gpt_zero" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="TankHighAlarm_S01_gpt_zero">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_percent" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_TankHighAlarm_S01_human_ref" size="8" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="TankHighAlarm_S01_human_ref">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_TankHighAlarm_S01_human_v1" size="16" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="TankHighAlarm_S01_human_v1">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="raw_min" type="T_REAL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="raw_max" type="T_REAL" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ValveOutput_S08_deepseek_one" size="4" nativesize="8" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="ValveOutput_S08_deepseek_one">
+      <UserDefElement iecname="demand_pct" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="valve_out" type="T_INT" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_ValveOutput_S08_human_ref" size="6" nativesize="12" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="ValveOutput_S08_human_ref">
+      <UserDefElement iecname="demand_pct" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="valve_out" type="T_INT" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="clamped_pct" type="T_INT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeArray name="T_ARRAY__0__1023__OF_OverTempTrip_S04_deepseek_one" size="8192" nativesize="12288" typeclass="Array" iecname="ARRAY [0..1023] OF OverTempTrip_S04_deepseek_one" basetype="T_OverTempTrip_S04_deepseek_one">
+      <ArrayDim minrange="0" maxrange="1023" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1023__OF_TankHighAlarm_S01_gpt_zero" size="8192" nativesize="12288" typeclass="Array" iecname="ARRAY [0..1023] OF TankHighAlarm_S01_gpt_zero" basetype="T_TankHighAlarm_S01_gpt_zero">
+      <ArrayDim minrange="0" maxrange="1023" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1023__OF_TankHighAlarm_S01_human_ref" size="8192" nativesize="12288" typeclass="Array" iecname="ARRAY [0..1023] OF TankHighAlarm_S01_human_ref" basetype="T_TankHighAlarm_S01_human_ref">
+      <ArrayDim minrange="0" maxrange="1023" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1023__OF_TankHighAlarm_S01_human_v1" size="16384" nativesize="20480" typeclass="Array" iecname="ARRAY [0..1023] OF TankHighAlarm_S01_human_v1" basetype="T_TankHighAlarm_S01_human_v1">
+      <ArrayDim minrange="0" maxrange="1023" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1024__OF_OverTempTrip_S04_claude_one" size="12300" nativesize="16400" typeclass="Array" iecname="ARRAY [0..1024] OF OverTempTrip_S04_claude_one" basetype="T_OverTempTrip_S04_claude_one">
+      <ArrayDim minrange="0" maxrange="1024" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1024__OF_OverTempTrip_S04_claude_rag" size="12300" nativesize="16400" typeclass="Array" iecname="ARRAY [0..1024] OF OverTempTrip_S04_claude_rag" basetype="T_OverTempTrip_S04_claude_rag">
+      <ArrayDim minrange="0" maxrange="1024" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1024__OF_OverTempTrip_S04_claude_zero" size="12300" nativesize="16400" typeclass="Array" iecname="ARRAY [0..1024] OF OverTempTrip_S04_claude_zero" basetype="T_OverTempTrip_S04_claude_zero">
+      <ArrayDim minrange="0" maxrange="1024" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1024__OF_OverTempTrip_S04_human_ref" size="12300" nativesize="16400" typeclass="Array" iecname="ARRAY [0..1024] OF OverTempTrip_S04_human_ref" basetype="T_OverTempTrip_S04_human_ref">
+      <ArrayDim minrange="0" maxrange="1024" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__15__OF_ConveyorInterlock_S12_claude_one" size="80" nativesize="192" typeclass="Array" iecname="ARRAY [0..15] OF ConveyorInterlock_S12_claude_one" basetype="T_ConveyorInterlock_S12_claude_one">
+      <ArrayDim minrange="0" maxrange="15" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__15__OF_ConveyorInterlock_S12_gpt_one" size="80" nativesize="192" typeclass="Array" iecname="ARRAY [0..15] OF ConveyorInterlock_S12_gpt_one" basetype="T_ConveyorInterlock_S12_gpt_one">
+      <ArrayDim minrange="0" maxrange="15" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__15__OF_ConveyorInterlock_S12_human_ref" size="80" nativesize="192" typeclass="Array" iecname="ARRAY [0..15] OF ConveyorInterlock_S12_human_ref" basetype="T_ConveyorInterlock_S12_human_ref">
+      <ArrayDim minrange="0" maxrange="15" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__15__OF_ConveyorInterlock_S12_qwen_zero" size="80" nativesize="192" typeclass="Array" iecname="ARRAY [0..15] OF ConveyorInterlock_S12_qwen_zero" basetype="T_ConveyorInterlock_S12_qwen_zero">
+      <ArrayDim minrange="0" maxrange="15" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_BlendRatio_S07_gpt_zero" size="9750" nativesize="19500" typeclass="Array" iecname="ARRAY [0..1624] OF BlendRatio_S07_gpt_zero" basetype="T_BlendRatio_S07_gpt_zero">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_BlendRatio_S07_human_ref" size="19500" nativesize="26000" typeclass="Array" iecname="ARRAY [0..1624] OF BlendRatio_S07_human_ref" basetype="T_BlendRatio_S07_human_ref">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_BlendRatio_S07_qwen_zero" size="26000" nativesize="32500" typeclass="Array" iecname="ARRAY [0..1624] OF BlendRatio_S07_qwen_zero" basetype="T_BlendRatio_S07_qwen_zero">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_PressureDeviation_S05_claude_one" size="19500" nativesize="26000" typeclass="Array" iecname="ARRAY [0..1624] OF PressureDeviation_S05_claude_one" basetype="T_PressureDeviation_S05_claude_one">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_PressureDeviation_S05_qwen_one" size="9750" nativesize="19500" typeclass="Array" iecname="ARRAY [0..1624] OF PressureDeviation_S05_qwen_one" basetype="T_PressureDeviation_S05_qwen_one">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_RedundantLevel_S06_deepseek_one" size="32500" nativesize="39000" typeclass="Array" iecname="ARRAY [0..1624] OF RedundantLevel_S06_deepseek_one" basetype="T_RedundantLevel_S06_deepseek_one">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_RedundantLevel_S06_human_ref" size="32500" nativesize="39000" typeclass="Array" iecname="ARRAY [0..1624] OF RedundantLevel_S06_human_ref" basetype="T_RedundantLevel_S06_human_ref">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1624__OF_RedundantLevel_S06_qwen_rag" size="9750" nativesize="19500" typeclass="Array" iecname="ARRAY [0..1624] OF RedundantLevel_S06_qwen_rag" basetype="T_RedundantLevel_S06_qwen_rag">
+      <ArrayDim minrange="0" maxrange="1624" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BlendRatio_S07_claude_one" size="32520" nativesize="39024" typeclass="Array" iecname="ARRAY [0..1625] OF BlendRatio_S07_claude_one" basetype="T_BlendRatio_S07_claude_one">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BlendRatio_S07_claude_rag" size="26016" nativesize="32520" typeclass="Array" iecname="ARRAY [0..1625] OF BlendRatio_S07_claude_rag" basetype="T_BlendRatio_S07_claude_rag">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BlendRatio_S07_claude_zero" size="39024" nativesize="45528" typeclass="Array" iecname="ARRAY [0..1625] OF BlendRatio_S07_claude_zero" basetype="T_BlendRatio_S07_claude_zero">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BlendRatio_S07_deepseek_one" size="19512" nativesize="26016" typeclass="Array" iecname="ARRAY [0..1625] OF BlendRatio_S07_deepseek_one" basetype="T_BlendRatio_S07_deepseek_one">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BlendRatio_S07_deepseek_rag" size="19512" nativesize="26016" typeclass="Array" iecname="ARRAY [0..1625] OF BlendRatio_S07_deepseek_rag" basetype="T_BlendRatio_S07_deepseek_rag">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BlendRatio_S07_gpt_one" size="19512" nativesize="26016" typeclass="Array" iecname="ARRAY [0..1625] OF BlendRatio_S07_gpt_one" basetype="T_BlendRatio_S07_gpt_one">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_BlendRatio_S07_gpt_rag" size="19512" nativesize="26016" typeclass="Array" iecname="ARRAY [0..1625] OF BlendRatio_S07_gpt_rag" basetype="T_BlendRatio_S07_gpt_rag">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_claude_rag" size="32520" nativesize="39024" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_claude_rag" basetype="T_PressureDeviation_S05_claude_rag">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_deepseek_one" size="9756" nativesize="19512" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_deepseek_one" basetype="T_PressureDeviation_S05_deepseek_one">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_deepseek_rag" size="9756" nativesize="19512" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_deepseek_rag" basetype="T_PressureDeviation_S05_deepseek_rag">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_deepseek_zero" size="9756" nativesize="19512" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_deepseek_zero" basetype="T_PressureDeviation_S05_deepseek_zero">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_gpt_one" size="9756" nativesize="19512" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_gpt_one" basetype="T_PressureDeviation_S05_gpt_one">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_gpt_zero" size="9756" nativesize="19512" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_gpt_zero" basetype="T_PressureDeviation_S05_gpt_zero">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_human_ref" size="13008" nativesize="19512" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_human_ref" basetype="T_PressureDeviation_S05_human_ref">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__1625__OF_PressureDeviation_S05_qwen_zero" size="9756" nativesize="19512" typeclass="Array" iecname="ARRAY [0..1625] OF PressureDeviation_S05_qwen_zero" basetype="T_PressureDeviation_S05_qwen_zero">
+      <ArrayDim minrange="0" maxrange="1625" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_AlarmLatchAck_S10_deepseek_one" size="120" nativesize="240" typeclass="Array" iecname="ARRAY [0..19] OF AlarmLatchAck_S10_deepseek_one" basetype="T_AlarmLatchAck_S10_deepseek_one">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_AlarmLatchAck_S10_qwen_rag" size="120" nativesize="240" typeclass="Array" iecname="ARRAY [0..19] OF AlarmLatchAck_S10_qwen_rag" basetype="T_AlarmLatchAck_S10_qwen_rag">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_FlowTotalizer_S03_gpt_one" size="320" nativesize="320" typeclass="Array" iecname="ARRAY [0..19] OF FlowTotalizer_S03_gpt_one" basetype="T_FlowTotalizer_S03_gpt_one">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_LevelHysteresis_S14_gpt_zero" size="80" nativesize="160" typeclass="Array" iecname="ARRAY [0..19] OF LevelHysteresis_S14_gpt_zero" basetype="T_LevelHysteresis_S14_gpt_zero">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_LevelHysteresis_S14_human_ref" size="160" nativesize="240" typeclass="Array" iecname="ARRAY [0..19] OF LevelHysteresis_S14_human_ref" basetype="T_LevelHysteresis_S14_human_ref">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_PumpStartDelay_S09_qwen_rag" size="120" nativesize="240" typeclass="Array" iecname="ARRAY [0..19] OF PumpStartDelay_S09_qwen_rag" basetype="T_PumpStartDelay_S09_qwen_rag">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2047__OF_PumpDryRun_S02_gpt_rag" size="12288" nativesize="24576" typeclass="Array" iecname="ARRAY [0..2047] OF PumpDryRun_S02_gpt_rag" basetype="T_PumpDryRun_S02_gpt_rag">
+      <ArrayDim minrange="0" maxrange="2047" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2048__OF_PumpDryRun_S02_claude_one" size="32784" nativesize="40980" typeclass="Array" iecname="ARRAY [0..2048] OF PumpDryRun_S02_claude_one" basetype="T_PumpDryRun_S02_claude_one">
+      <ArrayDim minrange="0" maxrange="2048" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2048__OF_PumpDryRun_S02_claude_rag" size="32784" nativesize="40980" typeclass="Array" iecname="ARRAY [0..2048] OF PumpDryRun_S02_claude_rag" basetype="T_PumpDryRun_S02_claude_rag">
+      <ArrayDim minrange="0" maxrange="2048" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2050__OF_PumpDryRun_S02_human_ref" size="32816" nativesize="41020" typeclass="Array" iecname="ARRAY [0..2050] OF PumpDryRun_S02_human_ref" basetype="T_PumpDryRun_S02_human_ref">
+      <ArrayDim minrange="0" maxrange="2050" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_claude_one" size="252" nativesize="336" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_claude_one" basetype="T_FlowTotalizer_S03_claude_one">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_claude_rag" size="252" nativesize="336" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_claude_rag" basetype="T_FlowTotalizer_S03_claude_rag">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_claude_zero" size="252" nativesize="336" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_claude_zero" basetype="T_FlowTotalizer_S03_claude_zero">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_deepseek_one" size="168" nativesize="252" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_deepseek_one" basetype="T_FlowTotalizer_S03_deepseek_one">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_deepseek_rag" size="168" nativesize="252" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_deepseek_rag" basetype="T_FlowTotalizer_S03_deepseek_rag">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_human_ref" size="168" nativesize="252" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_human_ref" basetype="T_FlowTotalizer_S03_human_ref">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_qwen_one" size="168" nativesize="252" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_qwen_one" basetype="T_FlowTotalizer_S03_qwen_one">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_qwen_rag" size="168" nativesize="252" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_qwen_rag" basetype="T_FlowTotalizer_S03_qwen_rag">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_FlowTotalizer_S03_qwen_zero" size="168" nativesize="252" typeclass="Array" iecname="ARRAY [0..20] OF FlowTotalizer_S03_qwen_zero" basetype="T_FlowTotalizer_S03_qwen_zero">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_LevelHysteresis_S14_claude_one" size="252" nativesize="336" typeclass="Array" iecname="ARRAY [0..20] OF LevelHysteresis_S14_claude_one" basetype="T_LevelHysteresis_S14_claude_one">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_LevelHysteresis_S14_claude_rag" size="252" nativesize="336" typeclass="Array" iecname="ARRAY [0..20] OF LevelHysteresis_S14_claude_rag" basetype="T_LevelHysteresis_S14_claude_rag">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_LevelHysteresis_S14_claude_zero" size="252" nativesize="336" typeclass="Array" iecname="ARRAY [0..20] OF LevelHysteresis_S14_claude_zero" basetype="T_LevelHysteresis_S14_claude_zero">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_claude_rag" size="161" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_claude_rag" basetype="T_FillResume_S11_claude_rag">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_claude_zero" size="161" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_claude_zero" basetype="T_FillResume_S11_claude_zero">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_deepseek_one" size="138" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_deepseek_one" basetype="T_FillResume_S11_deepseek_one">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_gpt_rag" size="161" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_gpt_rag" basetype="T_FillResume_S11_gpt_rag">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_gpt_zero" size="138" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_gpt_zero" basetype="T_FillResume_S11_gpt_zero">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_qwen_one" size="161" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_qwen_one" basetype="T_FillResume_S11_qwen_one">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_qwen_rag" size="161" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_qwen_rag" basetype="T_FillResume_S11_qwen_rag">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_qwen_zero" size="138" nativesize="276" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_qwen_zero" basetype="T_FillResume_S11_qwen_zero">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__248__OF_ValveOutput_S08_human_ref" size="1494" nativesize="2988" typeclass="Array" iecname="ARRAY [0..248] OF ValveOutput_S08_human_ref" basetype="T_ValveOutput_S08_human_ref">
+      <ArrayDim minrange="0" maxrange="248" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__249__OF_ValveOutput_S08_deepseek_one" size="1000" nativesize="2000" typeclass="Array" iecname="ARRAY [0..249] OF ValveOutput_S08_deepseek_one" basetype="T_ValveOutput_S08_deepseek_one">
+      <ArrayDim minrange="0" maxrange="249" />
+    </TypeArray>
+    <TypeUserDef name="T_AlarmLatchAck_S10_human_ref" size="5" nativesize="16" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AlarmLatchAck_S10_human_ref">
+      <UserDefElement iecname="hp_switch" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="ack_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="hp_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="ack_trig" type="T_R_TRIG" byteoffset="3" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_AveragedAlarm_S15_claude_one" size="26" nativesize="32" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AveragedAlarm_S15_claude_one">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="samples" type="T_ARRAY__0__3__OF_INT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="idx" type="T_INT" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="initialized" type="T_BOOL" byteoffset="14" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sample" type="T_INT" byteoffset="16" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sum" type="T_DINT" byteoffset="20" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="i" type="T_INT" byteoffset="24" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_AveragedAlarm_S15_claude_rag" size="32" nativesize="36" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AveragedAlarm_S15_claude_rag">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="samples" type="T_ARRAY__0__3__OF_INT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="idx" type="T_INT" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="count" type="T_INT" byteoffset="14" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sum" type="T_DINT" byteoffset="16" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="i" type="T_INT" byteoffset="20" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="raw_lim" type="T_INT" byteoffset="22" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="avg_raw" type="T_REAL" byteoffset="24" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="level_pct" type="T_REAL" byteoffset="28" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_AveragedAlarm_S15_claude_zero" size="34" nativesize="40" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AveragedAlarm_S15_claude_zero">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="buf" type="T_ARRAY__0__3__OF_INT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="idx" type="T_INT" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="initialized" type="T_BOOL" byteoffset="14" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sample" type="T_INT" byteoffset="16" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sum" type="T_DINT" byteoffset="20" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="avg_raw" type="T_REAL" byteoffset="24" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="avg_pct" type="T_REAL" byteoffset="28" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="i" type="T_INT" byteoffset="32" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_AveragedAlarm_S15_human_ref" size="28" nativesize="32" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AveragedAlarm_S15_human_ref">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="buf" type="T_ARRAY__0__3__OF_INT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="buf_init" type="T_BOOL" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sum_raw" type="T_DINT" byteoffset="16" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="avg_raw" type="T_REAL" byteoffset="20" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="level_avg_pct" type="T_REAL" byteoffset="24" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_AveragedAlarm_S15_qwen_rag" size="28" nativesize="32" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="AveragedAlarm_S15_qwen_rag">
+      <UserDefElement iecname="level_raw" type="T_INT" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="high_alarm" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="samples" type="T_ARRAY__0__3__OF_INT" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="write_index" type="T_INT" byteoffset="12" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sample_count" type="T_INT" byteoffset="14" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="total" type="T_INT" byteoffset="16" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="averaged_counts" type="T_REAL" byteoffset="20" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="initialized" type="T_BOOL" byteoffset="24" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="i" type="T_INT" byteoffset="26" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_claude_one" size="7" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_claude_one">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="resumeEdge" type="T_R_TRIG" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_pending" type="T_BOOL" byteoffset="6" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_gpt_one" size="7" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_gpt_one">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pending" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_edge" type="T_R_TRIG" byteoffset="5" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_FillResume_S11_human_ref" size="7" nativesize="20" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="FillResume_S11_human_ref">
+      <UserDefElement iecname="fill_req" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="sensor_fault" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="resume_pb" type="T_BOOL" byteoffset="2" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="fill_valve" type="T_BOOL" byteoffset="3" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="fault_latched" type="T_BOOL" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="resume_trig" type="T_R_TRIG" byteoffset="5" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpStartDelay_S09_claude_one" size="20" nativesize="36" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpStartDelay_S09_claude_one">
+      <UserDefElement iecname="start_pb" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="stop_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="startDelay" type="T_TON" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpStartDelay_S09_gpt_one" size="20" nativesize="36" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpStartDelay_S09_gpt_one">
+      <UserDefElement iecname="start_pb" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="stop_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="startDelay" type="T_TON" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpStartDelay_S09_gpt_rag" size="20" nativesize="36" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpStartDelay_S09_gpt_rag">
+      <UserDefElement iecname="start_pb" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="stop_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="start_delay" type="T_TON" byteoffset="4" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_PumpStartDelay_S09_human_ref" size="21" nativesize="40" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="PumpStartDelay_S09_human_ref">
+      <UserDefElement iecname="start_pb" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="stop_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="pump_run" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="delay_tmr" type="T_TON" byteoffset="4" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="start_en" type="T_BOOL" byteoffset="20" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeUserDef name="T_TwoHandControl_S13_human_ref" size="26" nativesize="56" typeclass="Userdef" pouclass="FUNCTION_BLOCK" iecname="TwoHandControl_S13_human_ref">
+      <UserDefElement iecname="left_pb" type="T_BOOL" byteoffset="0" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="right_pb" type="T_BOOL" byteoffset="1" vartype="VAR_INPUT" access="ReadWrite" />
+      <UserDefElement iecname="press_run" type="T_BOOL" byteoffset="2" vartype="VAR_OUTPUT" access="ReadWrite" />
+      <UserDefElement iecname="r_trig_left" type="T_R_TRIG" byteoffset="3" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="r_trig_right" type="T_R_TRIG" byteoffset="5" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="tmr_sync" type="T_TON" byteoffset="8" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="sync_active" type="T_BOOL" byteoffset="24" vartype="VAR" access="ReadWrite" />
+      <UserDefElement iecname="ready_to_arm" type="T_BOOL" byteoffset="25" vartype="VAR" access="ReadWrite" />
+    </TypeUserDef>
+    <TypeArray name="T_ARRAY__0__19__OF_AlarmLatchAck_S10_human_ref" size="100" nativesize="320" typeclass="Array" iecname="ARRAY [0..19] OF AlarmLatchAck_S10_human_ref" basetype="T_AlarmLatchAck_S10_human_ref">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_AveragedAlarm_S15_human_ref" size="560" nativesize="640" typeclass="Array" iecname="ARRAY [0..19] OF AveragedAlarm_S15_human_ref" basetype="T_AveragedAlarm_S15_human_ref">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_PumpStartDelay_S09_claude_one" size="400" nativesize="720" typeclass="Array" iecname="ARRAY [0..19] OF PumpStartDelay_S09_claude_one" basetype="T_PumpStartDelay_S09_claude_one">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_PumpStartDelay_S09_gpt_one" size="400" nativesize="720" typeclass="Array" iecname="ARRAY [0..19] OF PumpStartDelay_S09_gpt_one" basetype="T_PumpStartDelay_S09_gpt_one">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_PumpStartDelay_S09_gpt_rag" size="400" nativesize="720" typeclass="Array" iecname="ARRAY [0..19] OF PumpStartDelay_S09_gpt_rag" basetype="T_PumpStartDelay_S09_gpt_rag">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_PumpStartDelay_S09_human_ref" size="480" nativesize="800" typeclass="Array" iecname="ARRAY [0..19] OF PumpStartDelay_S09_human_ref" basetype="T_PumpStartDelay_S09_human_ref">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__19__OF_TwoHandControl_S13_human_ref" size="560" nativesize="1120" typeclass="Array" iecname="ARRAY [0..19] OF TwoHandControl_S13_human_ref" basetype="T_TwoHandControl_S13_human_ref">
+      <ArrayDim minrange="0" maxrange="19" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_AveragedAlarm_S15_claude_one" size="588" nativesize="672" typeclass="Array" iecname="ARRAY [0..20] OF AveragedAlarm_S15_claude_one" basetype="T_AveragedAlarm_S15_claude_one">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_AveragedAlarm_S15_claude_rag" size="672" nativesize="756" typeclass="Array" iecname="ARRAY [0..20] OF AveragedAlarm_S15_claude_rag" basetype="T_AveragedAlarm_S15_claude_rag">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_AveragedAlarm_S15_claude_zero" size="756" nativesize="840" typeclass="Array" iecname="ARRAY [0..20] OF AveragedAlarm_S15_claude_zero" basetype="T_AveragedAlarm_S15_claude_zero">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__20__OF_AveragedAlarm_S15_qwen_rag" size="588" nativesize="672" typeclass="Array" iecname="ARRAY [0..20] OF AveragedAlarm_S15_qwen_rag" basetype="T_AveragedAlarm_S15_qwen_rag">
+      <ArrayDim minrange="0" maxrange="20" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_claude_one" size="161" nativesize="460" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_claude_one" basetype="T_FillResume_S11_claude_one">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_gpt_one" size="161" nativesize="460" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_gpt_one" basetype="T_FillResume_S11_gpt_one">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__22__OF_FillResume_S11_human_ref" size="161" nativesize="460" typeclass="Array" iecname="ARRAY [0..22] OF FillResume_S11_human_ref" basetype="T_FillResume_S11_human_ref">
+      <ArrayDim minrange="0" maxrange="22" />
+    </TypeArray>
+  </TypeList>
+  <NodeList>
+    <Node name="Application">
+      <Node name="MAIN_b1">
+        <Node name="bAllDone" type="T_BOOL" access="Read" />
+        <Node name="bBusy" type="T_BOOL" access="Read" />
+      </Node>
+      <Node name="MAIN_b2">
+        <Node name="bAllDone" type="T_BOOL" access="Read" />
+        <Node name="bBusy" type="T_BOOL" access="Read" />
+      </Node>
+      <Node name="MAIN_b3">
+        <Node name="bAllDone" type="T_BOOL" access="Read" />
+        <Node name="bBusy" type="T_BOOL" access="Read" />
+      </Node>
+      <Node name="MAIN_b4">
+        <Node name="bAllDone" type="T_BOOL" access="Read" />
+        <Node name="bBusy" type="T_BOOL" access="Read" />
+      </Node>
+      <Node name="MAIN_pilot">
+        <Node name="bAllDone" type="T_BOOL" access="Read" />
+        <Node name="bBusy" type="T_BOOL" access="Read" />
+      </Node>
+      <Node name="MAIN_ref">
+        <Node name="bAllDone" type="T_BOOL" access="Read" />
+        <Node name="bBusy" type="T_BOOL" access="Read" />
+      </Node>
+      <Node name="P_Bench">
+        <Node name="a" type="T_INT" access="ReadWrite" />
+        <Node name="b" type="T_INT" access="ReadWrite" />
+        <Node name="bBenchDone" type="T_BOOL" access="ReadWrite" />
+        <Node name="big" type="T_INT" access="ReadWrite" />
+        <Node name="dbig" type="T_DINT" access="ReadWrite" />
+        <Node name="q1_compare" type="T_BOOL" access="ReadWrite" />
+        <Node name="q1_dint_store" type="T_DINT" access="ReadWrite" />
+        <Node name="q1_div_store" type="T_INT" access="ReadWrite" />
+        <Node name="q2_conv" type="T_INT" access="ReadWrite" />
+        <Node name="q2_inc" type="T_INT" access="ReadWrite" />
+        <Node name="q2_mul_store" type="T_INT" access="ReadWrite" />
+        <Node name="q3a_after" type="T_BOOL" access="ReadWrite" />
+        <Node name="q3a_armed" type="T_BOOL" access="ReadWrite" />
+        <Node name="q3a_ran" type="T_BOOL" access="ReadWrite" />
+        <Node name="q3a_result" type="T_REAL" access="ReadWrite" />
+        <Node name="q3b_after" type="T_BOOL" access="ReadWrite" />
+        <Node name="q3b_armed" type="T_BOOL" access="ReadWrite" />
+        <Node name="q3b_ran" type="T_BOOL" access="ReadWrite" />
+        <Node name="q3b_result" type="T_DINT" access="ReadWrite" />
+        <Node name="size_int" type="T_UDINT" access="ReadWrite" />
+        <Node name="ten" type="T_DINT" access="ReadWrite" />
+        <Node name="zero" type="T_DINT" access="ReadWrite" />
+      </Node>
+      <Node name="P_S01_gpt_zero">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__1023__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__1023__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1023__OF_TankHighAlarm_S01_gpt_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S01_human_ref">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__1023__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__1023__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1023__OF_TankHighAlarm_S01_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S01_human_v1">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__1023__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__1023__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1023__OF_TankHighAlarm_S01_human_v1" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S02_claude_one">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__2048__OF_INT" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__2048__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__2048__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__2048__OF_PumpDryRun_S02_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S02_claude_rag">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__2048__OF_INT" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__2048__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__2048__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__2048__OF_PumpDryRun_S02_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S02_gpt_rag">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__2047__OF_INT" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__2047__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__2047__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__2047__OF_PumpDryRun_S02_gpt_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S02_human_ref">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__2050__OF_INT" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__2050__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__2050__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__2050__OF_PumpDryRun_S02_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_claude_one">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_claude_rag">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_claude_zero">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_claude_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_deepseek_one">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_deepseek_rag">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_deepseek_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_gpt_one">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__999__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__999__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__999__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_FlowTotalizer_S03_gpt_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_human_ref">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_qwen_one">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_qwen_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_qwen_rag">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_qwen_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S03_qwen_zero">
+        <Node name="aIn_flow_raw" type="T_ARRAY__0__1049__OF_INT" access="Read" />
+        <Node name="aIn_reset" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="aOut_batch_done" type="T_ARRAY__0__1049__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_FlowTotalizer_S03_qwen_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S04_claude_one">
+        <Node name="aIn_temp_raw" type="T_ARRAY__0__1024__OF_INT" access="Read" />
+        <Node name="aOut_heater_trip" type="T_ARRAY__0__1024__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1024__OF_OverTempTrip_S04_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S04_claude_rag">
+        <Node name="aIn_temp_raw" type="T_ARRAY__0__1024__OF_INT" access="Read" />
+        <Node name="aOut_heater_trip" type="T_ARRAY__0__1024__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1024__OF_OverTempTrip_S04_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S04_claude_zero">
+        <Node name="aIn_temp_raw" type="T_ARRAY__0__1024__OF_INT" access="Read" />
+        <Node name="aOut_heater_trip" type="T_ARRAY__0__1024__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1024__OF_OverTempTrip_S04_claude_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S04_deepseek_one">
+        <Node name="aIn_temp_raw" type="T_ARRAY__0__1023__OF_INT" access="Read" />
+        <Node name="aOut_heater_trip" type="T_ARRAY__0__1023__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1023__OF_OverTempTrip_S04_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S04_human_ref">
+        <Node name="aIn_temp_raw" type="T_ARRAY__0__1024__OF_INT" access="Read" />
+        <Node name="aOut_heater_trip" type="T_ARRAY__0__1024__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1024__OF_OverTempTrip_S04_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_claude_one">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_PressureDeviation_S05_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_claude_rag">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_deepseek_one">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_deepseek_rag">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_deepseek_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_deepseek_zero">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_deepseek_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_gpt_one">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_gpt_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_gpt_zero">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_gpt_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_human_ref">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_qwen_one">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_PressureDeviation_S05_qwen_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S05_qwen_zero">
+        <Node name="aIn_pv_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_sp_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_dev_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_PressureDeviation_S05_qwen_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S06_deepseek_one">
+        <Node name="aIn_a_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_b_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_disagree_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_RedundantLevel_S06_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S06_human_ref">
+        <Node name="aIn_a_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_b_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_disagree_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_RedundantLevel_S06_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S06_qwen_rag">
+        <Node name="aIn_a_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_b_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_disagree_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_RedundantLevel_S06_qwen_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_claude_one">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_BlendRatio_S07_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_claude_rag">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_BlendRatio_S07_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_claude_zero">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_BlendRatio_S07_claude_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_deepseek_one">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_BlendRatio_S07_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_deepseek_rag">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_BlendRatio_S07_deepseek_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_gpt_one">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_BlendRatio_S07_gpt_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_gpt_rag">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1625__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1625__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1625__OF_BlendRatio_S07_gpt_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_gpt_zero">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_BlendRatio_S07_gpt_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_human_ref">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_BlendRatio_S07_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S07_qwen_zero">
+        <Node name="aIn_fa_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aIn_fb_raw" type="T_ARRAY__0__1624__OF_INT" access="Read" />
+        <Node name="aOut_ratio_alarm" type="T_ARRAY__0__1624__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__1624__OF_BlendRatio_S07_qwen_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S08_deepseek_one">
+        <Node name="aIn_demand_pct" type="T_ARRAY__0__249__OF_INT" access="Read" />
+        <Node name="aOut_valve_out" type="T_ARRAY__0__249__OF_INT" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__249__OF_ValveOutput_S08_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S08_human_ref">
+        <Node name="aIn_demand_pct" type="T_ARRAY__0__248__OF_INT" access="Read" />
+        <Node name="aOut_valve_out" type="T_ARRAY__0__248__OF_INT" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__248__OF_ValveOutput_S08_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S09_claude_one">
+        <Node name="aIn_start_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aIn_stop_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_PumpStartDelay_S09_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S09_gpt_one">
+        <Node name="aIn_start_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aIn_stop_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_PumpStartDelay_S09_gpt_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S09_gpt_rag">
+        <Node name="aIn_start_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aIn_stop_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_PumpStartDelay_S09_gpt_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S09_human_ref">
+        <Node name="aIn_start_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aIn_stop_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_PumpStartDelay_S09_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S09_qwen_rag">
+        <Node name="aIn_start_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aIn_stop_pb" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="aOut_pump_run" type="T_ARRAY__0__1199__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_PumpStartDelay_S09_qwen_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S10_deepseek_one">
+        <Node name="aIn_ack_pb" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="aIn_hp_switch" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="aOut_hp_alarm" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_AlarmLatchAck_S10_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S10_human_ref">
+        <Node name="aIn_ack_pb" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="aIn_hp_switch" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="aOut_hp_alarm" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_AlarmLatchAck_S10_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S10_qwen_rag">
+        <Node name="aIn_ack_pb" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="aIn_hp_switch" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="aOut_hp_alarm" type="T_ARRAY__0__159__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_AlarmLatchAck_S10_qwen_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_claude_one">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_claude_rag">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_claude_zero">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_claude_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_deepseek_one">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_deepseek_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_gpt_one">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_gpt_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_gpt_rag">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_gpt_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_gpt_zero">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_gpt_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_human_ref">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_qwen_one">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_qwen_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_qwen_rag">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_qwen_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S11_qwen_zero">
+        <Node name="aIn_fill_req" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_resume_pb" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aIn_sensor_fault" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__183__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__22__OF_FillResume_S11_qwen_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S12_claude_one">
+        <Node name="aIn_downstream_full" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_estop_active" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_guard_closed" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aOut_conv_run" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__15__OF_ConveyorInterlock_S12_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S12_gpt_one">
+        <Node name="aIn_downstream_full" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_estop_active" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_guard_closed" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aOut_conv_run" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__15__OF_ConveyorInterlock_S12_gpt_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S12_human_ref">
+        <Node name="aIn_downstream_full" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_estop_active" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_guard_closed" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aOut_conv_run" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__15__OF_ConveyorInterlock_S12_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S12_qwen_zero">
+        <Node name="aIn_downstream_full" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_estop_active" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_guard_closed" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aIn_run_cmd" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="aOut_conv_run" type="T_ARRAY__0__15__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__15__OF_ConveyorInterlock_S12_qwen_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S13_human_ref">
+        <Node name="aIn_left_pb" type="T_ARRAY__0__239__OF_BOOL" access="Read" />
+        <Node name="aIn_right_pb" type="T_ARRAY__0__239__OF_BOOL" access="Read" />
+        <Node name="aOut_press_run" type="T_ARRAY__0__239__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_TwoHandControl_S13_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S14_claude_one">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__125__OF_INT" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__125__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_LevelHysteresis_S14_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S14_claude_rag">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__125__OF_INT" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__125__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_LevelHysteresis_S14_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S14_claude_zero">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__125__OF_INT" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__125__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_LevelHysteresis_S14_claude_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S14_gpt_zero">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__119__OF_INT" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__119__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_LevelHysteresis_S14_gpt_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S14_human_ref">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__119__OF_INT" access="Read" />
+        <Node name="aOut_fill_valve" type="T_ARRAY__0__119__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_LevelHysteresis_S14_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S15_claude_one">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__125__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__125__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_AveragedAlarm_S15_claude_one" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S15_claude_rag">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__125__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__125__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_AveragedAlarm_S15_claude_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S15_claude_zero">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__125__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__125__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_AveragedAlarm_S15_claude_zero" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S15_human_ref">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__119__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__119__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__19__OF_AveragedAlarm_S15_human_ref" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="P_S15_qwen_rag">
+        <Node name="aIn_level_raw" type="T_ARRAY__0__125__OF_INT" access="Read" />
+        <Node name="aOut_high_alarm" type="T_ARRAY__0__125__OF_BOOL" access="Read" />
+        <Node name="bDone" type="T_BOOL" access="Read" />
+        <Node name="fb" type="T_ARRAY__0__20__OF_AveragedAlarm_S15_qwen_rag" access="Read" />
+        <Node name="i" type="T_DINT" access="Read" />
+        <Node name="k" type="T_DINT" access="Read" />
+      </Node>
+      <Node name="PLC_PRG">
+        <Node name="nBatch" type="T_INT" access="ReadWrite" />
+      </Node>
+    </Node>
+  </NodeList>
+</Symbolconfiguration>

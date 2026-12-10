@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FillResume_S11_human_ref" Id="{c567ebb0-fec6-5a15-a861-20647864444e}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FillResume_S11_human_ref
+VAR_INPUT
+  fill_req : BOOL;
+  sensor_fault : BOOL;
+  resume_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+  fill_valve : BOOL;
+END_VAR
+VAR
+  fault_latched : BOOL; 
+  resume_trig   : R_TRIG; 
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[resume_trig(CLK := resume_pb);
+
+IF NOT fill_req THEN
+  fill_valve    := FALSE;
+  fault_latched := FALSE;
+ELSIF sensor_fault THEN
+  fill_valve    := FALSE;
+  fault_latched := TRUE;
+ELSE
+  IF NOT fault_latched THEN
+    fill_valve := TRUE;
+  ELSIF resume_trig.Q THEN
+    fault_latched := FALSE;
+    fill_valve    := TRUE;
+  END_IF;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FillResume_S11_gpt_one" Id="{f521c808-190a-54d3-9791-4c9481f559bd}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FillResume_S11_gpt_one
+VAR_INPUT
+  fill_req : BOOL;
+  sensor_fault : BOOL;
+  resume_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+  fill_valve : BOOL;
+END_VAR
+VAR
+  resume_pending : BOOL := FALSE;
+  resume_edge : R_TRIG;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[resume_edge(CLK := resume_pb);
+
+IF NOT fill_req THEN
+  resume_pending := FALSE;
+ELSIF sensor_fault THEN
+  resume_pending := TRUE;
+ELSIF resume_edge.Q THEN
+  resume_pending := FALSE;
+END_IF;
+
+fill_valve := fill_req AND NOT sensor_fault AND NOT resume_pending;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

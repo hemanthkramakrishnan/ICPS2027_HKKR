@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="PumpStartDelay_S09_qwen_rag" Id="{430a9f17-b2a0-5aa3-8bc5-4627feab1b92}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PumpStartDelay_S09_qwen_rag
+VAR_INPUT
+    start_pb : BOOL;
+    stop_pb  : BOOL;
+END_VAR
+VAR_OUTPUT
+    pump_run : BOOL;
+END_VAR
+VAR
+    delay_count : INT := 0;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF stop_pb THEN
+    pump_run := FALSE;
+    delay_count := 0;
+ELSIF pump_run THEN
+    delay_count := 0;
+ELSIF start_pb THEN
+    delay_count := delay_count + 1;
+    IF delay_count >= 50 THEN
+        pump_run := TRUE;
+        delay_count := 0;
+    END_IF;
+ELSE
+    delay_count := 0;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

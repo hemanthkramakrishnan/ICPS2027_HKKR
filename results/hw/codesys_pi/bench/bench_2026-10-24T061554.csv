@@ -1,0 +1,16 @@
+variable,value,meaning
+q1_div_store,100,"100 = 32-bit math, -31 = 16-bit"
+q1_dint_store,100000,"100000 = 32-bit, -31072 = 16-bit"
+q1_compare,True,True = 32-bit
+q2_inc,-32768,"-32768 = wraps, 32767 = saturates"
+q2_mul_store,-31072,"-31072 = wraps, 32767 = saturates"
+q2_conv,4464,4464 = wraps
+size_int,2,2 bytes
+q3a_armed,False,
+q3a_ran,False,
+q3a_result,0.0,
+q3a_after,False,True = kept running after REAL divide by zero
+q3b_armed,False,
+q3b_ran,False,
+q3b_result,0,
+q3b_after,False,True = kept running after integer divide by zero

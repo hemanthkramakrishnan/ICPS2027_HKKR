@@ -1,0 +1,73 @@
+{
+  "spec": "S09",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nWhen the operator presses and holds start_pb, pump P-109 starts after a 5-second delay. Releasing start_pb before the delay finishes cancels the start. Once running, the pump stays on until stop_pb is pressed. stop_pb always takes priority.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpStartDelay with exactly this interface:\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:34:09+00:00",
+  "latency_s": 4.93,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 577,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 446,
+    "output_tokens_details": {
+      "thinking_tokens": 149
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  startDelay : TON;\nEND_VAR\n  (* Start delay: start_pb must be held continuously for 5 s.\n     Releasing start_pb or pressing stop_pb resets the timer. *)\n  startDelay(IN := start_pb AND NOT stop_pb, PT := T#5s);\n\n  (* Seal-in latch with stop priority *)\n  IF stop_pb THEN\n    pump_run := FALSE;\n  ELSIF startDelay.Q THEN\n    pump_run := TRUE;\n  END_IF;\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg2r5YT1wjczyZV3UHzdk",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSxAcKEAgSGAI4AUIIdGhpbmtpbmcSDEuWSFM4qGZqPfrdKBoMzb9goS7GbTIHlRJBIjAN1a9qswy8930FGFwVC1UJ933cxi0TgwyP/MPE/wsTBMwtTGW1BNzsBkLwaUMZBe0q4Qaf7Xy74gui0Y/N5fpyfJHtRPr3ounMTqcWhhyC+0YabCDnPxomcXzbp7gneHdWkzGWQvqXwN57KFf998y0REzViREfURBVzfRFgEplHSQnukww8/Zjwl1v5Qe/xWkuAFXl+Iijo5QVZQNUCPlbBOpDm8LortB9Blg1rPd8U+BlL9cz0Bhhb9VMinxoTI2u/ApOKp/VGRM+YT5L5ZESJtgwT5DjN64yKjqaqrlGzdr154iQPV9PV5UlrfywEe/MA74XURS0f2BP/uKng3QsOiWAP5Z/dhF9oulB4NCbQFoMjC2Xx6gy9Exb1JUkFt3ZXXJaSthb5EX76+fcHapDLe2jF5/EtubGWc1t62lKynDPFxtnie/ljou+JCgpr+xBWLbHXAhSHD34oGuC/o2Vh0Oa5O7S7MzQ4qNHL9rlJ4toLh08YulqeQ5mTpsTLnNkw1fm9hmZXoMp+Sa6xKH82pSF2Q1t3IKxr58532+qpuTGZtrQZkZwrkxVP1tKq7MVKn+v3EY0gnHKswkO9n504Ye1FTT8+ahDNWw2PTX8lV3BQTVSDb40YtcAI7YXM5q5rZrQe+Cib3gJw9NHqDvz8U15bubdrFio3cUwUGrYFEx79ZLgw1XP+ESl7bNGBu0kW0d3zbgcx+gLRhoCMmJtzwVvkFTMilzLfgHteO/TlYnqzarDtbVwKWu9aVfivmbBUApFbl8hUypObSXbBKUU7kJUbL1uGroM2zTmMPJTUcw6dN5J5JFzVeeOOSnLSDsJvFkzw3qmdhyhyMAoc+ZUkC8Y19IHo0pF9wqui3g2pS4UHHg77UkLlbu8gm8sc5j0jGi+FLafCEjUZpBEPm7zRQitrpWxMmkz01aOk/RnWJ/swL0qNKUv6zufH79xdI1tD6eAgZXYiorGBmJB1L6RZ6B3DrahoXakdOYXD5I12S9dsLrmpz9qYCRcmon8N+0rvXq05TTbn5lDBuoB1qmUq646aoDiPX4qCdvmveFDyEmWxcHF4ikO2VQMjCeh2mMl9E24rL6Ydo+PdSE3K21pLNDu4Kfo7bufCO+nN5A2dhjZDqst7gxZT5aQETvIlN2uMIwVTJUHLzT1UrLsezwg0OigZc4A2cNnchulfPQqxm0f3O4aWRYoEZjrFazE+2GAlt33GAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nVAR\n  startDelay : TON;\nEND_VAR\n  (* Start delay: start_pb must be held continuously for 5 s.\n     Releasing start_pb or pressing stop_pb resets the timer. *)\n  startDelay(IN := start_pb AND NOT stop_pb, PT := T#5s);\n\n  (* Seal-in latch with stop priority *)\n  IF stop_pb THEN\n    pump_run := FALSE;\n  ELSIF startDelay.Q THEN\n    pump_run := TRUE;\n  END_IF;\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 577,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 446,
+      "output_tokens_details": {
+        "thinking_tokens": 149
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

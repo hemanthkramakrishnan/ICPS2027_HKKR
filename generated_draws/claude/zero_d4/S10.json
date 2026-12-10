@@ -1,0 +1,82 @@
+{
+  "spec": "S10",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 4,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "A high-pressure switch, hp_switch, trips the high-pressure alarm. Once on, the alarm stays on even if the switch resets. The operator clears the alarm by pressing ack_pb, but only after hp_switch has reset. Holding ack_pb down while the switch is still tripped must not clear the alarm when the switch later resets; a fresh press is required.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AlarmLatchAck with exactly this interface:\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:30:50+00:00",
+  "latency_s": 5.59,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 5.59
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 333,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 598,
+    "output_tokens_details": {
+      "thinking_tokens": 226
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nVAR\n  ack_prev : BOOL := FALSE;   (* ack_pb state from previous scan *)\n  ack_edge : BOOL := FALSE;   (* rising edge of ack_pb this scan *)\nEND_VAR\n\n(* Detect a fresh press of the acknowledge pushbutton *)\nack_edge := ack_pb AND NOT ack_prev;\nack_prev := ack_pb;\n\n(* Set: high-pressure switch trips the alarm (set has priority) *)\nIF hp_switch THEN\n  hp_alarm := TRUE;\n(* Reset: only on a fresh ack press, and only once the switch has reset *)\nELSIF ack_edge THEN\n  hp_alarm := FALSE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3VuYXvqKAbWSNGqM1d",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSmAkKEAgUGAI4AUIIdGhpbmtpbmcSDKit1K1XUf3HMIoWVxoMGGLtkNELEfZzJQ4FIjAqPSrz/L8cIhrK/bhvOk4OPtvsXRilFCFqtSIKnfhpyCrlCAdmxCg8Sn9guX5v4DEqtQgHHpnoLAKH/m5MgvtLEQ/1m+lDuFBg4zqIs3wC1cOpcOG2SFuPJKdK5whpk85k/82GAnJ8bLPi+2PI0dtOoLcJWH4NJkzBPP5zSchAYZkBklF2EHNpHXriq2XB2h8iLIgl/fCGWZTNypYF5RerVx3qoiEYLgM4uSEoEbUH4+c/ABS1JrmZh9E+McHhiSMq+v8g1Ndq9E7f6pqrzJNAu+O5ayUa8dxGhc2mzoYPuqYh9+4GaVKRzNba9pZlCESlavGt9sVtbw8pq67pOTEvm5CCJot+boJsJk2n6QgxmsjlbP7AkgP/O0DLvjyb/QCWaO57OjZ9hWf3Fa4RpthjP93J6erQoz15gqM+9OHkH82jpfGf/Pr91Vvq9adb6ifludeb7yJAcflncojtyJdaKLgRSXtpqw08P9KRzYde9txS4ExadwJWWRo32v2dyIMqSxgWIKe3ZZSZWdJx4nV5v130EnikKRqYY7L3xRDJNu3BNoW6e9HZ2j5eqNHwOgdTqhI4aDcIatoNdAdfijZUtiew27L4u8Qm/MuleKGd9NS3kyPSy5G4FEimz1DKqY9KyOQWIYU5IvWMdPpYRk3HtwUcJVHVCqc6ea77s7gCFvCs/XZgC2nSiV3RkoSlSv6FkUB1GJWmUeV8+h10K7t1LinyqE8eeezvKowClqImyEQusv8V/ycDuhFn461M1LBWtjvH+Al95xPI+roO0v11Ror6YG93UwaCI50kzmbv/fLPs8F3MWtzmSRXlbxfShrW3YoeJh50pCT3TigLMa0g55OprzLz1RGGKCSBOcoV4YdPvkd+JMsFLgMoSRBPHjbqWPkP7wenYh8OmGbwD/ThD7GTD065+SEefTKClefuTD2gpjQ6poXsNTbS/f8/Y2Wm2VYdF3gpbCV/hfALMMFWVHhLDlOYHnUeGQHgHZPCuvXTn/lgazvc5p8BjRNE6gtE+mYaWVP9smJy9f0quwd3r8b4kuk7UuwfsgXv43e9saLyuOeGrmkHCInCAHtpdIqUKBJdwekaMGxXloSUdP+Zm3An0AtmyXzVFUYqQj+kQzQJvPOBKxnof4f0o02Gk6w6MkxFKHBz8pvgb513KU6atbnIusSvAE9U6N6ilI7o6fqb9qsamvye7CYLKwOd0+JkGvdUBHrUaAAdGI0fmvoRZgIUK10QPstdRwV+4ny83jHdQe0qwG94JheklckMM+nvWk2sI7ogEmr3Ok3PVCgbmEVWQnF0LrVVLRwh58zyoZgt0mMlf3p3A73rHeW/GMPiXwi/tolpR+PtTNh5FjqOpp04uQbKEWiFh2miqd4vPNfEen/0zdAGxxzVFbvf5yCeWnCQl4MFGzF8wprJ5o5G7IVv8UORxZJcOO9addoLpCnf7e7CBhG2w2cnPD95gKpdzb/1f15T14T2y+aUUKVpClOaJhL0GEwYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK AlarmLatchAck\nVAR_INPUT\n  hp_switch : BOOL;\n  ack_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  hp_alarm : BOOL;\nEND_VAR\nVAR\n  ack_prev : BOOL := FALSE;   (* ack_pb state from previous scan *)\n  ack_edge : BOOL := FALSE;   (* rising edge of ack_pb this scan *)\nEND_VAR\n\n(* Detect a fresh press of the acknowledge pushbutton *)\nack_edge := ack_pb AND NOT ack_prev;\nack_prev := ack_pb;\n\n(* Set: high-pressure switch trips the alarm (set has priority) *)\nIF hp_switch THEN\n  hp_alarm := TRUE;\n(* Reset: only on a fresh ack press, and only once the switch has reset *)\nELSIF ack_edge THEN\n  hp_alarm := FALSE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 333,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 598,
+      "output_tokens_details": {
+        "thinking_tokens": 226
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="AlarmLatchAck_S10_deepseek_one" Id="{a1610199-f391-557f-b31f-947e837d0ff0}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK AlarmLatchAck_S10_deepseek_one
+VAR_INPUT
+  hp_switch : BOOL;
+  ack_pb : BOOL;
+END_VAR
+VAR_OUTPUT
+  hp_alarm : BOOL;
+END_VAR
+VAR
+  ack_prev : BOOL := TRUE;
+  ack_rise : BOOL;
+  alarm : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ack_rise := ack_pb AND NOT ack_prev;
+
+IF hp_switch THEN
+  alarm := TRUE;
+ELSIF ack_rise AND NOT hp_switch THEN
+  alarm := FALSE;
+END_IF;
+
+ack_prev := ack_pb;
+hp_alarm := alarm;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

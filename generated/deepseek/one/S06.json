@@ -1,0 +1,64 @@
+{
+  "spec": "S06",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nTwo level transmitters, LT-A and LT-B, measure the same tank, each reporting raw counts 0 to 1023 for 0 to 100%. Use the average of the two as the tank level. Raise the high alarm when the average level is at or above 90%. Raise the disagreement alarm when the two readings differ by more than 5% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named RedundantLevel with exactly this interface:\nVAR_INPUT\n  a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n  b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\n  disagree_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:38:25+00:00",
+  "latency_s": 9.18,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 473,
+    "completion_tokens": 1145,
+    "total_tokens": 1618,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 930
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 217
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    level_a : REAL;\n    level_b : REAL;\n    avg_level : REAL;\nEND_VAR\n\n    level_a := INT_TO_REAL(a_raw) * 100.0 / 1023.0;\n    level_b := INT_TO_REAL(b_raw) * 100.0 / 1023.0;\n    avg_level := (level_a + level_b) / 2.0;\n\n    high_alarm := avg_level >= 90.0;\n    disagree_alarm := ABS(level_a - level_b) > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "71a1a500-c38c-4884-bcd9-8a32a4d203ba",
+    "object": "chat.completion",
+    "created": 1792013896,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\n    b_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    level_a : REAL;\n    level_b : REAL;\n    avg_level : REAL;\nEND_VAR\n\n    level_a := INT_TO_REAL(a_raw) * 100.0 / 1023.0;\n    level_b := INT_TO_REAL(b_raw) * 100.0 / 1023.0;\n    avg_level := (level_a + level_b) / 2.0;\n\n    high_alarm := avg_level >= 90.0;\n    disagree_alarm := ABS(level_a - level_b) > 5.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with only complete FUNCTION_BLOCK IEC 61131-3 ST code in single ```iecst code block. Need implement RedundantLevel. Inputs a_raw, b_raw INT raw counts 0-1023 for 0-100%. Outputs high_alarm BOOL when average level >=90%. disagree_alarm BOOL when two readings differ by more than 5% of full scale.\n\nNeed consider units. Raw counts full scale 1023 corresponds to 100%. Difference >5% FS means raw counts difference > 0.05*1023 = 51.15 counts. Since INT, \"more than 5% of full scale\": absolute difference > 51.15. Should compare in real or counts. We can compute real levels: level_a := INT_TO_REAL(a_raw) * 100.0 / 1023.0; level_b similarly. Average. High alarm if avg >= 90.0. Disagree if ABS(level_a - level_b) > 5.0. Need be careful with exact threshold. Use REAL.\n\nAlternatively use counts: full scale 1023 counts, 5% = 51.15 counts. More than 5% means abs diff > 51.15. Since raw INTs, diff counts integer. If abs diff >=52 then >51.15. If compare real levels: abs(level_a - level_b) > 5.0. That works. Average >=90.0. But if a_raw or b_raw invalid? No mention validation. Inputs linear 0-1023. Could clamp? Not required. If INT outside range? No. We can just convert.\n\nNeed exactly interface: FUNCTION_BLOCK RedundantLevel. VAR_INPUT a_raw: INT; b_raw: INT; END_VAR VAR_OUTPUT high_alarm: BOOL; disagree_alarm: BOOL; END_VAR. May use VAR local. END_FUNCTION_BLOCK. Need maybe include comments? User wants complete FB. Return only block.\n\nLet's craft. Potential issue: In ST, ABS on REAL? Standard IEC 61131-3 has ABS for any numeric. OK. INT_TO_REAL. Use REAL constants 100.0, 1023.0, 90.0, 5.0. Compute avg := (level_a + level_b) / 2.0; high_alarm := avg >= 90.0; disagree_alarm := ABS(level_a - level_b) > 5.0;\n\nWe can optionally compute diff counts; but real levels. Let's ensure exactly no extra.\n\nNeed syntax:\nFUNCTION_BLOCK RedundantLevel\nVAR_INPUT\n    a_raw : INT;\n    b_raw : INT;\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\n    disagree_alarm : BOOL;\nEND_VAR\nVAR\n    level_a : REAL;\n    level_b : REAL;\n    avg_level : REAL;\nEND_VAR\n\nlevel_a := INT_TO_REAL(a_raw) * 100.0 / 1023.0;\nlevel_b := INT_TO_REAL(b_raw) * 100.0 / 1023.0;\navg_level := (level_a + level_b) / 2.0;\n\nhigh_alarm := avg_level >= 90.0;\ndisagree_alarm := ABS(level_a - level_b) > 5.0;\n\nEND_FUNCTION_BLOCK\n\nCheck: If raw counts 0-1023, 1023 => 100.0 (1023*100/1023=100). 90% raw threshold = 920.7 counts. Average of 921 and 921 gives 90.029? Actually 921/1023*100=90.029, high alarm true if average >=90. This matches at or above 90%. At exact 90% not possible maybe. OK.\n\nDiff >5%: 5% of full scale = 51.15 counts. Real level difference > 5.0 exactly corresponds. For raw difference count, if diff 52 then 5.083% > 5. True; diff 51 = 4.985% false. Good.\n\nNeed return only code block. Ensure no markdown outside? User says Return only complete FUNCTION_BLOCK in a single ```iecst code block. So final should be one code block.\n\nNeed maybe mention \"called once per scan cycle\" no edge. OK.\n\nLet's final."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 473,
+      "completion_tokens": 1145,
+      "total_tokens": 1618,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 930
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 217
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}

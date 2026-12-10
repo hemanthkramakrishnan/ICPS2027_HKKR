@@ -1,0 +1,82 @@
+{
+  "spec": "S15",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 3,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Smooth the tank level reading by averaging the last four raw samples, each 0 to 1023 for 0 to 100%. Raise the high alarm when the averaged level is at or above 75% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AveragedAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:27:02+00:00",
+  "latency_s": 10.92,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 10.92
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 284,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1221,
+    "output_tokens_details": {
+      "thinking_tokens": 312
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN        : INT  := 0;\n  RAW_MAX        : INT  := 1023;      (* counts at 100 % full scale *)\n  N_SAMPLES      : INT  := 4;\n  ALARM_PCT      : DINT := 75;        (* high alarm threshold, % of full scale *)\nEND_VAR\nVAR\n  buf         : ARRAY[0..3] OF INT;   (* ring buffer of last four samples *)\n  idx         : INT  := 0;            (* next write position *)\n  initialized : BOOL := FALSE;\n  sample      : INT;\n  sum_raw     : DINT;\n  i           : INT;\n  avg_pct     : REAL;                 (* averaged level in %, for diagnostics *)\nEND_VAR\n\n(* Clamp raw input to valid span *)\nsample := level_raw;\nIF sample < RAW_MIN THEN\n  sample := RAW_MIN;\nELSIF sample > RAW_MAX THEN\n  sample := RAW_MAX;\nEND_IF;\n\n(* On first scan, pre-fill buffer so the average is meaningful immediately *)\nIF NOT initialized THEN\n  FOR i := 0 TO 3 DO\n    buf[i] := sample;\n  END_FOR;\n  idx := 0;\n  initialized := TRUE;\nEND_IF;\n\n(* Store newest sample in ring buffer *)\nbuf[idx] := sample;\nidx := idx + 1;\nIF idx >= N_SAMPLES THEN\n  idx := 0;\nEND_IF;\n\n(* Sum of last four samples *)\nsum_raw := 0;\nFOR i := 0 TO 3 DO\n  sum_raw := sum_raw + INT_TO_DINT(buf[i]);\nEND_FOR;\n\n(* Averaged level in percent (informational) *)\navg_pct := DINT_TO_REAL(sum_raw) / 4.0 * 100.0 / 1023.0;\n\n(* Exact integer comparison:\n   (sum/4)/1023*100 >= 75  <=>  sum*100 >= 75*1023*4 *)\nhigh_alarm := (sum_raw * 100) >= (ALARM_PCT * INT_TO_DINT(RAW_MAX) * INT_TO_DINT(N_SAMPLES));\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ3CfrYUkrbki9cpYjNj",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSggoKEAgUGAI4AUIIdGhpbmtpbmcSDCsJhQjSe4nJQuJiGhoM1DepOUr4d6pOBvJIIjD1GpHolHFN7AIqP/xGg+OUorGwfrFqKaITXgUcoU3O7V6z77iiIvFziiuZDPAlkyEqnwnYwjbbuJpheWhi80UfvzXh4s06trjsUO45a4anpQHudTaz/WwArjNnJNaqooO9cI9wxBWpijImg3j4JJhsVCaDoX1hvwZ3ZNNx2u2vGaDyx3qqIKpQWXz2ATroxOlFWbHnyZsizqhPRGKwSbT3lrCf6lzUAn+8CUsioP618trD316zbPyXedzaykn9Htb1hu7Tr3zSQJGyOviDCwVlHz7L8SOUVQs2Jw2vFHZjYSqh+9d+3f2FKdraia+4bWV64w/aJx+1tGN3F8EkkI8r8L/qTIag9vrJtL8p7fImfx/qyQBB3G9fOmQpngKrtEBxQ/htpfj2HKsYLJxOCz9hgYxwSxH9N0vi+X5NYpfz1Jo2+cs/zhJ0L2rv4oWSQ+uKX5VNxL76c1pQnjfCuRsRtd4xyyWfEGILPUfgeaODv/23UzLdhh3C+Wx1i9b6rDN+2sLSNfuJwpbjyD4ZLs7H5/gtbhiJ/5VYwtbQY4y/ZH/sPOrXtqwtKC7FuX13znF9+agS8NX18JGe36NR2Hvip3OFaeDBO6oH6p8dLaUp55qqykDUs+rPV6MREB6i6Wbi3vMXBtNQIpq32hH0iuPbghgbCBUx3oqF/XKkjjVdl4+yFP8ph6TNurDcgAlwUBBMGeoYXj9Tqryu602Pm9uT3MSH/w0RRWYaGR8gyyLh9C31bAObZyuxEHUGKcNP5Zlx8dDW6HCWwvw73/vUgFvgADUVJY2AAqXPBcqDUX2ZKOjP9k+hequ2XqCfvLQbS5y0YnWLhgKh9FyCLnAjwxoVkmd6jkQHXXUqIqTzMPWSZWRbCWvMli8rQT4yyEMR22YyMxiI0zEd7hx1DqXLEc98Tfb0e0lAxjp+kYPPxNOeclk+zlQntyX9f0/gCvQoRHpPzG3MHVqdjeWUPQwBHapvsnnqkqyHROuV0o18HJ/7OmCFDzP51XSxuLtnO+KaNqu6TS3jyF/V0qrYLuQ9f/kx0d14BgyAkc8Wx0JCuEORdE+Nsagd8x7oob1l/I+8kZqdBJ4ftRAIwLGfK0GhKG+z4AsQYwnnppyArzdOJqifvWgbkrzkoicuJ6/kO1dy20ewdmUEYkZNVZ4EXv5++VNqtXayIz0DAOgeIopNOJUVcF+HIvTiDf4riJwIXfnjDTdJiKdGXBgYXyrXnMSH/UeTGF/MAv/46D3CdDvt8mt9EZ4Y7vEI6wJdfA0bLPyYTigDp2x6ZnaPYaqeD+u9yz0XeWwpt2ihxC10WSZ6vtoNrXaW3+S40FGAjqFGv9kv18QOigL2e9+eJfIysA+qZEhMo8TyDupwtVuWjabxtptt4CxlWeME7Gy5sfk1vS/DXAzuZBbqndlnGY7Vqj2ZHWSKkiWliHyVi+G30cf2mc2jJmQJ+EQqAmgegryjYMBOZQ/NcL64FjzLIRVGJ8Tx+G7P4bSHOkLY9sSogoe9gKA+W17UR+Mpiu5XS5nv9V3sADKNQ63ihkmkF/mt15v+H+TDfY94Csq0ioP4qSej37040BOTFvrHgqvjV14Flg/p6rgHpToo8z/Vo0CcGDYAsm/5oe/RiIGS7yDVO1uPv2PQS2uTGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR CONSTANT\n  RAW_MIN        : INT  := 0;\n  RAW_MAX        : INT  := 1023;      (* counts at 100 % full scale *)\n  N_SAMPLES      : INT  := 4;\n  ALARM_PCT      : DINT := 75;        (* high alarm threshold, % of full scale *)\nEND_VAR\nVAR\n  buf         : ARRAY[0..3] OF INT;   (* ring buffer of last four samples *)\n  idx         : INT  := 0;            (* next write position *)\n  initialized : BOOL := FALSE;\n  sample      : INT;\n  sum_raw     : DINT;\n  i           : INT;\n  avg_pct     : REAL;                 (* averaged level in %, for diagnostics *)\nEND_VAR\n\n(* Clamp raw input to valid span *)\nsample := level_raw;\nIF sample < RAW_MIN THEN\n  sample := RAW_MIN;\nELSIF sample > RAW_MAX THEN\n  sample := RAW_MAX;\nEND_IF;\n\n(* On first scan, pre-fill buffer so the average is meaningful immediately *)\nIF NOT initialized THEN\n  FOR i := 0 TO 3 DO\n    buf[i] := sample;\n  END_FOR;\n  idx := 0;\n  initialized := TRUE;\nEND_IF;\n\n(* Store newest sample in ring buffer *)\nbuf[idx] := sample;\nidx := idx + 1;\nIF idx >= N_SAMPLES THEN\n  idx := 0;\nEND_IF;\n\n(* Sum of last four samples *)\nsum_raw := 0;\nFOR i := 0 TO 3 DO\n  sum_raw := sum_raw + INT_TO_DINT(buf[i]);\nEND_FOR;\n\n(* Averaged level in percent (informational) *)\navg_pct := DINT_TO_REAL(sum_raw) / 4.0 * 100.0 / 1023.0;\n\n(* Exact integer comparison:\n   (sum/4)/1023*100 >= 75  <=>  sum*100 >= 75*1023*4 *)\nhigh_alarm := (sum_raw * 100) >= (ALARM_PCT * INT_TO_DINT(RAW_MAX) * INT_TO_DINT(N_SAMPLES));\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 284,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1221,
+      "output_tokens_details": {
+        "thinking_tokens": 312
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

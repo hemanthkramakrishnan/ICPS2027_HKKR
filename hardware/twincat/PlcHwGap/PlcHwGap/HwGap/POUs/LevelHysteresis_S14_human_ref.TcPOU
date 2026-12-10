@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="LevelHysteresis_S14_human_ref" Id="{27ebb8bb-9026-512f-b057-f75a690aae49}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK LevelHysteresis_S14_human_ref
+VAR_INPUT
+  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  fill_valve : BOOL;
+END_VAR
+VAR CONSTANT
+  raw_min    : INT  := 0;
+  raw_max    : INT  := 1023;
+  low_thresh : REAL := 40.0;
+  high_thresh: REAL := 60.0;
+END_VAR
+VAR
+  level_pct  : REAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[level_pct := (INT_TO_REAL(level_raw - raw_min) / INT_TO_REAL(raw_max - raw_min)) * 100.0;
+
+IF level_pct < low_thresh THEN
+  fill_valve := TRUE;
+ELSIF level_pct > high_thresh THEN
+  fill_valve := FALSE;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

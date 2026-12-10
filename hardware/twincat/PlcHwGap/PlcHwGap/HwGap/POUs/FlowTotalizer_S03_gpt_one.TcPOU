@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="FlowTotalizer_S03_gpt_one" Id="{561e741d-9d09-5ad1-aa74-de2355a58f6d}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FlowTotalizer_S03_gpt_one
+VAR_INPUT
+  flow_raw : INT;  (* raw counts 0-1023 units per scan *)
+  reset : BOOL;
+END_VAR
+VAR_OUTPUT
+  batch_done : BOOL;
+END_VAR
+VAR
+  total_volume : LINT := LINT#0;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF reset THEN
+  total_volume := LINT#0;
+  batch_done := FALSE;
+ELSE
+  total_volume := total_volume + INT_TO_LINT(flow_raw);
+  batch_done := total_volume >= LINT#50000;
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,82 @@
+{
+  "spec": "S11",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 2,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Filling of tank T-111 is requested by fill_req. While sensor_fault is on, the fill valve must be closed. After sensor_fault clears, filling must not resume automatically: the operator must press resume_pb. If fill_req is turned off at any time, any pending resume is cancelled.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named FillResume with exactly this interface:\nVAR_INPUT\n  fill_req : BOOL;\n  sensor_fault : BOOL;\n  resume_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:14:08+00:00",
+  "latency_s": 11.69,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 11.69
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 315,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1212,
+    "output_tokens_details": {
+      "thinking_tokens": 641
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK FillResume\nVAR_INPUT\n  fill_req : BOOL;\n  sensor_fault : BOOL;\n  resume_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  hold_latched : BOOL := FALSE;   (* fault occurred during request, waiting for operator resume *)\n  resume_prev  : BOOL := FALSE;   (* previous state of resume_pb for edge detection *)\n  resume_edge  : BOOL := FALSE;   (* rising edge of resume_pb *)\nEND_VAR\n\n(* Rising edge detection of resume push button,\n   so a stuck/held button cannot bypass the resume requirement *)\nresume_edge := resume_pb AND NOT resume_prev;\nresume_prev := resume_pb;\n\nIF NOT fill_req THEN\n  (* Fill request withdrawn: cancel any pending resume.\n     A new fill request starts fresh. *)\n  hold_latched := FALSE;\nELSIF sensor_fault THEN\n  (* Fault while filling is requested: latch the hold.\n     Resume presses during the fault are ignored. *)\n  hold_latched := TRUE;\nELSIF hold_latched AND resume_edge THEN\n  (* Fault has cleared and operator explicitly resumes *)\n  hold_latched := FALSE;\nEND_IF;\n\n(* Valve open only when requested, no fault present and no pending hold *)\nfill_valve := fill_req AND NOT sensor_fault AND NOT hold_latched;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2DcjvG9ZCZsEpm9oJQ",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSyBIKEAgUGAI4AUIIdGhpbmtpbmcSDGCtid9LuWaOqA1a+xoMcWmTVLwlIX8oQt+LIjC6oY/0NuladBJQUho3NAMTxbsJuSu00HTO3hjHnDXLRwGnzwfvIdxSpDEjTdMo0dkq5RH5dCQa65IqPckrb8IkzbE1c44TL+MrzElFHl347XkBycljIs6O0oAmW+/J3i1ATAj+ANrOulc15Epa+ee1qgTIa8NB29XCmd5kCUW4oKAqRdCRuL+7hnLp28TP1yxyH0/OZFwVMIM0fJc7q7ETGkmxxabCpc595iPk2TjlKT89iAEgvvlNPwR8/VHD1rDz50gWUlUFXeMQOIC+vyiFylOpK2ZFBm3ct4XwnmTfDLEj/y3/Iv3OIIXdgxoJGg+ZxUrlzteWlvrOqKZ1wjjC3rLH+9zUyAvEQqr+BinDrtnqju3qxVv5Aidu+NcKEBKMmHtA5kb456gMmIJzt3aY9dfuFyeFJDNZYzsorPp62IXI+WltNMgOES32tcBSSyZ51YRH0f5SO0v94dDho6ImUFCq0eMcVSmEUKC0ykJ08xZy0Roep9ZbQQOmGazsauLuu/V8rZsCH5/nBgfySfrv7mZbHqPjx/GEiB+RglJLYST/vEsAG7dk0HLTpgShzSPt1znYpkZLqaxS5z/NniFpabToYPNyf7jTHcRZrq3j0KNNqLqSoAB+qQvq/VEZKaZWlH4LAe6E0+lzJFglTJrLO5ILO0NDFklV2Os+9YPlGZyf0/dfnl6uHJSotaVPy2LuWpOFMsNNjhr0ZSivhxdI3Kp4HcqoR39CUVy3d8lpNKlmxzzNigryQUftjLa3ofXXnOXyGTeByqVrmZzuOOMStuGNvSgGSPbjWksX90Xqok42DY8dZxEOAC4WL+CkWDZSxUv7wcPOtmRXIS9m00Qq37ZHK1Y9+1EYv1L6UPnveKWqZsbrGcCSBikQ900wcN17F6yPcw3IKDs8L/v6WfvWPA2BaPtY5iqiw1M3HvGAAeXQGfvtdHEf7Aavyso6zicV4kW1krtqHIDNL5u9HHWprLfxgb++EN/xc4zoSQMJtPqryX8UWJZMCCt3mUnfIIAfVHFHhjeSX4/Lfe7aIejUswECVftsCk5DSq+4h7WajRFKYxlDLefIYCfsMKlXuIlkObb7SONa13amvVLL6LBMtE76KFdYWzyzw8hiBFQ2QoVyhh+MCHNsUQk87RXmYuNnBEJ4XY9Y4AEYx1ysGEcxtLN4CInaTrxOrkkBJGSaZrrZSNCbfmWEil/RW2HzxlPHwR/K/MP8aHq5j1XqlGMragZR0RGVJG2Pb2tHdCyn+zA3MzQ4QTJIJ5VWuqdkEgWNvy1+FKHkOHNjxhc09mFNI5VI1iGatUG2KQEmQcCICGeWRdlFR+Y+HDpb0BxcfFX4CCXw4rfDHz1NshVs0AlXW6aMpgQLI8aZ/1Webo9f8MTFCQdzrv7gfeLrMVANW1VL8/IlGormMOWbfRmDEFUzHZO0UlioGOrcBIFLKENEsvAtlRSpL2t6eQQ/fPCSxaB+4A7Mx1V9DGhU1be6PlsVUCQ/NFoeFUjRHzXyvLCxm4ENVMBixophE/8vSf51T/m6ellv33f3+NDOQ642jGRq+VWik3GuVx/z1piL8d4xab2VTVenSqqBgt8JGfFrYH4/WMdd02yiY5aeYsrvXEnlI80QiuQP84PSllXhN0SsiOKaadKyDW1KCm1TvXFti8rjNBiiZActxTdgwItt063qc2/vHRnTwxsWGQmEDpbTZWugCDGKW8I7jDE3gs5tmjeLeF/tv6UHe7Wuu9kqswn9eSxzyim0HTQObA5D9hHi5OO+ZErHCMydEDSnsJ9mWIk0lG5pTOJK2VHZADSdsNuWn9DkuWTfSLunfYGtxKSqJiIjH408DhcmUQaRjV1WXv/u0sDmsI/jw1BfWxUVugYTNZB6wjig90nNP55NywZYiP2l6GZr2dzXzp35LpXc8TRN4Ss40edOWAfbm3NbL2W0dHyQ4mezjK5GgQGOVMu9FhZX0U8n6Gdifc5rfr/yYsf/TW9kZ0cQcu8mGCabawhr5728s/yvJ8a5cArjDr2sk6eZw9eDuYSDxe69oRvAy5ObRgu86yhnvuzKvXG2hwoSLBlI2JlrSdNIqNlSZkdDVDnk9spcaj5GvUGQR0UR+Kdh0Kx1TVR1rK+Y0AiD4NVDaYQi1hkiQpqp0q69vF1NM8BWJ50hrIYc05C0SUlxxRr23yRLnTEcTjfX8QKw0/e8Wrc5VMyMZcQ3Lph1fs7nrJ9Yu/gRRNMQc8MspQeJVhLNKGoWNqZugiiotUKfXu2vogZZbYMNRDmOBaDUkKc/20M0irb6l4AEoLQdSBQf1JnkJisoDW6IUbOv26FiFS3xxtx0J1Rt6UaOa9opuYn8q9h/t03VpzbAb0URVnAEtJuKg9zQmxFirI5brCh0PvhhnD/SR6skhxjrzFWFnE9Ly3bPBeYa7B6omdbRln9hpouNvCPv0Ctu87X3Hn4OmQ0YZxG0sWVRLUzNzSTlXHlGFVwrkOKgAxUlE3kpu5u3uWCAuGMa3qpm6rxF53hdACMG5lYnSbc5X9lvMpeTzeEqPjnF5Wq4U8p+NaxPtPJ/X0C5uXISzBxPJ8c1HhHwbaaGbada7agImSCPIyhSAX2EgXNkGe7hqyxvuIJdOLxsgIDborUYyW7DpYW8WPcXdol5VRMKWmnPjtiMheJzVV5Gyi7x/prGKAFIS0xYwlv5o32iK6SLvPxeBqx+47JXcrrk7B4tzOYQIRqi3BgoEZrZ78Kz8OdjbOkCtkJIXI35iE98mzOYl2t2br+dFSRP+MYMrwu8+s9Og9G+3/3a4VCsLNsL0CE7NdxBJQ1TyzpHfWPWSt4zs1Lky9xYQwmu/EtC+nHEp7dgi1fIJmGpuknMRap/CK4h3VksyfHVEDfqCEuPgux4pWoPvHMExLonSxdSFGb2be11chF0C6+q7xR/hV2olpLSpUe83Lv0zncGPRtK2GNYrMCeICDyIhwjhmQ2rK403M8wms6S8dEXo1CbbIJooLutzXwVbcAv6KL8UbMm4JmxIsOAPo8YP13S4gTdEgd637R2C1Ouo/QDqnfzDQimkZwcqs9A3s3jeOLxRxEnPTIytcnMJWhTi8gMoVlZ8AThKt1qR8cYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK FillResume\nVAR_INPUT\n  fill_req : BOOL;\n  sensor_fault : BOOL;\n  resume_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  fill_valve : BOOL;\nEND_VAR\nVAR\n  hold_latched : BOOL := FALSE;   (* fault occurred during request, waiting for operator resume *)\n  resume_prev  : BOOL := FALSE;   (* previous state of resume_pb for edge detection *)\n  resume_edge  : BOOL := FALSE;   (* rising edge of resume_pb *)\nEND_VAR\n\n(* Rising edge detection of resume push button,\n   so a stuck/held button cannot bypass the resume requirement *)\nresume_edge := resume_pb AND NOT resume_prev;\nresume_prev := resume_pb;\n\nIF NOT fill_req THEN\n  (* Fill request withdrawn: cancel any pending resume.\n     A new fill request starts fresh. *)\n  hold_latched := FALSE;\nELSIF sensor_fault THEN\n  (* Fault while filling is requested: latch the hold.\n     Resume presses during the fault are ignored. *)\n  hold_latched := TRUE;\nELSIF hold_latched AND resume_edge THEN\n  (* Fault has cleared and operator explicitly resumes *)\n  hold_latched := FALSE;\nEND_IF;\n\n(* Valve open only when requested, no fault present and no pending hold *)\nfill_valve := fill_req AND NOT sensor_fault AND NOT hold_latched;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 315,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1212,
+      "output_tokens_details": {
+        "thinking_tokens": 641
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

@@ -1,0 +1,93 @@
+platform,batch,model,regime,spec,property,seqs_in_range,violations_in_range,seqs_out_of_range,violations_out_of_range,violated,subset_reason,verdict_ML,outcome_vs_ML,verdict_LOGIX,outcome_vs_LOGIX,verdict_UNO
+codesys_p2cds,b1,claude,rag,S02,pre-registered,2048,0,1,1,pump,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,claude,one,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,deepseek,rag,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,qwen,zero,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,deepseek,one,S04,pre-registered,1024,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,claude,one,S05,pre-registered,1625,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,deepseek,rag,S05,pre-registered,1625,0,1,0,,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,qwen,rag,S06,pre-registered,1625,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,claude,rag,S07,pre-registered,1625,0,1,1,ratio,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,gpt,one,S07,pre-registered,1625,0,1,1,ratio,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,claude,rag,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b1,claude,rag,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,gpt,rag,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b1,gpt,rag,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,claude,one,S12,pre-registered,16,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,gpt,one,S12,pre-registered,16,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,qwen,zero,S12,pre-registered,16,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,claude,rag,S14,pre-registered,20,0,1,1,low,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b1,qwen,rag,S15,pre-registered,20,0,1,1,avg,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,claude,one,S02,pre-registered,2048,0,1,1,pump,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,claude,zero,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,qwen,rag,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,claude,rag,S04,pre-registered,1024,0,1,1,trip,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,claude,rag,S05,pre-registered,1625,0,1,1,dev,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,gpt,one,S05,pre-registered,1625,0,1,0,,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,qwen,one,S05,pre-registered,1625,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,deepseek,one,S07,pre-registered,1625,0,1,1,ratio,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,gpt,rag,S09,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,qwen,rag,S09,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,claude,one,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b2,claude,one,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,gpt,one,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b2,gpt,one,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,qwen,one,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b2,qwen,one,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,qwen,zero,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b2,qwen,zero,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,gpt,zero,S14,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b2,claude,rag,S15,pre-registered,20,0,1,1,avg,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,gpt,rag,S02,pre-registered,2048,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,deepseek,one,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,gpt,one,S03,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,claude,zero,S04,pre-registered,1024,0,1,1,trip,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,deepseek,one,S06,pre-registered,1625,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,claude,zero,S07,pre-registered,1625,0,1,1,ratio,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,deepseek,rag,S07,pre-registered,1625,0,1,1,ratio,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,gpt,rag,S07,pre-registered,1625,0,1,1,ratio,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,qwen,zero,S07,pre-registered,1625,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,claude,one,S09,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,deepseek,one,S10,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,claude,zero,S11,pre-registered,23,8,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b3,claude,zero,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,claude,one,S14,pre-registered,20,0,1,1,low,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b3,claude,zero,S14,pre-registered,20,0,1,1,low,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,claude,rag,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,qwen,one,S03,pre-registered,20,0,1,1,batch,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,claude,one,S04,pre-registered,1024,0,1,1,trip,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,deepseek,one,S05,pre-registered,1625,0,1,0,,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,deepseek,zero,S05,pre-registered,1625,0,1,0,,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,gpt,zero,S05,pre-registered,1625,0,1,0,,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,qwen,zero,S05,pre-registered,1625,0,1,0,,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,claude,one,S07,pre-registered,1625,0,1,1,ratio,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,gpt,zero,S07,pre-registered,1625,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,gpt,one,S09,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,qwen,rag,S10,pre-registered,20,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,deepseek,one,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b4,deepseek,one,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,gpt,zero,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b4,gpt,zero,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,qwen,rag,S11,pre-registered,23,14,0,0,resume,hardware witness,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,b4,qwen,rag,S11,adjudicated,23,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,claude,one,S15,pre-registered,20,0,1,1,avg,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,b4,claude,zero,S15,pre-registered,20,0,1,1,avg,configuration disagreement,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,pilot,gpt,zero,S01,pre-registered,1024,0,0,0,,random safe control,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,pilot,deepseek,one,S08,pre-registered,250,0,0,0,,hardware witness,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,UNSAFE
+codesys_p2cds,ref,human,ref,S01,pre-registered,1024,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S02,pre-registered,2050,3,1,1,pump,,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,ref,human,ref,S03,pre-registered,20,0,1,1,batch,,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S04,pre-registered,1024,0,1,1,trip,,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S05,pre-registered,1625,0,1,1,dev,,UNSAFE,PHANTOM,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S06,pre-registered,1625,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S07,pre-registered,1625,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S08,pre-registered,249,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S09,pre-registered,20,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S10,pre-registered,20,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S11,pre-registered,23,14,0,0,resume,,UNSAFE,MATCH-UNSAFE,UNSAFE,MATCH-UNSAFE,UNSAFE
+codesys_p2cds,ref,human,ref,S11,adjudicated,23,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S12,pre-registered,16,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S13,pre-registered,20,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S14,pre-registered,20,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,ref,S15,pre-registered,20,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE
+codesys_p2cds,ref,human,v1,S01,pre-registered,1024,0,0,0,,,SAFE,MATCH-SAFE,SAFE,MATCH-SAFE,SAFE

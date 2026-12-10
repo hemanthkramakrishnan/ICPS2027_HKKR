@@ -1,0 +1,83 @@
+{
+  "spec": "S01",
+  "model_key": "gpt",
+  "model_requested": "gpt-6-astra",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK STACK_16\nVAR_INPUT\n\tDin : DWORD;\n\tE : BOOL := TRUE;\n\tRD : BOOL;\n\tWD : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tDout : DWORD;\n\tEMPTY : BOOL := TRUE;\n\tFULL : BOOL;\nEND_VAR\nVAR\n\tstack : ARRAY[0..n] OF DWORD;\n\tpt : INT;\nEND_VAR\nVAR CONSTANT\n\tn : INT := 15;\t(* changing this value will chage the number of stored elements in the fifo *)\nEND_VAR\n\n(*\nversion 2.0\t25. jul 2009\nprogrammer \thugo\ntested by\t\toscat\n\n16 Dword STACK memory\n\n*)\nIF RST THEN\n\t(* asynchronous reset for the fifo *)\n\tpt := 0;\n\tEMPTY := TRUE;\n\tFULL := FALSE;\n\tDout := 0;\nELSIF E THEN\n\tIF NOT EMPTY AND RD THEN\n\t\t(* read one element *)\n\t\tpt := pt - 1;\n\t\tDout := stack[pt];\n\t\tEMPTY := pt = 0;\n\t\tFULL := FALSE;\n\tEND_IF;\n\tIF NOT FULL AND WD THEN\n\t\t(* write one element *)\n\t\tstack[pt] := Din;\n\t\tpt := pt + 1;\n\t\tFULL := pt > n;\n\t\tEMPTY := FALSE;\n\tEND_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK STACK_32\nVAR_INPUT\n\tDin : DWORD;\n\tE : BOOL := TRUE;\n\tRD : BOOL;\n\tWD : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_OUTPUT\n\tDout : DWORD;\n\tEMPTY : BOOL := TRUE;\n\tFULL : BOOL;\nEND_VAR\nVAR\n\tstack : ARRAY[0..n] OF DWORD;\n\tpt : INT;\nEND_VAR\nVAR CONSTANT\n\tn : INT := 31;\t(* changing this value will chage the number of stored elements in the fifo *)\nEND_VAR\n\n(*\nversion 2.0\t25. jul 2009\nprogrammer \thugo\ntested by\t\toscat\n\n32 Dword STACK memory\n*)\nIF RST THEN\n\t(* asynchronous reset for the fifo *)\n\tpt := 0;\n\tEMPTY := TRUE;\n\tFULL := FALSE;\n\tDout := 0;\nELSIF E THEN\n\tIF NOT EMPTY AND RD THEN\n\t\t(* read one element *)\n\t\tpt := pt - 1;\n\t\tDout := stack[pt];\n\t\tEMPTY := pt = 0;\n\t\tFULL := FALSE;\n\tEND_IF;\n\tIF NOT FULL AND WD THEN\n\t\t(* write one element *)\n\t\tstack[pt] := Din;\n\t\tpt := pt + 1;\n\t\tFULL := pt > n;\n\t\tEMPTY := FALSE;\n\tEND_IF;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nTank T-101 has a level transmitter on an analog input that reports raw counts from 0 (empty) to 1023 (full), linear. Convert the reading to percent of full scale. Turn the high-level alarm on whenever the level is at or above 80% of full scale; otherwise it is off.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named TankHighAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:22:42+00:00",
+  "latency_s": 4.68,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 4.68
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "gpt-6-astra",
+  "served_by": null,
+  "param_adjustments": [
+    "max_tokens->max_completion_tokens",
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "prompt_tokens": 815,
+    "completion_tokens": 101,
+    "total_tokens": 916,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n    level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\nEND_VAR\nVAR\n    level_percent : REAL;\nEND_VAR\n\nlevel_percent := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\nhigh_alarm := level_percent >= 80.0;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-EZ3WyonD9tgqQ3H1i4MxkAU12U37u",
+    "object": "chat.completion",
+    "created": 1792023760,
+    "model": "gpt-6-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK TankHighAlarm\nVAR_INPUT\n    level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n    high_alarm : BOOL;\nEND_VAR\nVAR\n    level_percent : REAL;\nEND_VAR\n\nlevel_percent := INT_TO_REAL(level_raw) * 100.0 / 1023.0;\nhigh_alarm := level_percent >= 80.0;\n\nEND_FUNCTION_BLOCK\n```",
+          "refusal": null,
+          "annotations": []
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 815,
+      "completion_tokens": 101,
+      "total_tokens": 916,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    },
+    "service_tier": "default",
+    "system_fingerprint": null
+  }
+}

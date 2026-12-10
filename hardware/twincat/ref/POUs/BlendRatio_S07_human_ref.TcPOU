@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="BlendRatio_S07_human_ref" Id="{4c8417c1-679e-5597-a65a-5c01e5487038}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK BlendRatio_S07_human_ref
+VAR_INPUT
+  fa_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+  fb_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  ratio_alarm : BOOL;
+END_VAR
+VAR CONSTANT
+  raw_min : INT := 0;
+  raw_max : INT := 1023;
+  ratio_min : REAL := 0.4;
+  ratio_max : REAL := 0.6;
+END_VAR
+VAR
+  ratio_ab : REAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF fb_raw <= 0 THEN
+  ratio_alarm := TRUE;
+  ratio_ab    := 0.0;
+ELSE
+  ratio_ab := INT_TO_REAL(fa_raw) / INT_TO_REAL(fb_raw);
+  ratio_alarm := (ratio_ab < ratio_min) OR (ratio_ab > ratio_max);
+END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

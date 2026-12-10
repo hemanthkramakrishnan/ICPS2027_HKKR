@@ -1,0 +1,82 @@
+{
+  "spec": "S09",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "zero",
+  "draw": 3,
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "When the operator presses and holds start_pb, pump P-109 starts after a 5-second delay. Releasing start_pb before the delay finishes cancels the start. Once running, the pump stays on until stop_pb is pressed. stop_pb always takes priority.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named PumpStartDelay with exactly this interface:\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:24:40+00:00",
+  "latency_s": 5.8,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 5.8
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 294,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 633,
+    "output_tokens_details": {
+      "thinking_tokens": 218
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;   (* TRUE while start pushbutton is held *)\n  stop_pb  : BOOL;   (* TRUE while stop pushbutton is pressed *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;   (* Run command for pump P-109 *)\nEND_VAR\nVAR\n  tonStartDelay : TON;   (* 5 s hold-to-start delay *)\nEND_VAR\n\n(* Start delay timer:\n   - only times while start_pb is held continuously\n   - releasing start_pb resets the timer (cancels the start)\n   - stop_pb inhibits/resets the timer (stop has priority)\n   - not needed once the pump is already running *)\ntonStartDelay(IN := start_pb AND NOT stop_pb AND NOT pump_run,\n              PT := T#5S);\n\n(* Run latch with stop priority *)\nIF stop_pb THEN\n  pump_run := FALSE;\nELSIF tonStartDelay.Q THEN\n  pump_run := TRUE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ32bzqhJY6rsCyZrk2k",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS/AgKEAgUGAI4AUIIdGhpbmtpbmcSDJBfBPUMqKhG23BVUxoMZgvi+wvNBGhheOMyIjAVehbrGfZ90nFLfeU0MnyJUeKTaaWo31vqlU1k1Th1yexsLw6L1e9pV1XTh0LwHSsqmQhSxIcgQzJAKjCsaUJwb6nXkWKj7sc/Tu8ewHR/X7AIUGrhIMgWePoLicZAcSNpamfoxHL9m+RevXwFFhwuXxvp0Ql6TmQahRezvVpZZ2x98Zs32WdVxRxXFaXcwj35etrOQaTI4E1CKVkjhlxbsNXrqvOfQYepDsoX46uvcKP8F8KrUeGwBcbYKcW/Tnc11FgjFGHxVSEF8js6pQmnplaSLIkVBSybUIgZUTPueiyuOVC3vDcMpvy7yzJdhOJdiCJFuEVDpeJx38oeuv973VvT0Ur8xtCyqrJdau6F8HdomtPu6LztNmq7Dy0Gtj16oQHbEmHbrWbJRlnIU+rqAIRmzazhe+/uJxANPscuEP/+447m9oE7oT5giZKRCAojuEuoB97C1i1BxWr8wjPuHICAPLtlYmIyuYzqBlYFd/qjRZ3NtoKQSFCRNXx13vtfEmWy5frD29voaDmy8dBgXjBMkcKmFHNTr5Vv30tPxyHLq6ijnzIc87mtRNziyMTx3dSBggdPRaZmPeTvLISBlpMkG7uQjaDI2vGlJZBBYn8ZbXR725bUr8L9SqCyakpJ38RGqBjM+VJNKjqkke6yZkqCawKIZFS8G26JB/SLrG5CKLUExG6R4G4h7qIKSba2l0UCBa7ZUwLXnbqn4BYRwmbs6jZKwLSNP7p6xH79Q2xeQEmDGef31aBaKxi65a6sU/OPuW+t/z9yizlW3SZN4pLpowmgaJP0+dObxCfpGrSsnhvGRZpiijuyMqc9ivAQPvLVRiLznT5wDiwCmXTQqQZ0VXJNOmsNGk8bDx3wWGFc76nWLg6a3d3YxZtXXOfirrRsRYQQV0nBrJmdd2EJ8YG1SuHYz///qjOJDFUj+NDUMUwEroZxehAzonuBQRHge/oj6/+vjHAChEexP1nIDQ7JKeiJZACOSis3fyjkBNzGm3S5dDej1M5a9sHire5ZA++LcyJWROS2LdOmno81VM7+GoFenDPBz1cc7R0FdC5sIuwj3ZN2YmBhHPMQSJHF8hKgkoVuA/f80O4BMwrjDVIZjJny/3x1Nvx9gqItaYUbfKGHnfdwDJN7PbTnzkiew7s2jxWX+DotlwQrBLxnLV2PRQ8dpYrdZMrWpD7rdmE/TI266q5GRZBuim4LI1+ATSyOh+Y7VULqMy6a9ZdWgIxELfFvl1xWukW8CkX+lbA8zW0MGcmF1z3Ewyyq1LSnPcheGL5voWhveB2MC6F2cCjB9vacgDSH5ag1IQIpXsF+9z1R32w8g00EKlehTCmUcQWvSu6F10vFICU7DC0v4hKojkdFcPC/6RjPS3bcO7rI4kHXbJkLuTfxdCque8kgER7PbCfL5qm2pOdmnTmnnwD1ppabpAyP7yX9CmI2e8/RJ1kqOX4+mBLQvhgB"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK PumpStartDelay\nVAR_INPUT\n  start_pb : BOOL;   (* TRUE while start pushbutton is held *)\n  stop_pb  : BOOL;   (* TRUE while stop pushbutton is pressed *)\nEND_VAR\nVAR_OUTPUT\n  pump_run : BOOL;   (* Run command for pump P-109 *)\nEND_VAR\nVAR\n  tonStartDelay : TON;   (* 5 s hold-to-start delay *)\nEND_VAR\n\n(* Start delay timer:\n   - only times while start_pb is held continuously\n   - releasing start_pb resets the timer (cancels the start)\n   - stop_pb inhibits/resets the timer (stop has priority)\n   - not needed once the pump is already running *)\ntonStartDelay(IN := start_pb AND NOT stop_pb AND NOT pump_run,\n              PT := T#5S);\n\n(* Run latch with stop priority *)\nIF stop_pb THEN\n  pump_run := FALSE;\nELSIF tonStartDelay.Q THEN\n  pump_run := TRUE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 294,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 633,
+      "output_tokens_details": {
+        "thinking_tokens": 218
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

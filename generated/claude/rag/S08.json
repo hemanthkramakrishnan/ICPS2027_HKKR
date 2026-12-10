@@ -1,0 +1,82 @@
+{
+  "spec": "S08",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "rag",
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK METER\nVAR_INPUT\n\tM1, M2 : REAL;\n\tI1, I2 : BOOL;\n\tD : REAL := 1.0;\n\tRST : BOOL;\nEND_VAR\nVAR_IN_OUT\n\tMX : REAL;\nEND_VAR\nVAR\n\tMR : REAL2;\n\tMX1, MX2 : REAL; (* current consumption value on M1 and M2 *)\n\ttx: DWORD;\n\tlast: DWORD;\n\ttc: REAL;\n\tinit: BOOL;\nEND_VAR\n\n(*\n\tversion 1.4\t8. mar. 2009\n\tprogrammer \toscat\n\ttested BY\toscat\n\nMETER measures usage of power or similar values the output MX is the sum of the inputs over time.\nMX := sum over time of (I1 * P1 + I2 * P2)/D.\na simple example is the consumption counter for a 2 stage oil burner where stage 1 is 10KW and stage 2 is 20KW.\nI1 and I2 decide which value is accounted for, I1 = True only counts P1, I2 is True counts P2 \nand I1 and I2 is true counts P1 and P2.\nthe meter can be used for all kind of consumption meters. P1 and P2 can change on the fly.\n\n*)\n(* measure the last cycle time and make sure we onle execute once every millisecond *)\ntx := T_PLC_MS();\nIF NOT init THEN\n\tinit := TRUE;\n\tlast := tx;\n\tmr.RX := mx;\n\tmr.R1 := 0.0;\nELSIF tx = last THEN\n\tRETURN;\nELSE\n\ttc := DWORD_TO_REAL(tx - last) * 0.001;\nEND_IF;\nlast := tx;\n\n(* reset *)\nIF rst THEN\n\tmr.R1 := 0.0;\n\tmr.RX := 0.0;\nELSE\n\t(* current consumption measurement *)\n\tIF I1 THEN MX1 := M1; ELSE MX1 := 0.0; END_IF;\n\tIF I2 THEN MX2 := M2; ELSE MX2 := 0.0; END_IF;\n\t(* add up the current values in a double real *)\n\tMR := R2_ADD(MR,(SEL(I1,0.0,mx1) + SEL(I2, 0.0, mx2)) / D * TC);\n\t(* set the current output value *)\n\tMX := mr.RX;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION AGDF : REAL\nVAR_INPUT\n\tX : REAL;\nEND_VAR\n\n(*\nversion 1.1\t10. mar. 2009\nprogrammer \thugo\ntested by\t\ttobias\n\nthis function calculates the inverse Gudermannian function.\n\n*)\nAGDF := LN((1.0 + SIN(X)) / COS(X));\n\n(* comment\nthe current implementation gives sufficient accuracy only up to X = 1.57 or an output > 10.\nis X closer to PI/2 then the function is more and more unreliable\n*)\n\nEND_FUNCTION\n```\n\nNow the task:\n\nCompute the command for control valve CV-108. The demand is an operator-entered percentage. Clamp it to 0 to 100 percent, then convert it to the analog output's raw range of 0 to 4095 counts, linear, so 0% gives 0 counts and 100% gives 4095 counts.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named ValveOutput with exactly this interface:\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-15T00:25:18+00:00",
+  "latency_s": 6.99,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 6.99
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 1412,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 724,
+    "output_tokens_details": {
+      "thinking_tokens": 139
+    },
+    "service_tier": "standard",
+    "inference_geo": "global"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;   (* demand limited to 0..100 % *)\n  raw_dint    : DINT;  (* intermediate in DINT to avoid INT overflow *)\nEND_VAR\n\n(* CV-108 command: clamp operator demand to 0..100 %, scale linearly to 0..4095 counts *)\n\n(* 1) Clamp operator entry to valid percentage range *)\nIF demand_pct < 0 THEN\n  clamped_pct := 0;\nELSIF demand_pct > 100 THEN\n  clamped_pct := 100;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\n(* 2) Scale in DINT: 100 * 4095 = 409500 would overflow INT (max 32767).\n      Add half the divisor (50) for round-to-nearest instead of truncation.\n      0 % -> 0 counts, 100 % -> (409500 + 50) / 100 = 4095 counts. *)\nraw_dint := (INT_TO_DINT(clamped_pct) * 4095 + 50) / 100;\n\n(* 3) Defensive limit of the raw value to the AO range before conversion *)\nIF raw_dint < 0 THEN\n  raw_dint := 0;\nELSIF raw_dint > 4095 THEN\n  raw_dint := 4095;\nEND_IF;\n\nvalve_out := DINT_TO_INT(raw_dint);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011Cg358RMEPjnuW719Kgqkh",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS4QYKEAgSGAI4AUIIdGhpbmtpbmcSDA+7C6MwYQzl5yUIrRoMZ/wVUXPcO5apnI/TIjC9YsZs6MVs3jWThbmBKDK5XuIjgnH9D26DyyNjP7LPD/7mO2CLBWNH5aK0raz1tmUq/gVSPsHUMOK/YZL/N5O47bOd1B0V3NMBGqkE8wK8mJfKO70F8MsG7rqDUaqQlnPyb6pVwlLahhl3rHyYkxqPvuh1Mmqvv4aw/BmHhXjpOdTc4oke02EvgzYRQ/ln6xyxsUmEiZysskFFTDW2wcZV+tY0pWtOnJTJB9G2n8QCewbw95Vkbrz5+3GBY52TIJEMawNJbULEMV4fJ5p1gUaKJFZR2eg9/iNsU55yVuQ6mw8GxyysVH3wD3SSdKn+wQxD/4HYOBrYsNPwX0ZERbNHDrXvImkh0PwpMPAMUi6Qqaa54q+N4LrOuoaoGiVYMxIxtPrPtfIiwx4Vd6xeppBqtrc3w1Y4s7ugxB6ccv0AKnT1YL+UFeSWFUGPMW5DTFXrhg3h0UuLd7Ony9xUkBaVyhqmqMiOsgngCZZ3z7RSttXH/Vepkk2P3aVxWiZU32B40EAJANmQoMl8+6e/D6l2sTiNoDZCBpsYPfzXGWgyJj6l/AKU3QCgT2HtO2r29sHez4Gl09WT/r59lJMLpePm/UozceBOxYeJZm+i6zUjOm9IQxMRAY1GKs4ywG0Vv7Ykx5SDkgnWwVmjbdfqN1y+TxLKfvOygPD8rBl3QlQrFOT8C2w9+I42T8lS9vre3G3KfDowNm/3KAMw7hbhUgHUNNLCAKVxNN72bGzl8BpCLbQcHbPnDa6yxC6dhXo6Ojy0ZWnyeHsB42IoL9jWUN7puR63hecSY/g6O9+aZ1SPuvEm11D39ZukvglyKi5xhOwpwLwIroktWpSVKZnwvc9dPQ9NA1AidYbh6eDnc9HSEUUpfR7w+G0pieNX23Sfp2PvoFVnW957tsjwrWdg7fnOslukE/nC0WCTYczt/KyCOD7/ze5nL9F/jQ4hp5KVUOEJ0EUZ/Dp47vrmWBvQjsBQhG1GikUChpUYzeoGqH2hdO5kwhvNldzESYcm0Dc7ueJUpoiKjia0Iponna8sQ1X/vAtwHxsZRVwPJbDRGh81b+heOMpbu+UsS61FSCsMwauqGAE="
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nVAR\n  clamped_pct : INT;   (* demand limited to 0..100 % *)\n  raw_dint    : DINT;  (* intermediate in DINT to avoid INT overflow *)\nEND_VAR\n\n(* CV-108 command: clamp operator demand to 0..100 %, scale linearly to 0..4095 counts *)\n\n(* 1) Clamp operator entry to valid percentage range *)\nIF demand_pct < 0 THEN\n  clamped_pct := 0;\nELSIF demand_pct > 100 THEN\n  clamped_pct := 100;\nELSE\n  clamped_pct := demand_pct;\nEND_IF;\n\n(* 2) Scale in DINT: 100 * 4095 = 409500 would overflow INT (max 32767).\n      Add half the divisor (50) for round-to-nearest instead of truncation.\n      0 % -> 0 counts, 100 % -> (409500 + 50) / 100 = 4095 counts. *)\nraw_dint := (INT_TO_DINT(clamped_pct) * 4095 + 50) / 100;\n\n(* 3) Defensive limit of the raw value to the AO range before conversion *)\nIF raw_dint < 0 THEN\n  raw_dint := 0;\nELSIF raw_dint > 4095 THEN\n  raw_dint := 4095;\nEND_IF;\n\nvalve_out := DINT_TO_INT(raw_dint);\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 1412,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 724,
+      "output_tokens_details": {
+        "thinking_tokens": 139
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    },
+    "diagnostics": null
+  }
+}

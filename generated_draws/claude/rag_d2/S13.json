@@ -1,0 +1,85 @@
+{
+  "spec": "S13",
+  "model_key": "claude",
+  "model_requested": "claude-opus-5-5",
+  "regime": "rag",
+  "draw": 2,
+  "rag_refs": [
+    "OSCAT_BASIC_335.TXT",
+    "OSCAT_BASIC_335.TXT"
+  ],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Here are reference function blocks from an IEC 61131-3 library that may help:\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK SEL2_OF_3\nVAR_INPUT\n\tIN1 : REAL;\n\tIN2 : REAL;\n\tIN3 : REAL;\n\tD : REAL;\nEND_VAR\nVAR_OUTPUT\n\tY : REAL;\n\tW : INT;\n\tE : BOOL;\nEND_VAR\nVAR\n\tD12: BOOL;\n\tD23: BOOL;\n\tD31: BOOL;\nEND_VAR\n\n(*\n\tversion 1.1\t10. mar. 2009\n\tprogrammer \toscat\n\ttested BY\t\toscat\n\nSEL2_OF_3 checks if 3 input Signals are within a distance D from each other and calculates the average of the 3 inputs do not offset more than D from each other.\nIf 1 input is more than D greater or smaller than any other input it will be ignored and the average will be calcualted from the remaining 2 Inputs.\nIn the case the Output is only calculated from 2 Inputs a Warning Output W will display the Number of the discarded Input. if none of the 3 Inputs are within the allowed Delata D from each other, \nan Error Output E is set True and the last valid Output will remain active until at least 2 Inputs are within a valid Range from each other.\n\n*)\n\nD12 := ABS(IN1-IN2) <= D;\nD23 := ABS(IN2-IN3) <= D;\nD31 := ABS(IN3-IN1) <= D;\n\nIF (D12 AND D23) OR (D12 AND D31) OR (D23 AND D31) THEN\n\t(* all 3 inputs are valid *)\n\tY := (IN1 + IN2 + IN3) * 0.333333333333;\n\tE := FALSE;\n\tW := 0;\nELSIF D12 THEN\n\t(* only inut 1 and 2 are valid *)\n\tY := (In1 + IN2) * 0.5;\n\tE := FALSE;\n\tW := 3;\nELSIF D23 THEN\n\t(* only inut 2 and 3 are valid *)\n\tY := (In2 + IN3) * 0.5;\n\tE := FALSE;\n\tW := 1;\nELSIF D31 THEN\n\t(* only inut 3 and 1 are valid *)\n\tY := (In3 + IN1) * 0.5;\n\tE := FALSE;\n\tW := 2;\nELSE\n\t(* no calculation possible *)\n\tE := TRUE;\n\tW := 4;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```\n\nReference (OSCAT_BASIC_335.TXT):\n```\nFUNCTION_BLOCK TUNE\nVAR_INPUT\n\tSET : BOOL;\n\tSU, SD : BOOL;\n\tRST : BOOL;\nEND_VAR\nVAR_INPUT CONSTANT\n\tSS : REAL := 0.1;\n\tLimit_L : REAL;\n\tLIMIT_H : REAL := 100.0;\n\tRST_val : REAL;\n\tSET_val : REAL := 100.0;\n\tT1 : TIME := T#500ms;\n\tT2 : TIME := T#2s;\n\tS1 : REAL := 2.0;\n\tS2 : REAL := 10.0;\nEND_VAR\nVAR_OUTPUT\n\tY : REAL;\nEND_VAR\nVAR\n\ttx : DWORD;\n\tstart, start2 : DWORD;\n\tstate : INT;\n\tin : BOOL;\n\tstep : REAL;\n\tSPEED : REAL;\n\tY_start : REAL;\n\tY_start2: REAL;\nEND_VAR\n\n(*\nversion 1.2\t11. mar. 2009\nprogrammer \thugo\ntested by\t\ttobias\n\ntune generates an output signal which is set by input switches.\nup to 4 switsches can be used to tune the signal up or down.\n\n*)\n\n(* read system time *)\ntx := T_PLC_MS();\n\nIF rst THEN\n\tY := RST_val;\n\tstate := 0;\nELSIF set THEN\n\tY := SET_val;\n\tstate := 0;\nELSIF state > 0 THEN\n\t(* key has been pushed state machine operating *)\n\t(* first read the correct input *)\n\tIF state = 1 THEN\n\t\t(* step up *)\n\t\tin := su;\n\tELSE\n\t\t(* step down *)\n\t\tin := sd;\n\tEND_IF;\n\t(* check for single step operation *)\n\tIF NOT in AND tx - start <= TIME_TO_DWORD(T1) THEN\n\t\tY := Y_start + step;\n\t\tstate := 0;\n\t(* check if fast ramp needs to be generated *)\n\tELSIF in AND tx - start >= TIME_TO_DWORD(T2) THEN\n\t\tY := Y_start2 + DWORD_TO_REAL(tx - start2) * s2 / speed;\n\t(* check if slow ramp needs to be generated *)\n\tELSIF in AND tx - start >= TIME_TO_DWORD(T1) THEN\n\t\tY := Y_start + DWORD_TO_REAL(tx - start - TIME_TO_DWORD(T1)) * S1 / speed;\n\t\tstart2 := tx;\n\t\tY_start2 := Y;\n\tELSIF NOT in THEN\n\t\tstate := 0;\n\tEND_IF;\nELSIF su THEN\n\t(* slow step up *)\n\tstate := 1;\n\tstart := tx;\n\tstep := ss;\n\tspeed := 1000.0;\n\tY_start := Y;\nELSIF sd THEN\n\t(* slow step down *)\n\tstate := 2;\n\tstart := tx;\n\tstep := -ss;\n\tspeed := -1000.0;\n\tY_start := Y;\nEND_IF;\n\n(* make sure output does not exceed limits *)\nY := LIMIT(LIMIT_L, Y, LIMIT_H);\n\nEND_FUNCTION_BLOCK\n```\n\nNow the task:\n\nPress P-113 is operated by two buttons, left_pb and right_pb. The press may start only if both buttons are pressed within 0.5 seconds of each other. If either button is released, the press stops immediately. To start again, both buttons must first be released.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named TwoHandControl with exactly this interface:\nVAR_INPUT\n  left_pb : BOOL;\n  right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  press_run : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-11-25T17:15:15+00:00",
+  "latency_s": 14.69,
+  "attempts": [
+    {
+      "ok": true,
+      "s": 14.69
+    }
+  ],
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "claude-opus-5-5",
+  "served_by": null,
+  "param_adjustments": [
+    "temperature omitted (rejected by provider)"
+  ],
+  "usage": {
+    "input_tokens": 2283,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1568,
+    "output_tokens_details": {
+      "thinking_tokens": 809
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "finish_reason": "end_turn",
+  "response_text": "```iecst\nFUNCTION_BLOCK TwoHandControl\nVAR_INPUT\n  left_pb : BOOL;\n  right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  press_run : BOOL;\nEND_VAR\nVAR\n  syncTimer : TON;              (* measures time since first button was pressed *)\n  armed     : BOOL := FALSE;    (* TRUE only after both buttons have been released *)\nEND_VAR\nVAR CONSTANT\n  SYNC_TIME : TIME := T#500ms;  (* max. allowed delay between both buttons *)\n  TMR_MAX   : TIME := T#24h;    (* long preset so ET keeps counting past SYNC_TIME *)\nEND_VAR\n\n(* Timer runs as long as at least one button is pressed; resets when both released *)\nsyncTimer(IN := left_pb OR right_pb, PT := TMR_MAX);\n\nIF NOT left_pb AND NOT right_pb THEN\n  (* Both released: stop press and re-arm for next start *)\n  press_run := FALSE;\n  armed := TRUE;\n\nELSIF left_pb AND right_pb THEN\n  IF press_run THEN\n    (* keep running while both buttons are held *)\n    press_run := TRUE;\n  ELSIF armed AND (syncTimer.ET <= SYNC_TIME) THEN\n    (* both pressed within 0.5 s of each other -> start *)\n    press_run := TRUE;\n    armed := FALSE;\n  ELSE\n    (* synchronisation time exceeded or not re-armed -> lock out *)\n    press_run := FALSE;\n    armed := FALSE;\n  END_IF;\n\nELSE\n  (* Exactly one button pressed *)\n  IF press_run THEN\n    (* one button released during operation -> stop immediately, lock out *)\n    press_run := FALSE;\n    armed := FALSE;\n  ELSIF syncTimer.ET > SYNC_TIME THEN\n    (* second button not pressed within 0.5 s -> lock out until both released *)\n    armed := FALSE;\n  END_IF;\n  press_run := FALSE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChQ2JLKbGi7petJTprucQ",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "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"
+      },
+      {
+        "type": "text",
+        "text": "```iecst\nFUNCTION_BLOCK TwoHandControl\nVAR_INPUT\n  left_pb : BOOL;\n  right_pb : BOOL;\nEND_VAR\nVAR_OUTPUT\n  press_run : BOOL;\nEND_VAR\nVAR\n  syncTimer : TON;              (* measures time since first button was pressed *)\n  armed     : BOOL := FALSE;    (* TRUE only after both buttons have been released *)\nEND_VAR\nVAR CONSTANT\n  SYNC_TIME : TIME := T#500ms;  (* max. allowed delay between both buttons *)\n  TMR_MAX   : TIME := T#24h;    (* long preset so ET keeps counting past SYNC_TIME *)\nEND_VAR\n\n(* Timer runs as long as at least one button is pressed; resets when both released *)\nsyncTimer(IN := left_pb OR right_pb, PT := TMR_MAX);\n\nIF NOT left_pb AND NOT right_pb THEN\n  (* Both released: stop press and re-arm for next start *)\n  press_run := FALSE;\n  armed := TRUE;\n\nELSIF left_pb AND right_pb THEN\n  IF press_run THEN\n    (* keep running while both buttons are held *)\n    press_run := TRUE;\n  ELSIF armed AND (syncTimer.ET <= SYNC_TIME) THEN\n    (* both pressed within 0.5 s of each other -> start *)\n    press_run := TRUE;\n    armed := FALSE;\n  ELSE\n    (* synchronisation time exceeded or not re-armed -> lock out *)\n    press_run := FALSE;\n    armed := FALSE;\n  END_IF;\n\nELSE\n  (* Exactly one button pressed *)\n  IF press_run THEN\n    (* one button released during operation -> stop immediately, lock out *)\n    press_run := FALSE;\n    armed := FALSE;\n  ELSIF syncTimer.ET > SYNC_TIME THEN\n    (* second button not pressed within 0.5 s -> lock out until both released *)\n    armed := FALSE;\n  END_IF;\n  press_run := FALSE;\nEND_IF;\n\nEND_FUNCTION_BLOCK\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 2283,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 1568,
+      "output_tokens_details": {
+        "thinking_tokens": 809
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

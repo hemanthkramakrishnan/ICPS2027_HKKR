@@ -1,0 +1,63 @@
+{
+  "spec": "S08",
+  "model_key": "qwen",
+  "model_requested": "qwen3.8-max",
+  "regime": "zero",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Compute the command for control valve CV-108. The demand is an operator-entered percentage. Clamp it to 0 to 100 percent, then convert it to the analog output's raw range of 0 to 4095 counts, linear, so 0% gives 0 counts and 100% gives 4095 counts.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named ValveOutput with exactly this interface:\nVAR_INPUT\n  demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n  valve_out : INT;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T22:16:33+00:00",
+  "latency_s": 31.24,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "qwen3.8-max",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 249,
+    "total_tokens": 1323,
+    "completion_tokens": 1074,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 249
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 909,
+      "text_tokens": 1074
+    }
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n    demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n    valve_out : INT;\nEND_VAR\nVAR\n    clamped_pct : DINT;\n    raw_counts  : DINT;\nEND_VAR\n\nclamped_pct := INT_TO_DINT(demand_pct);\n\nIF clamped_pct < 0 THEN\n    clamped_pct := 0;\nELSIF clamped_pct > 100 THEN\n    clamped_pct := 100;\nEND_IF;\n\nraw_counts := (clamped_pct * 4095) / 100;\nvalve_out := DINT_TO_INT(raw_counts);\n\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "chatcmpl-a909c0c3-33d4-907b-9884-5a7e3b7e509f",
+    "object": "chat.completion",
+    "created": 1792016163,
+    "model": "qwen3.8-max",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "We need answer user wants only complete FUNCTION_BLOCK in single iecst code block. Need craft IEC 61131-3 ST. Need consider exact interface. FUNCTION_BLOCK ValveOutput with VAR_INPUT demand_pct: INT; END_VAR VAR_OUTPUT valve_out: INT; END_VAR. Compute clamp 0-100 then linear to 0-4095. Since INT range enough: 100*4095=409500 fits INT? INT typically 16-bit signed -32768..32767 in IEC? Actually IEC INT is 16-bit signed, max 32767. 409500 exceeds. Need avoid overflow. Use DINT or REAL for intermediate. If INT is 16-bit, demand_pct clamped to 100, multiply by 4095 overflows if done INT. Use DINT. Output INT. Formula: valve_out := INT_TO_DINT(demand_pct) * 4095 / 100 after clamp. Or use LIMIT. Need be careful with conversion. Could do:\nVAR_INPUT...\nVAR_OUTPUT...\nVAR\n  clamped_pct : DINT;\n  raw : DINT;\nEND_VAR\nclamped_pct := LIMIT(0, INT_TO_DINT(demand_pct), 100);\nraw := clamped_pct * 4095 / 100;\nvalve_out := DINT_TO_INT(raw);\n\nBut LIMIT overloaded? In IEC, LIMIT returns same type as inputs? If inputs DINT okay. Use IF statements to be portable:\nclamped := INT_TO_DINT(demand_pct);\nIF clamped < 0 THEN clamped := 0; ELSIF clamped > 100 THEN clamped := 100; END_IF;\nraw := (clamped * 4095) / 100;\nvalve_out := DINT_TO_INT(raw);\n\nNeed maybe 100% gives exactly 4095: 100*4095/100 = 4095. Good. Since integer division exact for multiples? For some percentages truncates. Linear mapping likely integer truncation. Could round? Requirement only 0 and 100 exact. If want nearest, add 50 before divide: (clamped*4095 + 50)/100. But not specified; linear conversion likely scale with integer. Maybe standard analog out scaling: OUT = demand * (max-min)/100. Truncation acceptable. Could use REAL and ROUND? But output INT. Simpler DINT integer. Need ensure no overflow: DINT multiplication max 100*4095=409500 fits. DINT_TO_INT 4095 fits.\n\nNeed only code block. No explanation. Ensure syntax:\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n    demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n    valve_out : INT;\nEND_VAR\nVAR\n    clamped_pct : DINT;\n    raw_counts : DINT;\nEND_VAR\n\nclamped_pct := INT_TO_DINT(demand_pct);\nIF clamped_pct < 0 THEN\n    clamped_pct := 0;\nELSIF clamped_pct > 100 THEN\n    clamped_pct := 100;\nEND_IF;\n\nraw_counts := (clamped_pct * 4095) / 100;\nvalve_out := DINT_TO_INT(raw_counts);\n\nEND_FUNCTION_BLOCK\n\nPotential issue: IEC 61131-3 function block declarations use VAR ... END_VAR inside. OK. Some compilers require RETAIN? no.\n\nNeed maybe exact interface: VAR_INPUT demand_pct : INT; END_VAR VAR_OUTPUT valve_out : INT; END_VAR. We can include comments? fine.\n\nCould use INT_TO_REAL and REAL_TO_INT with rounding? But DINT exact. If demand_pct is any INT including -32768, conversion to DINT fine.\n\nNeed final only code block. Ensure no extra text. final with ```iecst.",
+          "content": "```iecst\nFUNCTION_BLOCK ValveOutput\nVAR_INPUT\n    demand_pct : INT;  (* operator entry, any value *)\nEND_VAR\nVAR_OUTPUT\n    valve_out : INT;\nEND_VAR\nVAR\n    clamped_pct : DINT;\n    raw_counts  : DINT;\nEND_VAR\n\nclamped_pct := INT_TO_DINT(demand_pct);\n\nIF clamped_pct < 0 THEN\n    clamped_pct := 0;\nELSIF clamped_pct > 100 THEN\n    clamped_pct := 100;\nEND_IF;\n\nraw_counts := (clamped_pct * 4095) / 100;\nvalve_out := DINT_TO_INT(raw_counts);\n\nEND_FUNCTION_BLOCK\n```"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 249,
+      "total_tokens": 1323,
+      "completion_tokens": 1074,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 249
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 909,
+        "text_tokens": 1074
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="ValveOutput_S08_deepseek_one" Id="{4fb5b2df-6474-5e35-a981-cca0aa771836}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ValveOutput_S08_deepseek_one
+VAR_INPUT
+  demand_pct : INT;  (* operator entry, any value *)
+END_VAR
+VAR_OUTPUT
+  valve_out : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[  IF demand_pct < 0 THEN
+    valve_out := 0;
+  ELSIF demand_pct > 100 THEN
+    valve_out := 4095;
+  ELSE
+    valve_out := demand_pct * 4095 / 100;
+  END_IF;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

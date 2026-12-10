@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.0">
+  <POU Name="AveragedAlarm_S15_human_ref" Id="{f94d812f-e1dc-5246-993a-51aae9e312cd}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK AveragedAlarm_S15_human_ref
+VAR_INPUT
+  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)
+END_VAR
+VAR_OUTPUT
+  high_alarm : BOOL;
+END_VAR
+VAR CONSTANT
+  raw_min      : INT  := 0;
+  raw_max      : INT  := 1023;
+  high_alm_pct : REAL := 75.0;
+END_VAR
+VAR
+  buf          : ARRAY[0..3] OF INT;
+  buf_init     : BOOL := FALSE;
+  sum_raw      : DINT;
+  avg_raw      : REAL;
+  level_avg_pct: REAL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(* Cold-start initialization *)
+IF NOT buf_init THEN
+  buf[0]   := level_raw;
+  buf[1]   := level_raw;
+  buf[2]   := level_raw;
+  buf[3]   := level_raw;
+  buf_init := TRUE;
+ELSE
+  buf[3] := buf[2];
+  buf[2] := buf[1];
+  buf[1] := buf[0];
+  buf[0] := level_raw;
+END_IF;
+
+sum_raw := INT_TO_DINT(buf[0]) + INT_TO_DINT(buf[1]) + INT_TO_DINT(buf[2]) + INT_TO_DINT(buf[3]);
+avg_raw := DINT_TO_REAL(sum_raw) / 4.0;
+
+level_avg_pct := ((avg_raw - INT_TO_REAL(raw_min)) / INT_TO_REAL(raw_max - raw_min)) * 100.0;
+
+high_alarm := (level_avg_pct >= high_alm_pct);]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

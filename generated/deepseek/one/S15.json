@@ -1,0 +1,64 @@
+{
+  "spec": "S15",
+  "model_key": "deepseek",
+  "model_requested": "deepseek-v4-pro",
+  "regime": "one",
+  "rag_refs": [],
+  "temperature": 0,
+  "system": "You are an experienced PLC programmer. Answer with IEC 61131-3 Structured Text code.",
+  "prompt": "Example task: A motor starts when start_pb is pressed and keeps running until stop_pb is pressed. After stopping, the cooling fan keeps running for 10 seconds.\n\nExample answer:\n```\nFUNCTION_BLOCK MotorWithFanRunOn\nVAR_INPUT\n  start_pb : BOOL;\n  stop_pb  : BOOL;\nEND_VAR\nVAR_OUTPUT\n  motor_run : BOOL;\n  fan_run   : BOOL;\nEND_VAR\nVAR\n  runOn : TOF;\nEND_VAR\n  motor_run := (start_pb OR motor_run) AND NOT stop_pb;\n  runOn(IN := motor_run, PT := T#10s);\n  fan_run := runOn.Q;\nEND_FUNCTION_BLOCK\n```\n\nNow the real task:\n\nSmooth the tank level reading by averaging the last four raw samples, each 0 to 1023 for 0 to 100%. Raise the high alarm when the averaged level is at or above 75% of full scale.\n\nImplement this in IEC 61131-3 Structured Text as a FUNCTION_BLOCK named AveragedAlarm with exactly this interface:\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nThe block is called once per scan cycle (100 ms).\n\nReturn only the complete FUNCTION_BLOCK in a single ```iecst code block.",
+  "utc": "2026-10-14T21:52:12+00:00",
+  "latency_s": 19.42,
+  "status": "ok",
+  "extraction": "code_block",
+  "model_reported": "deepseek-v4-pro",
+  "served_by": null,
+  "param_adjustments": [],
+  "usage": {
+    "prompt_tokens": 413,
+    "completion_tokens": 2323,
+    "total_tokens": 2736,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2127
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 157
+  },
+  "finish_reason": "stop",
+  "response_text": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  samples : ARRAY[0..3] OF INT;\n  idx : INT := 0;\n  sum : DINT := 0;\nEND_VAR\n\n  (* Update sliding window sum *)\n  sum := sum - samples[idx] + level_raw;\n  samples[idx] := level_raw;\n  idx := (idx + 1) MOD 4;\n\n  (* 75% of full scale: 0.75 * 1023 = 767.25 counts.\n     Four-sample sum threshold: 4 * 767.25 = 3069 *)\n  high_alarm := sum >= 3069;\nEND_FUNCTION_BLOCK\n```",
+  "raw": {
+    "id": "f174c407-bcdf-4acf-a666-4aa4e493d887",
+    "object": "chat.completion",
+    "created": 1792014712,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```iecst\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  samples : ARRAY[0..3] OF INT;\n  idx : INT := 0;\n  sum : DINT := 0;\nEND_VAR\n\n  (* Update sliding window sum *)\n  sum := sum - samples[idx] + level_raw;\n  samples[idx] := level_raw;\n  idx := (idx + 1) MOD 4;\n\n  (* 75% of full scale: 0.75 * 1023 = 767.25 counts.\n     Four-sample sum threshold: 4 * 767.25 = 3069 *)\n  high_alarm := sum >= 3069;\nEND_FUNCTION_BLOCK\n```",
+          "reasoning_content": "We need answer with IEC 61131-3 Structured Text function block AveragedAlarm. Need smooth tank level reading by averaging last four raw samples, each 0 to 1023 for 0 to 100%. Raise high alarm when averaged level is at or above 75% of full scale. Interface exactly: VAR_INPUT level_raw INT; VAR_OUTPUT high_alarm BOOL; called once per scan cycle 100 ms. Return only complete FUNCTION_BLOCK in single ```iecst code block.\n\nNeed implement averaging last four samples. Need store last four raw samples. Since interface only has level_raw input, high_alarm output; internal vars can include array of 4 INTs, index, maybe sum. Called every scan. Need initialize? In ST, VAR RETAIN? We can use array [0..3] of INT, init index 0, sum maybe. Need compute average. Full scale 1023 counts = 100%, so 75% of full scale = 0.75*1023 = 767.25. Since level_raw INT 0-1023. Alarm when averaged level >= 75% of full scale. We can compare average >= 767.25? But integer average could be real or integer. Need high_alarm BOOL. If using average as REAL, threshold 767.25. Or average as INT, threshold >= 768? Need careful: \"at or above 75% of full scale\". Full scale 1023 corresponds to 100%, so 75% = 767.25 raw counts. Since raw samples are integer counts, the averaged level could be real, e.g. 767.0, 767.5. \"averaged level at or above 75%\" means if averaged >= 767.25. Use REAL average, compare >= 767.25. Or compare sum of 4 samples >= 4*767.25 = 3069.0. Since sum of 4 integer samples integer. If sum >= 3069 then average >= 767.25. Check: 3068/4=767.0 (<767.25). 3069/4=767.25 (at or above yes). So integer compare sum >= 3069 works exactly, no real needed. But average of four samples maybe computed as REAL if compare with threshold. But sum compare is simpler and exact. Need store last four samples. We can maintain sum by adding new sample and subtracting oldest. Need initialize sum? On first scans, if not all four samples yet? \"last four raw samples\" suggests after four samples. But called every scan, need maybe use average of available samples until 4? The task says \"averaging the last four raw samples\" \u2014 likely a sliding window. If fewer than four samples at startup, what to do? Not specified. We can initialize array to 0, so average of zeros until enough samples. That yields alarm only after actual average. But zeros may lower average initially; that's typical but maybe not ideal. Could implement count and average available. Need decide. \"last four raw samples\" implies need four samples. For first 3 scans, we might average the samples collected so far? Usually simple average of last N samples requires N samples; until then maybe output false or average of available. If using sum of array initialized 0, average is lower. Could be acceptable, but high alarm false during first 3 scans anyway (unless raw high). But if raw high at first scan >75? If array zeros, average lower than raw, so alarm may false until enough high samples. Not critical. Alternatively initialize all four to first sample? But then average equal first sample. Many implementation initialize array with first reading. Let's think.\n\nNeed implement robustly in ST. Use array [0..3] of INT; index: INT := 0; sum: DINT := 0; initialized: BOOL := FALSE? Or just update. Since interface only level_raw. Internal: samples: ARRAY[0..3] OF INT; idx: INT := 0; sum: DINT := 0; count: INT := 0; maybe.\n\nEach scan:\nsum := sum - samples[idx] + level_raw;\nsamples[idx] := level_raw;\nidx := (idx + 1) MOD 4;\ncount := MIN(count + 1, 4);\nIF count = 4 THEN high_alarm := sum >= 3069; ELSE high_alarm := FALSE? Or if count > 0 high_alarm := (sum / count) >= 767.25? But \"averaging last four raw samples\" maybe we need four-sample moving average. Before four samples, cannot compute last four. For safety, maybe high_alarm false until four samples. That avoids false alarm? But could delay alarm for 300ms. Not critical. We can also use available average. The prompt likely expects last four raw samples and high alarm when average >=75%. They might not care startup. It says \"called once per scan cycle (100 ms)\" so after 400ms, 4 samples. We can maintain array and sum, compare after each call. To match \"last four raw samples\", the first 3 scans may not have four samples; we can use zeros for missing, making average lower. But using sum of array initial zeros works after first scan. But with sum update, after first sample, sum includes new. If compare sample sum>=3069? No, we'd only flag if sum >= 3069. After one sample max sum=1023, so false. But if we wanted average available, would compute sum/count. Let's implement exactly last four with zero initialization. It is simple and no special startup. But threshold with sum comparison works if zero initialization. However if initial zeros, after 4 samples sum is correct. For first 3, sum lower; alarm false. This is acceptable? It might not raise high alarm until 4 samples collected. That's fine.\n\nBut maybe the \"averaged level\" should be average of last four raw samples. If there are fewer than four, we can average the available samples? There is no requirement for startup. We can mention nothing; code only.\n\nNeed consider variable types. level_raw is INT 0-1023. Sum DINT. samples array INT. idx INT. high_alarm BOOL.\n\nPotential issue: In ST, arrays use 0..3. MOD operator with INT maybe. idx := (idx + 1) MOD 4; if idx is INT. IEC 61131-3 has MOD. Alternatively IF idx >= 3 then idx := 0 else idx := idx + 1. But idx starts at 0. Need ensure first update uses index 0. Let's write:\n\nVAR\n  samples : ARRAY[0..3] OF INT;\n  idx : INT := 0;\n  sum : DINT := 0;\nEND_VAR\n\nsum := sum - samples[idx] + level_raw;\nsamples[idx] := level_raw;\nidx := (idx + 1) MOD 4;\nhigh_alarm := sum >= 3069;\n\nBut if samples initially zeros and idx=0, after first scan sum=level_raw; high_alarm false (unless sum >=3069 impossible). After four scans sum last 4. Good.\n\nWhat about if level_raw can be negative? Not stated; 0-1023. Sum compare works.\n\nCould compute threshold as (1023 * 75 / 100) = 767.25; sum threshold 3069. We can define constant. Need no external. Use VAR CONSTANT? In ST: VAR CONSTANT THRESHOLD_SUM : DINT := 3069; END_VAR maybe inside VAR. Or just literal 3069 with comment. We can include constants. But interface exactly only VAR_INPUT and VAR_OUTPUT? It says exactly this interface. Internal var allowed. Could include VAR CONSTANT maybe. Fine. The answer should be complete function block.\n\nNeed ensure code block language is `iecst`. Need return only the complete FUNCTION_BLOCK. So no extra explanation.\n\nLet's craft:\n\n```\nFUNCTION_BLOCK AveragedAlarm\nVAR_INPUT\n  level_raw : INT;  (* raw counts 0-1023, linear over the stated span *)\nEND_VAR\nVAR_OUTPUT\n  high_alarm : BOOL;\nEND_VAR\nVAR\n  samples : ARRAY[0..3] OF INT;\n  idx : INT := 0;\n  sum : DINT := 0;\nEND_VAR\n\n  (* Update sliding window sum *)\n  sum := sum - samples[idx] + level_raw;\n  samples[idx] := level_raw;\n  idx := (idx + 1) MOD 4;\n\n  (* 75% of full scale: 0.75 * 1023 = 767.25 counts.\n     Four-sample sum threshold: 4 * 767.25 = 3069 *)\n  high_alarm := sum >= 3069;\nEND_FUNCTION_BLOCK\n```\n\nNeed consider if using `MOD 4` on INT in Codesys works? Yes. Some systems use MOD. If idx has initial 0, after 0->1->2->3->0. Good.\n\nIs there any issue with `sum - samples[idx]` when samples[idx] initialized 0 but sum DINT and samples INT: implicit conversion okay.\n\nPotential issue: Using integer sum threshold exact? Let's verify: For average at or above 75% (767.25). If sum = 3069, average = 767.25 -> high alarm TRUE. Good. If sum = 3068, average=767.0 false. Good. Integer comparison correct. If level raw is 0-1023 integer, sum integer. No need REAL.\n\nShould we consider that 1023 is 100%, but 75% of full scale = 767.25. Because raw counts \"0 to 1023 for 0 to 100%\" means 100% corresponds to 1023. So yes.\n\nNow, the user asked \"Return only the complete FUNCTION_BLOCK in a single ```iecst code block.\" So final answer should be code block only. Ensure no extra text."
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 413,
+      "completion_tokens": 2323,
+      "total_tokens": 2736,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2127
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 157
+    },
+    "system_fingerprint": "a307abda487cd1b463329ccb945ce396"
+  }
+}
